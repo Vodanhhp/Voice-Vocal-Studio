@@ -44,7 +44,7 @@ namespace
         g.setColour(bright);
         g.setFont(juce::FontOptions(titleFont, juce::Font::bold));
         g.drawFittedText(title, area.getX() + 18, area.getY() + 4,
-                         juce::jmax(24, area.getWidth() - 96), 27,
+                         juce::jmax(24, area.getWidth() - 76), 27,
                          juce::Justification::centredLeft, 1, 0.68f);
 
         g.setColour(iconColour.withAlpha(0.16f));
@@ -2266,7 +2266,7 @@ void MainComponent::resized()
     for (int i = 0; i < 8; ++i)
     {
         auto area = panels[(size_t)i].reduced(8);
-        groupToggles[(size_t)i].setBounds(area.getRight() - 62, area.getY() + 5, 56, 24);
+        groupToggles[(size_t)i].setBounds(area.getRight() - 50, area.getY() + 5, 46, 24);
     }
 
     // Input/output: two large, matching controls with a dedicated meter lane.
@@ -2300,7 +2300,7 @@ void MainComponent::resized()
         const int count = juce::jmin(5, (int)groups[1].size());
         const int availableHeight = juce::jmax(30, a.getBottom() - top - 3);
         const int sliderSize = juce::jmax(34,
-            juce::jmin(juce::jmin(104, slot - 8), availableHeight - 24));
+            juce::jmin(juce::jmin(104, slot - 8), availableHeight - 42));
         for (int i = 0; i < count; ++i)
         {
             auto& c = *groups[1][(size_t)i];
