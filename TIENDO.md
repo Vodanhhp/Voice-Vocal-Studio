@@ -432,3 +432,13 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - Giữ nguyên tên và kết nối điều khiển, thông số, preset, module nâng cao, DSP, audio callback, Input/Output routing và kích thước cửa sổ.
 - Chỉ thay đổi phần vẽ panel và bố cục giao diện chính; không chỉnh thuật toán xử lý âm thanh.
 - Đã cập nhật mã nguồn trên nhánh `main`. Chưa xác nhận build/runtime trên máy người dùng; cần Fetch origin → Pull origin → Rebuild Solution và chạy thử để kiểm tra giao diện thực tế.
+
+
+## 28/11/2026 – Cân chỉnh kích thước núm, hàng nút chức năng và Header
+- Giới hạn đường kính hai núm Input/Output để chúng không còn lấn át các điều khiển khác.
+- Giới hạn riêng kích thước núm trong Compressor và De-Esser; các nhóm còn lại được phép dùng núm lớn hơn theo diện tích ô thực tế.
+- Giảm chiều cao hàng module chức năng từ 32 px xuống 26 px; giảm nhẹ chiều cao các nút điều khiển ở Footer.
+- Thu gọn Header còn khoảng 76–80 px; đưa nhãn và danh sách thiết bị phát âm thanh sát nhau, giảm chiều cao vùng chọn thiết bị.
+- Tăng phần diện tích dọc cho vùng panel nhờ thu gọn Header và hàng module.
+- Chỉ thay đổi bố cục/kích thước giao diện; không thay đổi DSP, tham số, preset, xử lý âm thanh hoặc routing.
+- Chưa xác nhận build/runtime. Người dùng cần Fetch origin → Pull origin → Rebuild Solution và gửi ảnh mới để kiểm tra tỷ lệ núm và độ cân đối.
