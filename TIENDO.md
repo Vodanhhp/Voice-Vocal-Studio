@@ -442,3 +442,13 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - Tăng phần diện tích dọc cho vùng panel nhờ thu gọn Header và hàng module.
 - Chỉ thay đổi bố cục/kích thước giao diện; không thay đổi DSP, tham số, preset, xử lý âm thanh hoặc routing.
 - Chưa xác nhận build/runtime. Người dùng cần Fetch origin → Pull origin → Rebuild Solution và gửi ảnh mới để kiểm tra tỷ lệ núm và độ cân đối.
+
+
+## 28/11/2026 – Thu gọn tổng thể cửa sổ và đồng bộ kích thước núm
+- Giảm kích thước cửa sổ khởi tạo từ 1280 × 800 xuống 1180 × 720.
+- Thu gọn chiều cao Header, Footer, hàng module chức năng và khoảng cách/margin giữa các panel để giảm diện tích trống.
+- Thu nhỏ các nút module chức năng và các nút thao tác ở Footer; điều chỉnh lại vị trí để phù hợp vùng Footer thấp hơn.
+- Đặt giới hạn kích thước núm thống nhất tối đa 56 px cho Input/Output, EQ và toàn bộ nhóm điều khiển; bỏ mức giới hạn nhỏ riêng cho Compressor/De-Esser. Kích thước cuối cùng vẫn được giới hạn theo ô bố trí để tránh chồng lấn.
+- Thu gọn nhãn và vùng nội dung phía trên để dành thêm không gian cho núm vặn.
+- Không thay đổi DSP, tham số, preset, audio callback hoặc Input/Output routing.
+- Chưa xác nhận build/runtime. Cần người dùng Fetch origin → Pull origin → Rebuild Solution và kiểm tra giao diện thực tế.
