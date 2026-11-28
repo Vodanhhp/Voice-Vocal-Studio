@@ -1939,9 +1939,9 @@ MainComponent::PanelBounds MainComponent::calculatePanelBounds() const
     const int h = getHeight();
     const int margin = juce::jlimit(12, 15, w / 100);
     const int gap = 10;
-    const int headerBottom = juce::jlimit(82, 88, h / 9);
+    const int headerBottom = juce::jlimit(76, 80, h / 9);
     const int footerHeight = juce::jlimit(70, 76, h / 10);
-    const int moduleRowHeight = 42;
+    const int moduleRowHeight = 34;
     const int contentTop = headerBottom + gap;
     const int contentBottom = h - footerHeight - moduleRowHeight - margin;
     const int contentHeight = juce::jmax(300, contentBottom - contentTop);
@@ -1987,7 +1987,7 @@ void MainComponent::paint(juce::Graphics& g)
     g.fillAll();
 
     // Header fascia.
-    const float headerHeight = (float)juce::jlimit(82, 88, getHeight() / 9);
+    const float headerHeight = (float)juce::jlimit(76, 80, getHeight() / 9);
     auto header = juce::Rectangle<float>(0.0f, 0.0f, (float)getWidth(), headerHeight);
     g.setGradientFill(juce::ColourGradient(juce::Colour(34, 45, 60), 0.0f, 0.0f,
                                             juce::Colour(9, 14, 22), 0.0f, headerHeight, false));
@@ -2252,15 +2252,15 @@ void MainComponent::resized()
 {
     const int w = getWidth();
     const int h = getHeight();
-    const int headerH = juce::jlimit(82, 88, h / 9);
+    const int headerH = juce::jlimit(76, 80, h / 9);
 
-    titleLabel.setBounds(104, 10, juce::jmin(410, (int)(w * 0.34f)), 43);
-    subtitleLabel.setBounds(108, 52, juce::jmin(380, (int)(w * 0.32f)), 18);
+    titleLabel.setBounds(104, 5, juce::jmin(410, (int)(w * 0.34f)), 38);
+    subtitleLabel.setBounds(108, 43, juce::jmin(380, (int)(w * 0.32f)), 16);
 
     const int deviceX = (int)(w * 0.55f);
-    deviceLabel.setBounds(deviceX, 8, (int)(w * 0.18f), 16);
-    deviceSelector.setBounds(deviceX, 27, (int)(w * 0.21f), headerH - 35);
-    connectionLabel.setBounds((int)(w * 0.79f), 24, (int)(w * 0.19f), 38);
+    deviceLabel.setBounds(deviceX, 3, (int)(w * 0.18f), 14);
+    deviceSelector.setBounds(deviceX, 20, (int)(w * 0.21f), 35);
+    connectionLabel.setBounds((int)(w * 0.79f), 20, (int)(w * 0.19f), 30);
 
     const auto panels = calculatePanelBounds();
     for (int i = 0; i < 8; ++i)
@@ -2284,7 +2284,7 @@ void MainComponent::resized()
             const int rowY = firstRowY + i * rowHeight;
             const int labelHeight = 22;
             const int sliderSize = juce::jmax(42,
-                juce::jmin(controlLaneWidth, rowHeight - labelHeight - 8));
+                juce::jmin(76, juce::jmin(controlLaneWidth, rowHeight - labelHeight - 8)));
             c.label.setBounds(a.getX(), rowY, controlLaneWidth, labelHeight);
             c.slider.setBounds(a.getX() + (controlLaneWidth - sliderSize) / 2,
                                rowY + labelHeight, sliderSize, sliderSize);
@@ -2337,7 +2337,8 @@ void MainComponent::resized()
             const int cellY = contentTop + row * slotH;
             const int maxKnobByHeight = slotH - labelHeight - 22;
             const int maxKnobByWidth = slotW - 8;
-            const int knobSize = juce::jlimit(28, 96,
+            const int knobMaximum = group == 2 ? 54 : (group == 3 ? 50 : 62);
+            const int knobSize = juce::jlimit(28, knobMaximum,
                 juce::jmin(maxKnobByWidth, maxKnobByHeight));
 
             c.label.setBounds(cellX, cellY, slotW, labelHeight);
@@ -2352,7 +2353,7 @@ void MainComponent::resized()
         layoutGroup(group, panels[(size_t)group], 2);
 
     const int footerTop = h - juce::jlimit(70, 76, h / 10);
-    const int moduleRowTop = footerTop - 42;
+    const int moduleRowTop = footerTop - 34;
     const int moduleMargin = 14;
     const int moduleGap = 8;
     const int moduleButtonWidth = (w - moduleMargin * 2 - moduleGap * 7) / 8;
@@ -2363,19 +2364,19 @@ void MainComponent::resized()
     };
     for (int i = 0; i < 8; ++i)
         moduleButtons[i]->setBounds(moduleMargin + i * (moduleButtonWidth + moduleGap),
-                                    moduleRowTop + 5, moduleButtonWidth, 32);
+                                    moduleRowTop + 4, moduleButtonWidth, 26);
 
     const int footerY = footerTop + 8;
     const int leftX = 18;
-    presetSelector.setBounds(leftX, footerY, 150, 34);
-    savePresetButton.setBounds(leftX + 158, footerY, 92, 34);
-    managePresetButton.setBounds(leftX + 258, footerY, 102, 34);
+    presetSelector.setBounds(leftX, footerY + 1, 150, 30);
+    savePresetButton.setBounds(leftX + 158, footerY + 1, 92, 30);
+    managePresetButton.setBounds(leftX + 258, footerY + 1, 102, 30);
 
     const int centreX = (int)(w * 0.36f);
-    processButton.setBounds(centreX, footerY, 112, 34);
-    bypassButton.setBounds(centreX + 120, footerY, 82, 34);
-    resetButton.setBounds(centreX + 210, footerY, 74, 34);
-    settingsButton.setBounds(centreX + 292, footerY, 86, 34);
+    processButton.setBounds(centreX, footerY + 1, 112, 30);
+    bypassButton.setBounds(centreX + 120, footerY + 1, 82, 30);
+    resetButton.setBounds(centreX + 210, footerY + 1, 74, 30);
+    settingsButton.setBounds(centreX + 292, footerY + 1, 86, 30);
 
     const int masterX = (int)(w * 0.69f);
     masterVolumeLabel.setBounds(masterX, footerTop + 5, 170, 20);
