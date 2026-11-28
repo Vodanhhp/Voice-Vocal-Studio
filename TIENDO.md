@@ -420,3 +420,15 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - Tăng tỷ lệ chiều cao panel Compressor lên 70% vùng cột phải để có thêm chỗ cho bố cục 2 × 2; De-Esser nhận phần còn lại.
 - Không thay đổi DSP, tham số, preset, routing hoặc kích thước cửa sổ.
 - Chưa có kết quả build/runtime; cần người dùng pull và kiểm tra giao diện thực tế.
+
+
+## 28/11/2026 – Tái thiết kế giao diện chính theo phong cách Digital Studio / Hardware Rack
+- Sao lưu nguyên trạng giao diện trước khi thiết kế lại tại:
+  - `Backups/LegacyUI_20261128/MainComponent.cpp`
+  - `Backups/LegacyUI_20261128/MainComponent.h`
+- Thiết kế lại nền và panel theo phong cách thiết bị phòng thu kỹ thuật số: nền graphite tối, thanh tiêu đề gọn, viền kim loại mảnh, điểm nhấn cyan tiết chế.
+- Bố cục mới gồm: Input/Output dạng cột bên trái; EQ lớn ở giữa phía trên; Compressor và De-Esser ở giữa phía dưới; bốn nhóm Voice Enhance, Noise Gate, Tone Control và Reverb chia thành lưới 2 × 2 bên phải.
+- Cân chỉnh lại vùng điều khiển theo từng ô riêng: các núm trong cùng nhóm dùng kích thước đồng nhất, tính cả vùng hiển thị giá trị; giới hạn slider trong cell để tránh tràn sang hàng/cột kế bên.
+- Giữ nguyên tên và kết nối điều khiển, thông số, preset, module nâng cao, DSP, audio callback, Input/Output routing và kích thước cửa sổ.
+- Chỉ thay đổi phần vẽ panel và bố cục giao diện chính; không chỉnh thuật toán xử lý âm thanh.
+- Đã cập nhật mã nguồn trên nhánh `main`. Chưa xác nhận build/runtime trên máy người dùng; cần Fetch origin → Pull origin → Rebuild Solution và chạy thử để kiểm tra giao diện thực tế.
