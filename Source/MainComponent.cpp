@@ -19,56 +19,41 @@ namespace
                    const juce::String& title, juce::Colour iconColour = cyan)
     {
         auto r = area.toFloat();
-        const auto outer = r.expanded(1.5f);
+        g.setColour(juce::Colours::black.withAlpha(0.55f));
+        g.fillRoundedRectangle(r.translated(0.0f, 3.0f), 9.0f);
 
-        // Deep shadow and a restrained cyan outer glow.
-        g.setColour(juce::Colours::black.withAlpha(0.82f));
-        g.fillRoundedRectangle(r.translated(0.0f, 5.0f), 13.0f);
-        g.setColour(cyan.withAlpha(0.075f));
-        g.drawRoundedRectangle(outer, 14.0f, 4.0f);
-
-        // Brushed-metal body with a darker lower recess.
         g.setGradientFill(juce::ColourGradient(
-            juce::Colour(43, 55, 70), r.getX(), r.getY(),
-            juce::Colour(8, 13, 20), r.getX(), r.getBottom(), false));
-        g.fillRoundedRectangle(r, 12.0f);
-        g.setColour(juce::Colour(105, 128, 151).withAlpha(0.78f));
-        g.drawRoundedRectangle(r.reduced(0.7f), 12.0f, 1.2f);
-        g.setColour(juce::Colour(2, 6, 11).withAlpha(0.92f));
-        g.drawRoundedRectangle(r.reduced(3.0f), 10.0f, 1.0f);
+            juce::Colour(34, 43, 55), r.getX(), r.getY(),
+            juce::Colour(13, 18, 26), r.getX(), r.getBottom(), false));
+        g.fillRoundedRectangle(r, 9.0f);
 
-        // Header rail, cyan accent and fine separator.
-        auto header = juce::Rectangle<float>(r.getX() + 2.0f, r.getY() + 2.0f,
-                                              r.getWidth() - 4.0f, 41.0f);
+        g.setColour(juce::Colour(77, 94, 112));
+        g.drawRoundedRectangle(r.reduced(0.6f), 9.0f, 1.0f);
+
+        auto rail = juce::Rectangle<float>(r.getX() + 1.0f, r.getY() + 1.0f,
+                                           r.getWidth() - 2.0f, 36.0f);
         g.setGradientFill(juce::ColourGradient(
-            juce::Colour(18, 29, 42), header.getX(), header.getY(),
-            juce::Colour(5, 10, 17), header.getX(), header.getBottom(), false));
-        g.fillRoundedRectangle(header, 9.0f);
-        g.setColour(iconColour.withAlpha(0.9f));
-        g.fillRoundedRectangle(r.getX() + 9.0f, r.getY() + 9.0f, 4.0f, 25.0f, 2.0f);
-        g.setColour(iconColour.withAlpha(0.35f));
-        g.drawHorizontalLine((int)(r.getY() + 43.0f), r.getX() + 10.0f, r.getRight() - 10.0f);
+            juce::Colour(24, 33, 45), rail.getX(), rail.getY(),
+            juce::Colour(15, 21, 30), rail.getX(), rail.getBottom(), false));
+        g.fillRoundedRectangle(rail, 8.0f);
 
+        g.setColour(iconColour);
+        g.fillRoundedRectangle(r.getX() + 9.0f, r.getY() + 8.0f, 3.0f, 20.0f, 1.5f);
+
+        const float titleFont = r.getWidth() < 230.0f ? 12.0f : 15.0f;
         g.setColour(bright);
-        g.setFont(juce::FontOptions(16.0f, juce::Font::bold));
-        g.drawFittedText(title, area.getX() + 22, area.getY() + 6,
-                         area.getWidth() - 112, 32,
-                         juce::Justification::centredLeft, 1, 0.78f);
+        g.setFont(juce::FontOptions(titleFont, juce::Font::bold));
+        g.drawFittedText(title, area.getX() + 18, area.getY() + 4,
+                         juce::jmax(24, area.getWidth() - 96), 27,
+                         juce::Justification::centredLeft, 1, 0.68f);
 
-        // Small illuminated state jewel and machined corner fasteners.
-        g.setColour(green.withAlpha(0.18f));
-        g.fillEllipse(r.getRight() - 30.0f, r.getY() + 12.0f, 16.0f, 16.0f);
-        g.setColour(green);
-        g.fillEllipse(r.getRight() - 25.0f, r.getY() + 17.0f, 6.0f, 6.0f);
-        g.setColour(juce::Colour(120, 139, 157).withAlpha(0.55f));
-        for (const auto p : { juce::Point<float>(r.getX() + 8.0f, r.getY() + 8.0f),
-                              juce::Point<float>(r.getRight() - 8.0f, r.getBottom() - 8.0f) })
-        {
-            g.fillEllipse(p.x - 2.0f, p.y - 2.0f, 4.0f, 4.0f);
-            g.setColour(juce::Colour(25, 34, 44));
-            g.drawLine(p.x - 1.0f, p.y + 1.0f, p.x + 1.0f, p.y - 1.0f, 0.8f);
-            g.setColour(juce::Colour(120, 139, 157).withAlpha(0.55f));
-        }
+        g.setColour(iconColour.withAlpha(0.16f));
+        g.fillEllipse(r.getRight() - 31.0f, r.getY() + 10.0f, 16.0f, 16.0f);
+        g.setColour(iconColour);
+        g.fillEllipse(r.getRight() - 26.0f, r.getY() + 15.0f, 6.0f, 6.0f);
+
+        g.setColour(juce::Colour(92, 111, 130).withAlpha(0.65f));
+        g.drawHorizontalLine((int)(r.getY() + 37.0f), r.getX() + 9.0f, r.getRight() - 9.0f);
     }
 
     using BiquadCoefficients = std::array<float, 5>;
@@ -1953,32 +1938,43 @@ MainComponent::PanelBounds MainComponent::calculatePanelBounds() const
     const int w = getWidth();
     const int h = getHeight();
     const int margin = juce::jlimit(12, 15, w / 100);
-    const int gap = juce::jlimit(9, 11, w / 130);
+    const int gap = 10;
     const int headerBottom = juce::jlimit(82, 88, h / 9);
     const int footerHeight = juce::jlimit(70, 76, h / 10);
     const int moduleRowHeight = 42;
-    const int availablePanelsHeight = h - headerBottom - footerHeight
-                                    - moduleRowHeight - margin * 2 - gap * 2;
-    const int bottomHeight = juce::jlimit(176, 194,
-                                          (int)(availablePanelsHeight * 0.33f));
-    const int bottomY = h - footerHeight - moduleRowHeight - bottomHeight - margin;
-    const int topHeight = juce::jmax(250, bottomY - headerBottom - gap);
-    const int leftWidth = juce::jlimit(210, 238, (int)(w * 0.18f));
-    const int rightWidth = juce::jlimit(270, 300, (int)(w * 0.235f));
-    const int centreWidth = w - margin * 2 - gap * 2 - leftWidth - rightWidth;
-    const int rightX = margin + leftWidth + gap + centreWidth + gap;
+    const int contentTop = headerBottom + gap;
+    const int contentBottom = h - footerHeight - moduleRowHeight - margin;
+    const int contentHeight = juce::jmax(300, contentBottom - contentTop);
 
-    p[0] = { margin, headerBottom, leftWidth, topHeight };
-    p[1] = { margin + leftWidth + gap, headerBottom, centreWidth, topHeight };
-    const int rightTopHeight = (topHeight - gap) * 70 / 100;
-    p[2] = { rightX, headerBottom, rightWidth, rightTopHeight };
-    p[3] = { rightX, headerBottom + rightTopHeight + gap, rightWidth,
-             topHeight - rightTopHeight - gap };
+    const int leftWidth = juce::jlimit(184, 204, (int)(w * 0.155f));
+    const int rightWidth = juce::jlimit(350, 390, (int)(w * 0.30f));
+    const int centreX = margin + leftWidth + gap;
+    const int rightX = w - margin - rightWidth;
+    const int centreWidth = rightX - gap - centreX;
 
-    const int bottomWidth = (w - margin * 2 - gap * 3) / 4;
-    for (int i = 0; i < 4; ++i)
-        p[(size_t)(i + 4)] = { margin + i * (bottomWidth + gap), bottomY,
-                               bottomWidth, bottomHeight };
+    p[0] = { margin, contentTop, leftWidth, contentHeight };
+
+    const int centreTopHeight = (contentHeight - gap) * 59 / 100;
+    const int centreBottomHeight = contentHeight - centreTopHeight - gap;
+    const int centreHalfWidth = (centreWidth - gap) / 2;
+    p[1] = { centreX, contentTop, centreWidth, centreTopHeight };
+    p[2] = { centreX, contentTop + centreTopHeight + gap,
+             centreHalfWidth, centreBottomHeight };
+    p[3] = { centreX + centreHalfWidth + gap,
+             contentTop + centreTopHeight + gap,
+             centreWidth - centreHalfWidth - gap, centreBottomHeight };
+
+    const int rightHalfWidth = (rightWidth - gap) / 2;
+    const int rightHalfHeight = (contentHeight - gap) / 2;
+    p[4] = { rightX, contentTop, rightHalfWidth, rightHalfHeight };
+    p[5] = { rightX + rightHalfWidth + gap, contentTop,
+             rightWidth - rightHalfWidth - gap, rightHalfHeight };
+    p[6] = { rightX, contentTop + rightHalfHeight + gap,
+             rightHalfWidth, contentHeight - rightHalfHeight - gap };
+    p[7] = { rightX + rightHalfWidth + gap,
+             contentTop + rightHalfHeight + gap,
+             rightWidth - rightHalfWidth - gap,
+             contentHeight - rightHalfHeight - gap };
 
     return p;
 }
@@ -2257,80 +2253,80 @@ void MainComponent::resized()
     const int w = getWidth();
     const int h = getHeight();
     const int headerH = juce::jlimit(82, 88, h / 9);
-    titleLabel.setBounds(108, 12, juce::jmin(420, (int)(w * 0.36f)), 46);
-    subtitleLabel.setBounds(150, 56, juce::jmin(330, (int)(w * 0.28f)), 20);
-    const int deviceX = (int)(w * 0.56f);
-    deviceLabel.setBounds(deviceX, 10, (int)(w * 0.18f), 16);
-    deviceSelector.setBounds(deviceX, 29, (int)(w * 0.20f), headerH - 38);
-    connectionLabel.setBounds((int)(w * 0.79f), 28, (int)(w * 0.19f), 38);
+
+    titleLabel.setBounds(104, 10, juce::jmin(410, (int)(w * 0.34f)), 43);
+    subtitleLabel.setBounds(108, 52, juce::jmin(380, (int)(w * 0.32f)), 18);
+
+    const int deviceX = (int)(w * 0.55f);
+    deviceLabel.setBounds(deviceX, 8, (int)(w * 0.18f), 16);
+    deviceSelector.setBounds(deviceX, 27, (int)(w * 0.21f), headerH - 35);
+    connectionLabel.setBounds((int)(w * 0.79f), 24, (int)(w * 0.19f), 38);
 
     const auto panels = calculatePanelBounds();
     for (int i = 0; i < 8; ++i)
     {
-        auto area = panels[(size_t)i].reduced(12);
-        groupToggles[(size_t)i].setBounds(area.getRight() - 74, area.getY() + 4, 66, 28);
+        auto area = panels[(size_t)i].reduced(8);
+        groupToggles[(size_t)i].setBounds(area.getRight() - 62, area.getY() + 5, 56, 24);
     }
 
-    // Input and output controls are large, stacked rotary controls.
+    // Input/output: two large, matching controls with a dedicated meter lane.
     {
         auto a = panels[0].reduced(10);
-        const int availableWidth = juce::jmax(40, a.getWidth() - 72);
+        const int controlLaneWidth = juce::jmax(70, a.getWidth() - 66);
         const int inputControlCount = juce::jmin(2, (int)groups[0].size());
-        const int firstRowY = a.getY() + 48;
+        const int firstRowY = a.getY() + 46;
         const int monitorTop = a.getBottom() - 38;
-        const int rowAreaHeight = juce::jmax(80, monitorTop - firstRowY - 10);
+        const int rowAreaHeight = juce::jmax(80, monitorTop - firstRowY - 8);
         const int rowHeight = rowAreaHeight / juce::jmax(1, inputControlCount);
-        const int labelHeight = 22;
         for (int i = 0; i < inputControlCount; ++i)
         {
             auto& c = *groups[0][(size_t)i];
             const int rowY = firstRowY + i * rowHeight;
-            const int sliderHeight = juce::jmax(24, rowHeight - labelHeight - 4);
-            const int sliderSize = juce::jmin(availableWidth, sliderHeight);
-            c.label.setBounds(a.getX(), rowY, a.getWidth() - 58, labelHeight);
-            c.slider.setBounds(a.getX() + (availableWidth - sliderSize) / 2,
-                               rowY + labelHeight, sliderSize, sliderHeight);
+            const int labelHeight = 22;
+            const int sliderSize = juce::jmax(42,
+                juce::jmin(controlLaneWidth, rowHeight - labelHeight - 8));
+            c.label.setBounds(a.getX(), rowY, controlLaneWidth, labelHeight);
+            c.slider.setBounds(a.getX() + (controlLaneWidth - sliderSize) / 2,
+                               rowY + labelHeight, sliderSize, sliderSize);
         }
-        monitorToggle.setBounds(a.getX() + 8, a.getBottom() - 34, a.getWidth() - 16, 28);
+        monitorToggle.setBounds(a.getX() + 5, a.getBottom() - 32, a.getWidth() - 10, 25);
     }
 
-    // EQ: five compact knobs in a single row under the response curve.
+    // EQ: response display above five identically sized rotary controls.
     {
-        auto a = panels[1].reduced(12);
+        auto a = panels[1].reduced(10);
         const int top = a.getY() + (int)(a.getHeight() * 0.64f);
         const int slot = a.getWidth() / 5;
-        const int eqControlCount = juce::jmin(5, (int)groups[1].size());
-        const int availableHeight = juce::jmax(30, a.getBottom() - top - 4);
-        const int sliderSize = juce::jmin(juce::jmin(124, slot - 8), availableHeight - 24);
-        for (int i = 0; i < eqControlCount; ++i)
+        const int count = juce::jmin(5, (int)groups[1].size());
+        const int availableHeight = juce::jmax(30, a.getBottom() - top - 3);
+        const int sliderSize = juce::jmax(34,
+            juce::jmin(juce::jmin(104, slot - 8), availableHeight - 24));
+        for (int i = 0; i < count; ++i)
         {
             auto& c = *groups[1][(size_t)i];
             const int x = a.getX() + i * slot;
-            c.label.setBounds(x, top, slot, 22);
-            c.slider.setBounds(x + (slot - sliderSize) / 2, top + 22,
+            c.label.setBounds(x, top, slot, 20);
+            c.slider.setBounds(x + (slot - sliderSize) / 2, top + 20,
                                sliderSize, sliderSize + 20);
         }
     }
 
-    auto layoutSmallGroup = [this](int group, juce::Rectangle<int> panel, int columns)
+    auto layoutGroup = [this](int group, juce::Rectangle<int> panel, int columns,
+                              int reservedRight = 0)
     {
-        auto area = panel.reduced(9);
+        auto area = panel.reduced(8);
         const int count = (int)groups[(size_t)group].size();
         if (count <= 0 || columns <= 0)
             return;
 
-        const int rows = (count + columns - 1) / columns;
-        const int reservedRight = group == 2 ? 30 : 0;
-        area.setRight(area.getRight() - reservedRight);
-
-        // Each control gets a strictly bounded cell. The rotary slider is
-        // square and is never allowed to extend into the next row/column.
-        const int contentTop = area.getY() + 43;
+        area.setRight(juce::jmax(area.getX() + 1, area.getRight() - reservedRight));
+        const int contentTop = area.getY() + 42;
         const int contentBottom = area.getBottom() - 5;
         const int contentHeight = juce::jmax(24, contentBottom - contentTop);
+        const int rows = (count + columns - 1) / columns;
         const int slotW = area.getWidth() / columns;
         const int slotH = contentHeight / rows;
-        const int labelHeight = 20;
+        const int labelHeight = 19;
 
         for (int i = 0; i < count; ++i)
         {
@@ -2339,24 +2335,23 @@ void MainComponent::resized()
             const int row = i / columns;
             const int cellX = area.getX() + col * slotW;
             const int cellY = contentTop + row * slotH;
-            const int sliderAvailableHeight = juce::jmax(22, slotH - labelHeight - 2);
-            const int sliderSize = juce::jmax(22,
-                juce::jmin(juce::jmin(104, slotW - 6), sliderAvailableHeight - 20));
+            const int maxKnobByHeight = slotH - labelHeight - 22;
+            const int maxKnobByWidth = slotW - 8;
+            const int knobSize = juce::jlimit(28, 96,
+                juce::jmin(maxKnobByWidth, maxKnobByHeight));
 
             c.label.setBounds(cellX, cellY, slotW, labelHeight);
-            c.slider.setBounds(cellX + (slotW - sliderSize) / 2,
-                               cellY + labelHeight,
-                               sliderSize, sliderSize + 20);
+            c.slider.setBounds(cellX + (slotW - knobSize) / 2,
+                               cellY + labelHeight, knobSize, knobSize + 20);
         }
     };
 
-    // Compressor uses a balanced 2 x 2 layout so labels and controls have room.
-    layoutSmallGroup(2, panels[2], 2);
-    layoutSmallGroup(3, panels[3], 2);
+    layoutGroup(2, panels[2], 2, 28);
+    layoutGroup(3, panels[3], 2);
     for (int group = 4; group < 8; ++group)
-        layoutSmallGroup(group, panels[(size_t)group], 3);
+        layoutGroup(group, panels[(size_t)group], 2);
 
-    const int footerTop = getHeight() - juce::jlimit(70, 76, getHeight() / 10);
+    const int footerTop = h - juce::jlimit(70, 76, h / 10);
     const int moduleRowTop = footerTop - 42;
     const int moduleMargin = 14;
     const int moduleGap = 8;
@@ -2384,7 +2379,8 @@ void MainComponent::resized()
 
     const int masterX = (int)(w * 0.69f);
     masterVolumeLabel.setBounds(masterX, footerTop + 5, 170, 20);
-    masterVolumeSlider.setBounds(masterX, footerY + 3, juce::jmax(110, w - masterX - 105), 25);
+    masterVolumeSlider.setBounds(masterX, footerY + 3,
+                                 juce::jmax(110, w - masterX - 105), 25);
     masterValueLabel.setBounds(w - 92, footerY, 82, 30);
     statusLabel.setBounds(18, footerTop + 48, w - 36, 18);
 }
