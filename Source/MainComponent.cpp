@@ -1682,6 +1682,9 @@ MainComponent::MainComponent()
     {
         showAudioSettings();
     };
+    aboutButton.setLookAndFeel(&buttonLookAndFeel);
+    aboutButton.onClick = [this] { showAbout(); };
+    addAndMakeVisible(aboutButton);
 
     setSize(1180, 760);
     resized();
@@ -1697,7 +1700,7 @@ MainComponent::~MainComponent()
     monitorToggle.setLookAndFeel(nullptr);
     juce::TextButton* styledButtons[] {
         &savePresetButton, &managePresetButton, &processButton, &bypassButton,
-        &resetButton, &settingsButton, &pitchCorrectionButton, &vocalLevelingButton,
+        &resetButton, &settingsButton, &aboutButton, &pitchCorrectionButton, &vocalLevelingButton,
         &vocalLimiterButton, &vocalSmoothButton, &warmthBodyButton,
         &vocalClarityButton, &breathControlButton, &vocalExciterButton
     };
@@ -2543,6 +2546,7 @@ void MainComponent::resized()
     presetSelector.setBounds(leftX + 2, footerY + 1, 138, 26);
     savePresetButton.setBounds(leftX + 144, footerY + 1, 84, 26);
     managePresetButton.setBounds(leftX + 236, footerY + 1, 92, 26);
+    aboutButton.setBounds(leftX + 332, footerY + 1, 82, 26);
 
     const int centreX = (int)(w * 0.46f);
     processButton.setBounds(centreX - 110, footerY + 1, 82, 26);
@@ -3383,6 +3387,24 @@ void MainComponent::selectAudioOutputDevice()
                             juce::dontSendNotification);
         refreshAudioOutputDevices();
     }
+}
+
+void MainComponent::showAbout()
+{
+    const auto message =
+        juce::String::fromUTF8("Voice Vocal Studio là phần mềm xử lý giọng hát trực tiếp, "
+                               "hướng đến chất giọng ấm, rõ, mượt và truyền cảm hơn.\n\n"
+                               "Hát hay hơn - Truyền cảm hơn\n\n"
+                               "Phát triển bởi: Phạm Văn Lương\n"
+                               "Điện thoại: 0912500396\n"
+                               "Email: tuanluongpham@gmail.com\n\n"
+                               "© 2026 Voice Vocal Studio");
+    juce::AlertWindow::showMessageBoxAsync(
+        juce::MessageBoxIconType::InfoIcon,
+        juce::String::fromUTF8("GIỚI THIỆU VOICE VOCAL STUDIO"),
+        message,
+        juce::String::fromUTF8("ĐÓNG"),
+        this);
 }
 
 void MainComponent::showAudioSettings()
