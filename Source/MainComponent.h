@@ -22,6 +22,18 @@ public:
                           bool shouldDrawButtonAsDown) override;
 };
 
+class StudioButtonLookAndFeel : public juce::LookAndFeel_V4
+{
+public:
+    void drawButtonBackground(juce::Graphics& g, juce::Button& button,
+                              const juce::Colour& backgroundColour,
+                              bool shouldDrawButtonAsHighlighted,
+                              bool shouldDrawButtonAsDown) override;
+    void drawButtonText(juce::Graphics& g, juce::TextButton& button,
+                        bool shouldDrawButtonAsHighlighted,
+                        bool shouldDrawButtonAsDown) override;
+};
+
 class MainComponent : public juce::AudioAppComponent, private juce::Timer
 {
 public:
@@ -186,6 +198,7 @@ private:
     juce::Label statusLabel;
 
     StudioToggleLookAndFeel toggleLookAndFeel;
+    StudioButtonLookAndFeel buttonLookAndFeel;
     std::array<std::vector<std::unique_ptr<ParameterControl>>, 8> groups;
     std::array<juce::ToggleButton, 8> groupToggles {
         juce::ToggleButton(juce::String::fromUTF8("BẬT")), juce::ToggleButton(juce::String::fromUTF8("BẬT")),
