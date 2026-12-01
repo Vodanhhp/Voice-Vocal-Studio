@@ -173,6 +173,7 @@ private:
     PanelBounds calculatePanelBounds() const;
     void styleToggle(juce::ToggleButton& toggle);
     void showAudioSettings();
+    void showAbout();
     void refreshAudioOutputDevices();
     void selectAudioOutputDevice();
     void showPitchCorrectionModule();
@@ -212,6 +213,7 @@ private:
     juce::TextButton bypassButton { juce::String::fromUTF8("BỎ QUA") };
     juce::TextButton resetButton { juce::String::fromUTF8("ĐẶT LẠI") };
     juce::TextButton settingsButton { juce::String::fromUTF8("CÀI ĐẶT") };
+    juce::TextButton aboutButton { juce::String::fromUTF8("GIỚI THIỆU") };
     juce::TextButton pitchCorrectionButton { "PITCH CORRECTION" };
     juce::TextButton vocalLevelingButton { "VOCAL LEVELING" };
     juce::TextButton vocalLimiterButton { "VOCAL LIMITER" };
