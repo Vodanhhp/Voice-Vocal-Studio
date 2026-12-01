@@ -2070,10 +2070,11 @@ MainComponent::PanelBounds MainComponent::calculatePanelBounds() const
 
     // Match the reference image: Input/Output | large EQ | stacked
     // Compressor and De-Esser on the top row, then four equal panels below.
-    const int bottomRowHeight = juce::jlimit(150, 210, contentHeight * 36 / 100);
+    const int bottomRowHeight = juce::jlimit(138, 190, contentHeight * 30 / 100);
     const int mainRowHeight = contentHeight - bottomRowHeight - gap;
     const int leftWidth = (w - margin * 2 - gap * 2) * 19 / 100;
-    const int rightWidth = (w - margin * 2 - gap * 2) * 25 / 100;
+    // Give the right-hand dynamics column more room; trim the EQ slightly.
+    const int rightWidth = (w - margin * 2 - gap * 2) * 28 / 100;
     const int centreWidth = w - margin * 2 - gap * 2 - leftWidth - rightWidth;
     const int leftX = margin;
     const int centreX = leftX + leftWidth + gap;
@@ -2084,7 +2085,7 @@ MainComponent::PanelBounds MainComponent::calculatePanelBounds() const
     p[0] = { leftX, contentTop, leftWidth, mainRowHeight };
     p[1] = { centreX, contentTop, centreWidth, mainRowHeight };
 
-    const int compressorHeight = mainRowHeight * 66 / 100;
+    const int compressorHeight = mainRowHeight * 60 / 100;
     p[2] = { rightX, contentTop, rightWidth, compressorHeight };
     p[3] = { rightX, contentTop + compressorHeight + gap,
              rightWidth, mainRowHeight - compressorHeight - gap };
@@ -2476,13 +2477,13 @@ void MainComponent::resized()
             return;
 
         area.setRight(juce::jmax(area.getX() + 1, area.getRight() - reservedRight));
-        const int contentTop = area.getY() + 38;
+        const int contentTop = area.getY() + 34;
         const int contentBottom = area.getBottom() - 4;
         const int contentHeight = juce::jmax(24, contentBottom - contentTop);
         const int rows = (count + columns - 1) / columns;
         const int slotW = area.getWidth() / columns;
         const int slotH = contentHeight / rows;
-        const int labelHeight = 17;
+        const int labelHeight = 15;
 
         for (int i = 0; i < count; ++i)
         {
@@ -2493,7 +2494,7 @@ void MainComponent::resized()
             const int cellY = contentTop + row * slotH;
             const int maxKnobByHeight = slotH - labelHeight - 20;
             const int maxKnobByWidth = slotW - 8;
-            const int knobSize = juce::jlimit(34, 76,
+            const int knobSize = juce::jlimit(34, 70,
                 juce::jmin(maxKnobByWidth, maxKnobByHeight));
 
             c.label.setBounds(cellX, cellY, slotW, labelHeight);
@@ -2503,7 +2504,7 @@ void MainComponent::resized()
     };
 
     // Right-hand upper stack: compressor is taller than the De-Esser.
-    layoutGroup(2, panels[2], 2, 26);
+    layoutGroup(2, panels[2], 2);
     layoutGroup(3, panels[3], 2);
 
     // Four lower panels each use a single row of three matching controls.
@@ -2515,15 +2516,19 @@ void MainComponent::resized()
     const int moduleRowTop = footerTop - 24;
     const int moduleMargin = 10;
     const int moduleGap = 5;
-    const int moduleButtonWidth = (w - moduleMargin * 2 - moduleGap * 7) / 8;
+    const int moduleSlotWidth = (w - moduleMargin * 2 - moduleGap * 7) / 8;
+    const int moduleButtonWidth = moduleSlotWidth * 2 / 3;
     juce::TextButton* moduleButtons[] {
         &pitchCorrectionButton, &vocalLevelingButton, &vocalLimiterButton,
         &warmthBodyButton, &vocalClarityButton, &breathControlButton,
         &vocalExciterButton, &vocalSmoothButton
     };
     for (int i = 0; i < 8; ++i)
-        moduleButtons[i]->setBounds(moduleMargin + i * (moduleButtonWidth + moduleGap),
+    {
+        const int slotX = moduleMargin + i * (moduleSlotWidth + moduleGap);
+        moduleButtons[i]->setBounds(slotX + (moduleSlotWidth - moduleButtonWidth) / 2,
                                     moduleRowTop + 2, moduleButtonWidth, 20);
+    }
 
     const int footerY = footerTop + 6;
     const int leftX = 18;
