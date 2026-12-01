@@ -1686,7 +1686,7 @@ MainComponent::MainComponent()
     aboutButton.onClick = [this] { showAbout(); };
     addAndMakeVisible(aboutButton);
 
-    setSize(1180, 760);
+    setSize(1180, 800);
     resized();
     setAudioChannels(1, 2);
     startTimerHz(30);
@@ -2075,7 +2075,7 @@ MainComponent::PanelBounds MainComponent::calculatePanelBounds() const
 
     // Match the reference image: Input/Output | large EQ | stacked
     // Compressor and De-Esser on the top row, then four equal panels below.
-    const int bottomRowHeight = juce::jlimit(138, 190, contentHeight * 28 / 100);
+    const int bottomRowHeight = juce::jlimit(132, 180, contentHeight * 25 / 100);
     const int mainRowHeight = contentHeight - bottomRowHeight - gap;
     const int leftWidth = (w - margin * 2 - gap * 2) * 19 / 100;
     // Give the right-hand dynamics column more room; trim the EQ slightly.
@@ -2090,7 +2090,7 @@ MainComponent::PanelBounds MainComponent::calculatePanelBounds() const
     p[0] = { leftX, contentTop, leftWidth, mainRowHeight };
     p[1] = { centreX, contentTop, centreWidth, mainRowHeight };
 
-    const int compressorHeight = mainRowHeight * 60 / 100;
+    const int compressorHeight = mainRowHeight * 64 / 100;
     p[2] = { rightX, contentTop, rightWidth, compressorHeight };
     p[3] = { rightX, contentTop + compressorHeight + gap,
              rightWidth, mainRowHeight - compressorHeight - gap };
@@ -2505,6 +2505,8 @@ void MainComponent::resized()
             const int cellY = contentTop + row * slotH;
             const int maxKnobByHeight = slotH - labelHeight - 20;
             const int maxKnobByWidth = slotW - 8;
+            // Dynamics and lower tone panels share the same 58 px target.
+            // Extra vertical space is reserved above for the two-row compressor.
             const int knobSize = juce::jlimit(34, 58,
                 juce::jmin(maxKnobByWidth, maxKnobByHeight));
 
