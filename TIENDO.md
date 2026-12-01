@@ -535,3 +535,12 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - Tăng tỷ lệ chiều cao panel Nén âm thanh lên 64% cột phải, dành đủ chiều cao cho 2 hàng núm; Giảm âm xì nhận 36% còn lại.
 - Giữ mục tiêu kích thước tối đa 58 px thống nhất giữa Nén âm thanh, Giảm âm xì và các panel điều chỉnh phía dưới; Input/Output giữ nguyên.
 - Chưa xác nhận build/runtime; cần kiểm tra trực tiếp ở kích thước cửa sổ 1180 × 800 và độ phân giải màn hình thực tế.
+
+
+## 02/12/2026 – Natural Tune / Hard Tune (giai đoạn thử nghiệm)
+- Thêm lựa chọn Natural Tune và Hard Tune trong cửa sổ Pitch Correction.
+- Natural Tune chuyển mục tiêu cao độ chậm hơn; Hard Tune phản hồi nhanh hơn để tạo hiệu ứng điện tử rõ hơn.
+- Giữ nguyên Key, Scale, Correction Amount và Correction Speed.
+- Giới hạn hiện tại: lõi pitch shifter vẫn là thuật toán delay-line đơn giản, hiệu chỉnh tối đa khoảng ±1 semitone. Hai chế độ mới chỉ điều chỉnh độ nhanh/mượt, chưa phải AutoTune chất lượng phòng thu và chưa sửa được lỗi hát lệch nhiều cung.
+- Đã sao lưu mã nguồn trước khi sửa tại `Backups/AutoTuneReverb_20261202/`.
+- Chưa build/runtime test. Reverb nâng cấp chuyên sâu chưa triển khai trong đợt này.
