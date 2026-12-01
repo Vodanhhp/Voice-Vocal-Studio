@@ -497,3 +497,12 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - Không thay đổi DSP, audio callback, tham số, preset hoặc routing.
 - Đã sao lưu hai tệp trước khi sửa tại `Backups/ButtonPolish_20261202/`.
 - Đã cập nhật trực tiếp trên nhánh `main`; chưa có build/runtime test. Cần Rebuild trên Windows để xác nhận tương thích JUCE và kiểm tra hiển thị thực tế.
+
+
+## 02/12/2026 – Cân chỉnh lại tỷ lệ panel và núm động lực học
+- Tăng chiều rộng cột Nén âm thanh / Giảm âm xì từ 25% lên 28% vùng nội dung; giảm tương ứng chiều rộng EQ để bố cục cân đối hơn.
+- Tăng phần chiều cao dành cho hàng panel trên bằng cách giảm tỷ lệ hàng panel dưới từ 36% xuống 30%.
+- Chia lại cột phải theo tỷ lệ 60% cho Compressor và 40% cho De-Esser; giảm khoảng đệm phần nội dung và nhãn để núm có thêm diện tích, tránh tràn sang panel bên cạnh.
+- Thu chiều ngang từng nút module nâng cao còn khoảng 2/3 ô bố trí, căn giữa trong ô thay vì kéo kín toàn bộ chiều ngang.
+- Chỉ thay đổi layout và kích thước hiển thị; không thay đổi DSP, tham số, preset, audio callback, thiết bị hoặc routing.
+- Chưa xác nhận build/runtime; cần Pull, Rebuild và gửi ảnh giao diện mới để kiểm tra thực tế.
