@@ -474,3 +474,10 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - Không thay đổi cấu trúc tham số, callback của slider, DSP, audio callback, preset, thiết bị hoặc routing.
 - Đã cập nhật trực tiếp trên nhánh `main`; chưa có build/runtime test. Cần Fetch origin → Pull origin → Rebuild Solution để kiểm tra tương thích JUCE và chụp ảnh giao diện thực tế.
 - Đây mới là đợt đồ họa nền tảng; EQ graph, meter, header/footer và đồng bộ các control khác vẫn cần hoàn thiện ở các đợt tiếp theo.
+
+
+## 02/12/2026 – Thiết kế lại đồ họa studio (đợt 2)
+- Hoàn thiện thêm fascia Header: nền graphite chuyển sắc, viền kim loại, đường sáng cyan mảnh; giảm cỡ chữ tiêu đề để phù hợp chiều cao header.
+- Làm lại LED meter: rãnh tối, viền mảnh, segment rõ hơn, glow nhẹ cho segment đang sáng và phân cấp xanh/vàng/đỏ.
+- Không thay đổi dữ liệu đo, thuật toán đo mức, DSP hoặc audio callback; meter vẫn dùng các giá trị atomic hiện có.
+- Đã cập nhật trực tiếp trên `main`. Chưa có build/runtime test; cần kiểm tra trên Windows/Visual Studio.
