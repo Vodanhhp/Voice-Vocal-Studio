@@ -516,3 +516,13 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - Tăng chiều cao cửa sổ khởi tạo lên 760 px và phân bổ lại chiều cao hàng panel trên; đặt giới hạn núm Nén âm thanh, Giảm âm xì và các nhóm hàng dưới cùng mức tối đa 58 px. Hai núm Input/Output không đổi.
 - Không thay đổi thuật toán nén, de-esser, các module giọng hát khác, audio routing hoặc thiết bị.
 - Chưa xác nhận build/runtime; cần Rebuild trên Windows, kiểm tra EQ 7 dải, nạp preset cũ/mới và xác nhận các núm không bị tràn.
+
+
+## 02/12/2026 – Bổ sung mục Giới thiệu và thông tin liên hệ
+- Thêm nút **GIỚI THIỆU** ở hàng Footer, cạnh nhóm lưu/quản lý preset để người dùng dễ tìm mà không làm chật Header.
+- Khi nhấn, hiển thị hộp thoại giới thiệu ngắn về Voice Vocal Studio, slogan “Hát hay hơn - Truyền cảm hơn”, thông tin người phát triển và liên hệ:
+  - Điện thoại: 0912500396
+  - Email: tuanluongpham@gmail.com
+- Dùng hộp thoại native của JUCE, không mở trình duyệt, không cần Internet và không can thiệp xử lý âm thanh.
+- Đã sao lưu mã nguồn trước khi thay đổi tại `Backups/AboutContact_20261202/`.
+- Chưa xác nhận build/runtime; cần Pull và Rebuild trên Visual Studio để kiểm tra nút Giới thiệu hiển thị vừa Footer và hộp thoại hoạt động.
