@@ -481,3 +481,10 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - Làm lại LED meter: rãnh tối, viền mảnh, segment rõ hơn, glow nhẹ cho segment đang sáng và phân cấp xanh/vàng/đỏ.
 - Không thay đổi dữ liệu đo, thuật toán đo mức, DSP hoặc audio callback; meter vẫn dùng các giá trị atomic hiện có.
 - Đã cập nhật trực tiếp trên `main`. Chưa có build/runtime test; cần kiểm tra trên Windows/Visual Studio.
+
+
+## 02/12/2026 – Hoàn thiện đồ họa EQ (đợt 3)
+- Làm lại nền EQ bằng gradient tối, viền inset và lưới tần số mảnh; tăng độ rõ của đường tham chiếu 0 dB.
+- Đường đáp tuyến có lớp glow nhẹ và nét cyan chính; vùng fill chuyển sắc; marker từng band có vòng halo và tâm sáng.
+- Giữ nguyên cách tính đáp tuyến đang hiển thị từ 5 giá trị EQ hiện tại; không thay đổi hệ số lọc hoặc xử lý âm thanh.
+- Đã cập nhật trực tiếp trên `main`. Chưa build/test runtime; cần xác nhận trên Visual Studio trước khi coi giao diện hoàn thành.
