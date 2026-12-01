@@ -2469,6 +2469,7 @@ void MainComponent::resized()
         {
             auto& c = *groups[1][(size_t)i];
             const int x = a.getX() + i * slot;
+            c.label.setFont(juce::FontOptions(9.5f, juce::Font::bold));
             c.label.setBounds(x, top, slot, 19);
             c.slider.setBounds(x + (slot - knobSize) / 2, top + 18,
                                knobSize, knobSize + 20);
