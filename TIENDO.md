@@ -488,3 +488,12 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - Đường đáp tuyến có lớp glow nhẹ và nét cyan chính; vùng fill chuyển sắc; marker từng band có vòng halo và tâm sáng.
 - Giữ nguyên cách tính đáp tuyến đang hiển thị từ 5 giá trị EQ hiện tại; không thay đổi hệ số lọc hoặc xử lý âm thanh.
 - Đã cập nhật trực tiếp trên `main`. Chưa build/test runtime; cần xác nhận trên Visual Studio trước khi coi giao diện hoàn thành.
+
+
+## 02/12/2026 – Đồng bộ phong cách nút điều khiển studio (đợt 4)
+- Bổ sung LookAndFeel riêng cho các nút TextButton: nền graphite chuyển sắc, góc bo gọn, viền kim loại, highlight khi rê chuột và trạng thái nhấn rõ ràng.
+- Áp dụng đồng nhất cho hàng module nâng cao và các nút thao tác ở Footer (preset, xử lý, bypass, đặt lại, cài đặt).
+- Giữ nguyên màu nhận diện từng nhóm nút, nội dung, kích thước, vị trí và hành vi callback.
+- Không thay đổi DSP, audio callback, tham số, preset hoặc routing.
+- Đã sao lưu hai tệp trước khi sửa tại `Backups/ButtonPolish_20261202/`.
+- Đã cập nhật trực tiếp trên nhánh `main`; chưa có build/runtime test. Cần Rebuild trên Windows để xác nhận tương thích JUCE và kiểm tra hiển thị thực tế.
