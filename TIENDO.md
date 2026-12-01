@@ -506,3 +506,13 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - Thu chiều ngang từng nút module nâng cao còn khoảng 2/3 ô bố trí, căn giữa trong ô thay vì kéo kín toàn bộ chiều ngang.
 - Chỉ thay đổi layout và kích thước hiển thị; không thay đổi DSP, tham số, preset, audio callback, thiết bị hoặc routing.
 - Chưa xác nhận build/runtime; cần Pull, Rebuild và gửi ảnh giao diện mới để kiểm tra thực tế.
+
+
+## 02/12/2026 – Mở rộng EQ 7 dải và đồng bộ kích thước núm động lực học
+- Nâng EQ từ 5 lên 7 dải: 80 Hz, 250 Hz, 500 Hz, 1 kHz, 2 kHz, 4 kHz và 12 kHz; hai dải mới 500 Hz và 2 kHz có núm Gain độc lập.
+- Mở rộng mảng tham số và bộ lọc biquad lên 7 band; cập nhật tần số xử lý DSP, đường đáp tuyến, marker và số lượng điều khiển hiển thị.
+- Giữ tương thích preset cũ theo cách đọc các thuộc tính đang có; preset tích hợp được mở rộng với hai dải mới đặt trung tính 0 dB, giữ nguyên giá trị 5 dải cũ.
+- Thu nhỏ núm EQ để bố trí đủ 7 điều khiển bên dưới đồ thị.
+- Tăng chiều cao cửa sổ khởi tạo lên 760 px và phân bổ lại chiều cao hàng panel trên; đặt giới hạn núm Nén âm thanh, Giảm âm xì và các nhóm hàng dưới cùng mức tối đa 58 px. Hai núm Input/Output không đổi.
+- Không thay đổi thuật toán nén, de-esser, các module giọng hát khác, audio routing hoặc thiết bị.
+- Chưa xác nhận build/runtime; cần Rebuild trên Windows, kiểm tra EQ 7 dải, nạp preset cũ/mới và xác nhận các núm không bị tràn.
