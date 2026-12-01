@@ -526,3 +526,12 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - Dùng hộp thoại native của JUCE, không mở trình duyệt, không cần Internet và không can thiệp xử lý âm thanh.
 - Đã sao lưu mã nguồn trước khi thay đổi tại `Backups/AboutContact_20261202/`.
 - Chưa xác nhận build/runtime; cần Pull và Rebuild trên Visual Studio để kiểm tra nút Giới thiệu hiển thị vừa Footer và hộp thoại hoạt động.
+
+
+## 02/12/2026 – Đồng bộ kích thước núm Nén âm thanh và Giảm âm xì
+- Nguyên nhân núm động lực học nhỏ hơn: nhóm Nén âm thanh có 4 điều khiển chia 2 hàng, trong khi các panel dưới chỉ có một hàng; chiều cao mỗi ô của nhóm Nén bị giới hạn.
+- Tăng chiều cao cửa sổ khởi tạo từ 760 lên 800 px để có thêm không gian bố trí.
+- Giảm tỷ lệ hàng panel dưới từ 28% xuống 25%, nhường thêm chiều cao cho hàng panel trên.
+- Tăng tỷ lệ chiều cao panel Nén âm thanh lên 64% cột phải, dành đủ chiều cao cho 2 hàng núm; Giảm âm xì nhận 36% còn lại.
+- Giữ mục tiêu kích thước tối đa 58 px thống nhất giữa Nén âm thanh, Giảm âm xì và các panel điều chỉnh phía dưới; Input/Output giữ nguyên.
+- Chưa xác nhận build/runtime; cần kiểm tra trực tiếp ở kích thước cửa sổ 1180 × 800 và độ phân giải màn hình thực tế.
