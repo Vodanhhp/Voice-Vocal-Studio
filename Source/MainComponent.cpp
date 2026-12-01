@@ -185,11 +185,13 @@ public:
                                  std::atomic<int>& detectedMidi,
                                  std::atomic<int>& targetMidi,
                                  std::atomic<float>& deviationCents,
-                                 std::atomic<bool>& enabled)
+                                 std::atomic<bool>& enabled,
+                                 std::atomic<int>& style)
         : songKeyParameter(songKey), scaleParameter(scale),
           amountParameter(amount), speedParameter(speed),
           detectedMidiParameter(detectedMidi), targetMidiParameter(targetMidi),
-          deviationCentsParameter(deviationCents), enabledParameter(enabled)
+          deviationCentsParameter(deviationCents), enabledParameter(enabled),
+          styleParameter(style)
     {
         title.setText("PITCH CORRECTION", juce::dontSendNotification);
         title.setFont(juce::FontOptions(25.0f, juce::Font::bold));
@@ -206,7 +208,8 @@ public:
         scaleLabel.setText("SCALE", juce::dontSendNotification);
         strengthLabel.setText("CORRECTION AMOUNT", juce::dontSendNotification);
         speedLabel.setText("CORRECTION SPEED", juce::dontSendNotification);
-        for (auto* label : { &keyLabel, &scaleLabel, &strengthLabel, &speedLabel })
+        styleLabel.setText("TUNING STYLE", juce::dontSendNotification);
+        for (auto* label : { &keyLabel, &scaleLabel, &strengthLabel, &speedLabel, &styleLabel })
         {
             label->setFont(juce::FontOptions(12.0f, juce::Font::bold));
             label->setColour(juce::Label::textColourId, juce::Colour(210, 222, 235));
@@ -232,6 +235,15 @@ public:
             scaleParameter.store(scaleSelector.getSelectedId());
         };
         addAndMakeVisible(scaleSelector);
+
+        styleSelector.addItem("Natural Tune", 1);
+        styleSelector.addItem("Hard Tune", 2);
+        styleSelector.setSelectedId(styleParameter.load() + 1, juce::dontSendNotification);
+        styleSelector.onChange = [this]
+        {
+            styleParameter.store(styleSelector.getSelectedId() - 1);
+        };
+        addAndMakeVisible(styleSelector);
 
         strengthSlider.setSliderStyle(juce::Slider::LinearHorizontal);
         strengthSlider.setRange(0.0, 100.0, 1.0);
@@ -288,7 +300,7 @@ public:
         status.setJustificationType(juce::Justification::centredLeft);
         addAndMakeVisible(status);
 
-        setSize(660, 530);
+        setSize(660, 570);
         startTimerHz(12);
     }
 
@@ -318,7 +330,10 @@ public:
         rowOne.removeFromLeft(24);
         scaleLabel.setBounds(rowOne.getX(), rowOne.getY(), rowOne.getWidth(), 22);
         scaleSelector.setBounds(rowOne.getX(), rowOne.getY() + 27, rowOne.getWidth(), 34);
-        area.removeFromTop(10);
+        area.removeFromTop(8);
+        styleLabel.setBounds(area.removeFromTop(22));
+        styleSelector.setBounds(area.removeFromTop(34));
+        area.removeFromTop(8);
         strengthLabel.setBounds(area.removeFromTop(22));
         strengthSlider.setBounds(area.removeFromTop(42));
         area.removeFromTop(4);
@@ -366,9 +381,10 @@ private:
     std::atomic<int>& targetMidiParameter;
     std::atomic<float>& deviationCentsParameter;
     std::atomic<bool>& enabledParameter;
-    juce::Label title, description, keyLabel, scaleLabel;
+    std::atomic<int>& styleParameter;
+    juce::Label title, description, keyLabel, scaleLabel, styleLabel;
     juce::Label strengthLabel, speedLabel, detectedLabel, targetLabel, status;
-    juce::ComboBox keySelector, scaleSelector;
+    juce::ComboBox keySelector, scaleSelector, styleSelector;
     juce::Slider strengthSlider, speedSlider;
     juce::ToggleButton enableToggle { "PITCH CORRECTION: OFF" };
 };
@@ -2786,8 +2802,11 @@ void MainComponent::getNextAudioBlock(const juce::AudioSourceChannelInfo& info)
         ? juce::jlimit(-100.0f, 100.0f, detectedOffsetCents) * correctionAmount / 100.0f
         : 0.0f;
     const float pitchTargetRatio = std::pow(2.0f, -appliedCorrectionCents / 1200.0f);
-    const float pitchSmoothingMs = 125.0f
-        - juce::jlimit(5.0f, 100.0f, pitchCorrectionSpeed.load()) * 1.10f;
+    const int tuningStyle = pitchStyle.load();
+    const float userSpeed = juce::jlimit(5.0f, 100.0f, pitchCorrectionSpeed.load());
+    const float pitchSmoothingMs = tuningStyle == 0
+        ? 150.0f - userSpeed * 0.90f
+        : 38.0f - userSpeed * 0.33f;
     const bool vocalLevelingActive = useGainStage && vocalLevelingEnabled.load();
     const float vocalTargetLinear = juce::Decibels::decibelsToGain(
         juce::jlimit(-30.0f, -12.0f, vocalLevelTargetDb.load()));
@@ -3427,7 +3446,7 @@ void MainComponent::showPitchCorrectionModule()
     options.content.setOwned(new PitchCorrectionModuleContent(
         pitchSongKey, pitchScale, pitchCorrectionAmount, pitchCorrectionSpeed,
         pitchDetectedMidi, pitchTargetMidi, pitchDeviationCents,
-        pitchCorrectionEnabled));
+        pitchCorrectionEnabled, pitchStyle));
     options.dialogTitle = "Pitch Correction Module";
     options.dialogBackgroundColour = juce::Colour(13, 19, 28);
     options.escapeKeyTriggersCloseButton = true;
