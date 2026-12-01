@@ -1467,10 +1467,12 @@ MainComponent::MainComponent()
     addParameter(juce::String::fromUTF8("Độ lợi đầu vào"), -12.0, 24.0, 0.0, " dB", 0);
     addParameter(juce::String::fromUTF8("Độ lợi đầu ra"), -24.0, 12.0, 0.0, " dB", 0);
 
-    // Parametric EQ: five visual bands. DSP connection is a later stage.
+    // Seven-band parametric EQ with two additional vocal-presence shaping points.
     addParameter(juce::String::fromUTF8("TRẦM  |  80 Hz"), -12.0, 12.0, 3.0, " dB", 1);
     addParameter(juce::String::fromUTF8("TRẦM VỪA  |  250 Hz"), -12.0, 12.0, 1.5, " dB", 1);
+    addParameter(juce::String::fromUTF8("THÂN  |  500 Hz"), -12.0, 12.0, 0.0, " dB", 1);
     addParameter("TRUNG  |  1,0 kHz", -12.0, 12.0, 0.0, " dB", 1);
+    addParameter(juce::String::fromUTF8("HIỆN DIỆN  |  2,0 kHz"), -12.0, 12.0, 0.0, " dB", 1);
     addParameter(juce::String::fromUTF8("CAO VỪA  |  4,0 kHz"), -12.0, 12.0, 2.0, " dB", 1);
     addParameter("CAO  |  12 kHz", -12.0, 12.0, 1.0, " dB", 1);
 
@@ -1681,7 +1683,7 @@ MainComponent::MainComponent()
         showAudioSettings();
     };
 
-    setSize(1180, 720);
+    setSize(1180, 760);
     resized();
     setAudioChannels(1, 2);
     startTimerHz(30);
@@ -1706,11 +1708,11 @@ MainComponent::~MainComponent()
 
 void MainComponent::applyBuiltInPreset(int presetId)
 {
-    static const double presetValues[14][8][5] =
+    static const double presetValues[14][8][7] =
     {
         {
             { 0.0, 0.0 },
-            { 3.0, 1.5, 0.0, 2.0, 1.0 },
+            { 3.0, 1.5, 0.0, 0.0, 0.0, 2.0, 1.0 },
             { -22.0, 2.5, 10.0, 160.0 },
             { -32.0, 6200.0 },
             { 62.0, 60.0, 58.0 },
@@ -1720,7 +1722,7 @@ void MainComponent::applyBuiltInPreset(int presetId)
         },
         {
             { 0.0, 0.0 },
-            { 4.0, 2.0, 0.0, 1.5, 0.5 },
+            { 4.0, 2.0, 0.0, 0.0, 0.0, 1.5, 0.5 },
             { -24.0, 3.0, 8.0, 140.0 },
             { -30.0, 6000.0 },
             { 64.0, 64.0, 55.0 },
@@ -1730,7 +1732,7 @@ void MainComponent::applyBuiltInPreset(int presetId)
         },
         {
             { 0.0, 0.0 },
-            { 2.0, 1.0, 0.0, 2.0, 2.0 },
+            { 2.0, 1.0, 0.0, 0.0, 0.0, 2.0, 2.0 },
             { -20.0, 2.0, 15.0, 180.0 },
             { -34.0, 6500.0 },
             { 58.0, 55.0, 65.0 },
@@ -1740,7 +1742,7 @@ void MainComponent::applyBuiltInPreset(int presetId)
         },
         {
             { 0.0, 0.0 },
-            { 2.0, 1.0, 0.0, -1.5, -1.0 },
+            { 2.0, 1.0, 0.0, 0.0, 0.0, -1.5, -1.0 },
             { -24.0, 2.2, 15.0, 180.0 },
             { -36.0, 5800.0 },
             { 54.0, 58.0, 48.0 },
@@ -1750,7 +1752,7 @@ void MainComponent::applyBuiltInPreset(int presetId)
         },
         {
             { 0.0, 0.0 },
-            { 1.0, 0.0, 0.0, 2.5, 2.0 },
+            { 1.0, 0.0, 0.0, 0.0, 0.0, 2.5, 2.0 },
             { -23.0, 2.5, 8.0, 130.0 },
             { -32.0, 6500.0 },
             { 68.0, 52.0, 68.0 },
@@ -1760,7 +1762,7 @@ void MainComponent::applyBuiltInPreset(int presetId)
         },
         {
             { 0.0, 0.0 },
-            { 4.0, 2.0, 0.0, -0.5, -1.0 },
+            { 4.0, 2.0, 0.0, 0.0, 0.0, -0.5, -1.0 },
             { -23.0, 2.8, 12.0, 170.0 },
             { -32.0, 6000.0 },
             { 55.0, 68.0, 48.0 },
@@ -1770,7 +1772,7 @@ void MainComponent::applyBuiltInPreset(int presetId)
         },
         {
             { 0.0, 0.0 },
-            { 3.0, 1.0, 0.0, 2.0, 1.5 },
+            { 3.0, 1.0, 0.0, 0.0, 0.0, 2.0, 1.5 },
             { -26.0, 3.0, 8.0, 150.0 },
             { -33.0, 6200.0 },
             { 68.0, 58.0, 62.0 },
@@ -1780,7 +1782,7 @@ void MainComponent::applyBuiltInPreset(int presetId)
         },
         {
             { 0.0, 0.0 },
-            { 2.0, 1.0, 0.0, 1.0, 0.5 },
+            { 2.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.5 },
             { -25.0, 2.4, 18.0, 220.0 },
             { -35.0, 6000.0 },
             { 60.0, 62.0, 54.0 },
@@ -1790,7 +1792,7 @@ void MainComponent::applyBuiltInPreset(int presetId)
         },
         {
             { 0.0, 0.0 },
-            { 2.0, 1.0, 0.0, 1.0, 1.0 },
+            { 2.0, 1.0, 0.0, 0.0, 0.0, 1.0, 1.0 },
             { -21.0, 2.0, 15.0, 180.0 },
             { -34.0, 6200.0 },
             { 58.0, 56.0, 58.0 },
@@ -1800,7 +1802,7 @@ void MainComponent::applyBuiltInPreset(int presetId)
         },
         {
             { 0.0, 0.0 },
-            { 2.5, 1.5, -0.5, 1.0, 0.5 },
+            { 2.5, 1.5, 0.0, -0.5, 0.0, 1.0, 0.5 },
             { -24.0, 2.8, 12.0, 180.0 },
             { -32.0, 6200.0 },
             { 56.0, 62.0, 50.0 },
@@ -1810,7 +1812,7 @@ void MainComponent::applyBuiltInPreset(int presetId)
         },
         {
             { 0.0, 0.0 },
-            { 0.5, 0.5, 0.5, 1.5, 1.0 },
+            { 0.5, 0.5, 0.0, 0.5, 0.0, 1.5, 1.0 },
             { -26.0, 2.5, 8.0, 160.0 },
             { -34.0, 6800.0 },
             { 58.0, 48.0, 58.0 },
@@ -1820,7 +1822,7 @@ void MainComponent::applyBuiltInPreset(int presetId)
         },
         {
             { 0.0, 0.0 },
-            { -1.0, 0.0, 0.5, 1.0, 1.5 },
+            { -1.0, 0.0, 0.0, 0.5, 0.0, 1.0, 1.5 },
             { -28.0, 2.2, 6.0, 140.0 },
             { -36.0, 7200.0 },
             { 54.0, 45.0, 62.0 },
@@ -1830,7 +1832,7 @@ void MainComponent::applyBuiltInPreset(int presetId)
         },
         {
             { 0.0, 0.0 },
-            { 0.0, 0.0, 0.0, 1.5, 2.0 },
+            { 0.0, 0.0, 0.0, 0.0, 0.0, 1.5, 2.0 },
             { -27.0, 2.5, 8.0, 160.0 },
             { -36.0, 7000.0 },
             { 60.0, 48.0, 70.0 },
@@ -1840,7 +1842,7 @@ void MainComponent::applyBuiltInPreset(int presetId)
         },
         {
             { 0.0, 0.0 },
-            { 0.5, 1.0, 0.0, 1.0, 1.0 },
+            { 0.5, 1.0, 0.0, 0.0, 0.0, 1.0, 1.0 },
             { -25.0, 2.6, 10.0, 190.0 },
             { -34.0, 6500.0 },
             { 58.0, 56.0, 62.0 },
@@ -1849,7 +1851,7 @@ void MainComponent::applyBuiltInPreset(int presetId)
             { 24.0, 52.0, 1.8 }
         }
     };
-    static const int parameterCounts[8] = { 2, 5, 4, 2, 3, 3, 3, 3 };
+    static const int parameterCounts[8] = { 2, 7, 4, 2, 3, 3, 3, 3 };
     static const juce::String presetNames[14] =
     {
         juce::String::fromUTF8("Giọng nam ấm áp"), juce::String::fromUTF8("Giọng nam dày"), juce::String::fromUTF8("Karaoke nhạc nhẹ"),
@@ -2070,7 +2072,7 @@ MainComponent::PanelBounds MainComponent::calculatePanelBounds() const
 
     // Match the reference image: Input/Output | large EQ | stacked
     // Compressor and De-Esser on the top row, then four equal panels below.
-    const int bottomRowHeight = juce::jlimit(138, 190, contentHeight * 30 / 100);
+    const int bottomRowHeight = juce::jlimit(138, 190, contentHeight * 28 / 100);
     const int mainRowHeight = contentHeight - bottomRowHeight - gap;
     const int leftWidth = (w - margin * 2 - gap * 2) * 19 / 100;
     // Give the right-hand dynamics column more room; trim the EQ slightly.
@@ -2290,9 +2292,12 @@ void MainComponent::paint(juce::Graphics& g)
     // The frequency axis is logarithmic, matching a conventional parametric EQ.
     const float bandGains[] {
         eqGainDb[0].load(), eqGainDb[1].load(), eqGainDb[2].load(),
-        eqGainDb[3].load(), eqGainDb[4].load()
+        eqGainDb[3].load(), eqGainDb[4].load(), eqGainDb[5].load(),
+        eqGainDb[6].load()
     };
-    const float bandFrequencies[] { 80.0f, 250.0f, 1000.0f, 4000.0f, 12000.0f };
+    const float bandFrequencies[] {
+        80.0f, 250.0f, 500.0f, 1000.0f, 2000.0f, 4000.0f, 12000.0f
+    };
     const float logMin = std::log(20.0f);
     const float logMax = std::log(20000.0f);
     auto responseAt = [&bandGains, &bandFrequencies, logMin, logMax](float frequency)
@@ -2301,10 +2306,10 @@ void MainComponent::paint(juce::Graphics& g)
         const float logFrequency = std::log(safeFrequency);
         const float lowShelf = bandGains[0]
             / (1.0f + std::pow(safeFrequency / bandFrequencies[0], 4.0f));
-        const float highShelf = bandGains[4]
-            / (1.0f + std::pow(bandFrequencies[4] / safeFrequency, 4.0f));
+        const float highShelf = bandGains[6]
+            / (1.0f + std::pow(bandFrequencies[6] / safeFrequency, 4.0f));
         float response = lowShelf + highShelf;
-        for (int band = 1; band < 4; ++band)
+        for (int band = 1; band < 6; ++band)
         {
             const float distance = (logFrequency - std::log(bandFrequencies[band])) / 0.72f;
             response += bandGains[band] * std::exp(-0.5f * distance * distance);
@@ -2352,9 +2357,11 @@ void MainComponent::paint(juce::Graphics& g)
     g.strokePath(curve, juce::PathStrokeType(2.25f,
         juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 
-    const juce::Colour markerColours[] { cyan, juce::Colour(255, 166, 55),
-        green, juce::Colour(190, 110, 255), cyan };
-    for (int i = 0; i < 5; ++i)
+    const juce::Colour markerColours[] {
+        cyan, juce::Colour(255, 166, 55), juce::Colour(255, 205, 90),
+        green, juce::Colour(190, 110, 255), juce::Colour(255, 125, 105), cyan
+    };
+    for (int i = 0; i < 7; ++i)
     {
         const float mx = frequencyToX(bandFrequencies[i]);
         const float my = responseToY(responseAt(bandFrequencies[i]));
@@ -2453,11 +2460,11 @@ void MainComponent::resized()
     {
         auto a = panels[1].reduced(10);
         const int top = a.getY() + (int)(a.getHeight() * 0.61f);
-        const int slot = a.getWidth() / 5;
-        const int count = juce::jmin(5, (int)groups[1].size());
+        const int count = (int)groups[1].size();
+        const int slot = a.getWidth() / juce::jmax(1, count);
         const int availableHeight = juce::jmax(30, a.getBottom() - top - 2);
-        const int knobSize = juce::jlimit(48, 76,
-            juce::jmin(slot - 8, availableHeight - 38));
+        const int knobSize = juce::jlimit(40, 52,
+            juce::jmin(slot - 6, availableHeight - 38));
         for (int i = 0; i < count; ++i)
         {
             auto& c = *groups[1][(size_t)i];
@@ -2494,7 +2501,7 @@ void MainComponent::resized()
             const int cellY = contentTop + row * slotH;
             const int maxKnobByHeight = slotH - labelHeight - 20;
             const int maxKnobByWidth = slotW - 8;
-            const int knobSize = juce::jlimit(34, 70,
+            const int knobSize = juce::jlimit(34, 58,
                 juce::jmin(maxKnobByWidth, maxKnobByHeight));
 
             c.label.setBounds(cellX, cellY, slotW, labelHeight);
@@ -2797,11 +2804,13 @@ void MainComponent::getNextAudioBlock(const juce::AudioSourceChannelInfo& info)
                 BiquadCoefficients coefficients;
                 if (band == 0)
                     coefficients = makeLowShelfCoefficients(sampleRate, 80.0f, gainDb);
-                else if (band == 4)
+                else if (band == 6)
                     coefficients = makeHighShelfCoefficients(sampleRate, 12000.0f, gainDb);
                 else
                 {
-                    const float frequencies[] { 0.0f, 250.0f, 1000.0f, 4000.0f, 0.0f };
+                    const float frequencies[] {
+                        0.0f, 250.0f, 500.0f, 1000.0f, 2000.0f, 4000.0f, 0.0f
+                    };
                     coefficients = makePeakingCoefficients(sampleRate, frequencies[band],
                                                            gainDb, 0.8f);
                 }
