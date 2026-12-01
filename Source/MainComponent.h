@@ -193,6 +193,7 @@ private:
     juce::Label subtitleLabel;
     juce::Label deviceLabel;
     juce::ComboBox deviceSelector;
+    juce::ComboBox reverbTypeSelector;
     juce::Label connectionLabel;
     juce::String lastAudioDeviceName;
     juce::StringArray lastAudioOutputNames;
@@ -273,10 +274,12 @@ private:
     std::atomic<float> reverbMixPercent { 20.0f };
     std::atomic<float> reverbRoomPercent { 50.0f };
     std::atomic<float> reverbTimeSeconds { 1.8f };
+    std::atomic<int> reverbStyle { 0 }; // 0 Room, 1 Hall, 2 Plate, 3 Studio
     juce::Reverb reverb;
     float lastReverbMixPercent { -1.0f };
     float lastReverbRoomPercent { -1.0f };
     float lastReverbTimeSeconds { -1.0f };
+    int lastReverbStyle { -1 };
     bool reverbWasActive { false };
 
     double currentSampleRate { 44100.0 };
