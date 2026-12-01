@@ -463,3 +463,14 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - Căn chỉnh lại thanh điều khiển cuối và hàng module nâng cao để phù hợp chiều cao cửa sổ hiện tại.
 - Giữ nguyên lớp DSP, tham số, preset, audio callback, thiết bị và routing; chỉ thay đổi bố cục giao diện.
 - Đã cập nhật mã nguồn trên nhánh `main`. Chưa xác nhận build/runtime; cần người dùng Fetch origin → Pull origin → Rebuild Solution và gửi ảnh chạy thực tế để đối chiếu tiếp với demo.
+
+
+## 02/12/2026 – Thiết kế lại lớp đồ họa nền tảng (đợt 1)
+- Sao lưu nguyên trạng trước khi chỉnh sửa tại:
+  - `Backups/FullRedesign_20261202/MainComponent.cpp`
+  - `Backups/FullRedesign_20261202/MainComponent.h`
+- Viết lại hàm vẽ panel theo phong cách chassis thiết bị phòng thu: thân graphite có chiều sâu, viền kim loại kép, header riêng, điểm nhấn màu tiết chế, đèn trạng thái nhỏ và chi tiết vít góc.
+- Viết lại `StudioKnobLookAndFeel::drawRotarySlider`: bezel kim loại nhiều lớp, vòng mức cyan, 21 vạch chia, mặt núm gradient kim loại, highlight và kim chỉ thị.
+- Không thay đổi cấu trúc tham số, callback của slider, DSP, audio callback, preset, thiết bị hoặc routing.
+- Đã cập nhật trực tiếp trên nhánh `main`; chưa có build/runtime test. Cần Fetch origin → Pull origin → Rebuild Solution để kiểm tra tương thích JUCE và chụp ảnh giao diện thực tế.
+- Đây mới là đợt đồ họa nền tảng; EQ graph, meter, header/footer và đồng bộ các control khác vẫn cần hoàn thiện ở các đợt tiếp theo.
