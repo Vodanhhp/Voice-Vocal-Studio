@@ -228,11 +228,11 @@ private:
     juce::Label masterVolumeLabel;
     juce::Label masterValueLabel;
 
-    std::array<std::atomic<float>, 5> eqGainDb;
+    std::array<std::atomic<float>, 7> eqGainDb;
     std::array<std::atomic<bool>, 8> groupEnabled;
-    std::array<BiquadFilter, 5> eqFilters;
-    std::array<float, 5> lastAppliedEqGainDb {
-        999.0f, 999.0f, 999.0f, 999.0f, 999.0f
+    std::array<BiquadFilter, 7> eqFilters;
+    std::array<float, 7> lastAppliedEqGainDb {
+        999.0f, 999.0f, 999.0f, 999.0f, 999.0f, 999.0f, 999.0f
     };
 
     std::atomic<float> compressorThresholdDb { -18.0f };
