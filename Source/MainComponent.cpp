@@ -1516,6 +1516,22 @@ MainComponent::MainComponent()
     addParameter(juce::String::fromUTF8("Không gian phòng"), 0.0, 100.0, 50.0, " %", 7);
     addParameter(juce::String::fromUTF8("Thời gian"), 0.1, 5.0, 1.8, " s", 7);
 
+    reverbTypeSelector.addItem("ROOM", 1);
+    reverbTypeSelector.addItem("HALL", 2);
+    reverbTypeSelector.addItem("PLATE", 3);
+    reverbTypeSelector.addItem("VOCAL STUDIO", 4);
+    reverbTypeSelector.setSelectedId(reverbStyle.load() + 1, juce::dontSendNotification);
+    reverbTypeSelector.setColour(juce::ComboBox::backgroundColourId, juce::Colour(9, 15, 23));
+    reverbTypeSelector.setColour(juce::ComboBox::textColourId, bright);
+    reverbTypeSelector.setColour(juce::ComboBox::outlineColourId, edge);
+    reverbTypeSelector.onChange = [this]
+    {
+        reverbStyle.store(reverbTypeSelector.getSelectedId() - 1);
+        statusLabel.setText(juce::String::fromUTF8("Đã chọn kiểu vang: ")
+                            + reverbTypeSelector.getText(), juce::dontSendNotification);
+    };
+    addAndMakeVisible(reverbTypeSelector);
+
     masterVolumeLabel.setText(juce::String::fromUTF8("ÂM LƯỢNG TỔNG"), juce::dontSendNotification);
     masterVolumeLabel.setFont(juce::FontOptions(13.0f, juce::Font::bold));
     masterVolumeLabel.setColour(juce::Label::textColourId, bright);
@@ -2540,6 +2556,26 @@ void MainComponent::resized()
     for (int group = 4; group < 8; ++group)
         layoutGroup(group, panels[(size_t)group], 3);
 
+    // Reverb algorithm voicing selector; reserve a compact row above its three knobs.
+    {
+        auto a = panels[7].reduced(10);
+        reverbTypeSelector.setBounds(a.getX() + 4, a.getY() + 39,
+                                     juce::jmin(150, a.getWidth() - 8), 22);
+        const int contentTop = a.getY() + 65;
+        const int contentHeight = juce::jmax(28, a.getBottom() - 4 - contentTop);
+        const int slotW = a.getWidth() / 3;
+        const int knobSize = juce::jlimit(34, 58,
+            juce::jmin(slotW - 8, contentHeight - 35));
+        for (int i = 0; i < 3; ++i)
+        {
+            auto& control = *groups[7][(size_t)i];
+            const int x = a.getX() + i * slotW;
+            control.label.setBounds(x, contentTop, slotW, 15);
+            control.slider.setBounds(x + (slotW - knobSize) / 2,
+                                     contentTop + 15, knobSize, knobSize + 20);
+        }
+    }
+
     const int footerHeight = juce::jlimit(62, 70, h / 10);
     const int footerTop = h - footerHeight;
     const int moduleRowTop = footerTop - 24;
@@ -2645,6 +2681,7 @@ void MainComponent::prepareToPlay(int samplesPerBlockExpected, double sampleRate
     lastReverbMixPercent = -1.0f;
     lastReverbRoomPercent = -1.0f;
     lastReverbTimeSeconds = -1.0f;
+    lastReverbStyle = -1;
     reverbWasActive = false;
 }
 
@@ -3034,14 +3071,29 @@ void MainComponent::getNextAudioBlock(const juce::AudioSourceChannelInfo& info)
         const float time = juce::jlimit(0.1f, 5.0f, reverbTimeSeconds.load());
         if (!reverbWasActive || std::abs(mix - lastReverbMixPercent) > 0.05f
             || std::abs(room - lastReverbRoomPercent) > 0.05f
-            || std::abs(time - lastReverbTimeSeconds) > 0.005f)
+            || std::abs(time - lastReverbTimeSeconds) > 0.005f
+            || reverbStyle.load() != lastReverbStyle)
         {
             juce::Reverb::Parameters parameters;
             const float timeRatio = (time - 0.1f) / 4.9f;
             const float roomRatio = room / 100.0f;
-            parameters.roomSize = 0.15f + timeRatio * 0.80f;
-            parameters.damping = 0.85f - roomRatio * 0.60f;
-            parameters.width = roomRatio;
+            const int style = reverbStyle.load();
+            const float styleRoom = style == 0 ? 0.18f
+                                  : style == 1 ? 0.52f
+                                  : style == 2 ? 0.32f : 0.12f;
+            const float styleTime = style == 0 ? 0.42f
+                                  : style == 1 ? 0.46f
+                                  : style == 2 ? 0.50f : 0.34f;
+            const float styleDamping = style == 0 ? 0.76f
+                                     : style == 1 ? 0.48f
+                                     : style == 2 ? 0.22f : 0.82f;
+            parameters.roomSize = juce::jlimit(0.10f, 0.98f,
+                styleRoom + timeRatio * styleTime + roomRatio * 0.12f);
+            parameters.damping = juce::jlimit(0.05f, 0.95f,
+                styleDamping - roomRatio * 0.18f);
+            parameters.width = style == 0 ? 0.72f + roomRatio * 0.20f
+                             : style == 1 ? 0.85f + roomRatio * 0.15f
+                             : style == 2 ? 1.0f : 0.68f + roomRatio * 0.22f;
             parameters.wetLevel = (mix / 100.0f) * 0.5f;
             parameters.dryLevel = 1.0f - parameters.wetLevel;
             parameters.freezeMode = 0.0f;
@@ -3049,6 +3101,7 @@ void MainComponent::getNextAudioBlock(const juce::AudioSourceChannelInfo& info)
             lastReverbMixPercent = mix;
             lastReverbRoomPercent = room;
             lastReverbTimeSeconds = time;
+            lastReverbStyle = style;
         }
         reverbWasActive = true;
     }
