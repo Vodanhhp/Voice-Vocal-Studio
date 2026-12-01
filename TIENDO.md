@@ -97,8 +97,7 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - Compressor, De-Esser, Voice Enhance, Noise Gate, Tone Control and Reverb DSP are implemented.
 - Three original built-in presets and custom preset save/load are implemented.
 - The built-in preset list has nine voice choices. The user has rebuilt and tested all nine; selecting each preset updates the corresponding controls as expected.
-- The user has tested the earlier DSP blocks individually and confirmed audible operation for EQ, Compressor, Voice Enhance, Noise Gate, Tone Control and Reverb. De-Esser was accepted provisionally and may need further listening tests.
-- Nine-preset expansion is confirmed tested by the user on 28/11/2026.
+- The user has tested the earlier DSP blocks individually and confirmed audible operation for EQ, Compressor, Voice Enhance, Noise Gate, Tone Control and Reverb. De-Esser was accepted provisionally and may need further listening tests.- Nine-preset expansion is confirmed tested by the user on 28/11/2026.
 
 ### Planned advanced modules and implementation order
 1. Pitch Correction / Auto-Tune:
@@ -197,8 +196,7 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 
 ### Lo trinh ky thuat
 1. Kiem tra va hoan thien viec liet ke/chon input va output endpoint trong Audio Settings.
-2. Thiet ke hai dau ra dong thoi: virtual recording output va hardware monitor output. Khong duoc chi copy cung mot AudioIODevice neu driver/device khong ho tro; phai xu ly khac biet sample rate, channel count va buffer.
-3. Dung buffer co kich thuoc co dinh / co che thread-safe phu hop giua audio callback; khong cap phat bo nho, khong khoa trong callback realtime.
+2. Thiet ke hai dau ra dong thoi: virtual recording output va hardware monitor output. Khong duoc chi copy cung mot AudioIODevice neu driver/device khong ho tro; phai xu ly khac biet sample rate, channel count va buffer.3. Dung buffer co kich thuoc co dinh / co che thread-safe phu hop giua audio callback; khong cap phat bo nho, khong khoa trong callback realtime.
 4. Them trang thai ro rang: chua cai VB-CABLE, da san sang, mat ket noi, hoac khong mo duoc endpoint.
 5. Kiem thu tren may dich voi micro that, VB-CABLE, loa/tai nghe va it nhat mot phan mem thu am. Xac nhan file thu co EQ/DSP/Reverb va khong bi lap am, mat tieng, clipping hoac dropouts.
 
@@ -297,8 +295,7 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 ### Implementation update 28/11/2026 - Additional vocal presets
 - Expanded the built-in preset list from 9 to 14 while preserving the original 9 presets.
 - Added 5 starting profiles: MC nam tram, MC nu trung am, Nu cao sang, Nu thanh thoat and Nu tru tinh.
-- Each new profile configures the existing 8 core processing groups: input/output gain, 5-band EQ, compressor, de-esser, voice enhance, noise gate, tone control and reverb.
-- The new values are conservative starting points, not studio-certified settings. Actual results depend on microphone, distance, voice range, room acoustics and external mixer processing. The user must audition and fine-tune each profile.
+- Each new profile configures the existing 8 core processing groups: input/output gain, 5-band EQ, compressor, de-esser, voice enhance, noise gate, tone control and reverb.- The new values are conservative starting points, not studio-certified settings. Actual results depend on microphone, distance, voice range, room acoustics and external mixer processing. The user must audition and fine-tune each profile.
 - The preset system currently applies the 8 core groups. Dedicated modules such as Vocal Leveling, Warmth & Body, Vocal Clarity, Breath Control, Vocal Exciter, Vocal Smooth and Vocal Limiter are not yet stored/applied as part of built-in preset profiles.
 - Build and listening tests for all 14 presets are pending.
 
@@ -397,8 +394,7 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - Đã đối chiếu trực tiếp ảnh demo chuẩn và ảnh giao diện hiện tại trên GitHub.
 - Làm rõ lại tỷ lệ 8 khu vực chính: Input/Output bên trái; EQ rộng ở trung tâm; Compressor và De-Esser xếp dọc bên phải; bốn nhóm Voice Enhance, Noise Gate, Tone Control và Reverb ở hàng dưới.
 - Tinh chỉnh tỷ lệ panel, khoảng cách, chiều cao hàng điều khiển, vùng đồ thị EQ và vùng đặt 5 núm EQ để hạn chế chồng lấn.
-- Bổ sung nền phổ âm thanh mang tính trang trí phía sau đường đáp tuyến EQ; đường đáp tuyến vẫn lấy trực tiếp từ 5 giá trị EQ hiện tại. Không thêm phân tích phổ vào audio callback.
-- Thiết kế công tắc ON/OFF dạng nút gạt phát sáng theo phong cách ảnh demo, áp dụng cho 8 nhóm chính và Monitor.
+- Bổ sung nền phổ âm thanh mang tính trang trí phía sau đường đáp tuyến EQ; đường đáp tuyến vẫn lấy trực tiếp từ 5 giá trị EQ hiện tại. Không thêm phân tích phổ vào audio callback.- Thiết kế công tắc ON/OFF dạng nút gạt phát sáng theo phong cách ảnh demo, áp dụng cho 8 nhóm chính và Monitor.
 - Bổ sung vạch mức dB cạnh đồng hồ Input/Output và tăng độ rõ của tiêu đề panel.
 - Giữ nguyên các điều khiển, tên tham số, preset, module nâng cao, xử lý DSP/audio callback, routing và hành vi chức năng. Không thay đổi thuật toán âm thanh.
 - Chưa có kết quả build hoặc ảnh chụp sau khi người dùng cập nhật; cần Pull, Rebuild và đối chiếu trực tiếp trên màn hình thực tế.
@@ -498,7 +494,6 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - Đã sao lưu hai tệp trước khi sửa tại `Backups/ButtonPolish_20261202/`.
 - Đã cập nhật trực tiếp trên nhánh `main`; chưa có build/runtime test. Cần Rebuild trên Windows để xác nhận tương thích JUCE và kiểm tra hiển thị thực tế.
 
-
 ## 02/12/2026 – Cân chỉnh lại tỷ lệ panel và núm động lực học
 - Tăng chiều rộng cột Nén âm thanh / Giảm âm xì từ 25% lên 28% vùng nội dung; giảm tương ứng chiều rộng EQ để bố cục cân đối hơn.
 - Tăng phần chiều cao dành cho hàng panel trên bằng cách giảm tỷ lệ hàng panel dưới từ 36% xuống 30%.
@@ -551,3 +546,10 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - Ba núm Mix, Room và Time hiện có tiếp tục điều khiển mức vang, độ rộng không gian và thời gian vang trong từng kiểu.
 - Lưu ý giới hạn: JUCE Reverb hiện tại không cung cấp pre-delay, early-reflection độc lập hoặc diffusion điều chỉnh riêng; các mục này chưa được thêm giả lập bằng núm giao diện. Đây là nâng cấp voicing/preset cho lõi vang sẵn có, chưa phải một reverb convolution/algorithmic chuyên nghiệp hoàn chỉnh.
 - Chưa build/runtime test; cần nghe thử từng kiểu với giọng khô và kiểm tra không bị clipping/đục tiếng.
+
+
+## 02/12/2026 – Người dùng chạy thử Natural Tune / Hard Tune và các kiểu Reverb
+- Người dùng đã chạy thử bản cập nhật và phản hồi ban đầu: **“khá hay”**.
+- Đây là phản hồi nghe thử tích cực ban đầu; chưa có đánh giá chi tiết riêng cho từng chế độ Natural Tune, Hard Tune, Room, Hall, Plate và Vocal Studio.
+- Giữ các giới hạn kỹ thuật đã ghi ở trên: pitch shifter hiện tại vẫn là thử nghiệm, giới hạn khoảng ±1 semitone; Reverb hiện dùng JUCE Reverb với các kiểu voicing, chưa có Pre-Delay/Early Reflections/Diffusion độc lập.
+- Việc tiếp theo khi tiếp tục: hỏi và ghi nhận cụ thể chế độ AutoTune/Reverb nào nghe tốt, điểm nào cần chỉnh; ưu tiên cải thiện chất lượng DSP thực tế, không thêm núm điều khiển chưa có xử lý tương ứng.
