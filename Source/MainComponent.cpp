@@ -2174,22 +2174,30 @@ void MainComponent::paint(juce::Graphics& g)
     auto graph = juce::Rectangle<float>((float)eq.getX() + 8.0f,
         (float)eq.getY() + 52.0f, (float)eq.getWidth() - 16.0f,
         (float)eq.getHeight() * 0.36f);
-    g.setColour(juce::Colour(7, 13, 21));
+    g.setGradientFill(juce::ColourGradient(
+        juce::Colour(8, 19, 31), graph.getX(), graph.getY(),
+        juce::Colour(3, 8, 15), graph.getRight(), graph.getBottom(), false));
     g.fillRoundedRectangle(graph, 7.0f);
-    g.setColour(juce::Colour(53, 73, 94));
+    g.setColour(juce::Colour(76, 103, 129).withAlpha(0.78f));
     g.drawRoundedRectangle(graph, 7.0f, 1.0f);
-    for (int i = 1; i < 5; ++i)
+    g.setColour(juce::Colour(255, 255, 255).withAlpha(0.035f));
+    g.drawRoundedRectangle(graph.reduced(2.0f), 5.0f, 0.7f);
+
+    // Fine grid with stronger octave divisions and a clear 0 dB reference.
+    for (int i = 1; i < 10; ++i)
     {
-        const float x = graph.getX() + graph.getWidth() * (float)i / 5.0f;
-        g.drawVerticalLine((int)x, graph.getY(), graph.getBottom());
+        const float x = graph.getX() + graph.getWidth() * (float)i / 10.0f;
+        g.setColour(juce::Colour(89, 119, 147).withAlpha((i == 5) ? 0.36f : 0.15f));
+        g.drawVerticalLine((int)x, graph.getY() + 2.0f, graph.getBottom() - 2.0f);
     }
-    for (int i = 1; i < 4; ++i)
+    for (int i = 1; i < 6; ++i)
     {
-        const float y = graph.getY() + graph.getHeight() * (float)i / 4.0f;
-        g.drawHorizontalLine((int)y, graph.getX(), graph.getRight());
+        const float y = graph.getY() + graph.getHeight() * (float)i / 6.0f;
+        g.setColour(juce::Colour(89, 119, 147).withAlpha(0.17f));
+        g.drawHorizontalLine((int)y, graph.getX() + 2.0f, graph.getRight() - 2.0f);
     }
-    g.setColour(juce::Colour(90, 125, 160));
-    g.drawHorizontalLine((int)graph.getCentreY(), graph.getX(), graph.getRight());
+    g.setColour(cyan.withAlpha(0.42f));
+    g.drawHorizontalLine((int)graph.getCentreY(), graph.getX() + 2.0f, graph.getRight() - 2.0f);
 
     // Subtle decorative spectrum texture behind the EQ curve.
     // It is intentionally visual-only; the displayed response curve remains tied to EQ controls.
@@ -2270,10 +2278,15 @@ void MainComponent::paint(juce::Graphics& g)
     curveFill.lineTo(graph.getRight(), graph.getCentreY());
     curveFill.lineTo(graph.getX(), graph.getCentreY());
     curveFill.closeSubPath();
-    g.setColour(cyan.withAlpha(0.10f));
+    g.setGradientFill(juce::ColourGradient(
+        cyan.withAlpha(0.18f), graph.getX(), graph.getCentreY(),
+        blue.withAlpha(0.015f), graph.getX(), graph.getBottom(), false));
     g.fillPath(curveFill);
-    g.setColour(blue);
-    g.strokePath(curve, juce::PathStrokeType(2.4f,
+    g.setColour(cyan.withAlpha(0.18f));
+    g.strokePath(curve, juce::PathStrokeType(7.0f,
+        juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+    g.setColour(juce::Colour(111, 231, 255));
+    g.strokePath(curve, juce::PathStrokeType(2.25f,
         juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 
     const juce::Colour markerColours[] { cyan, juce::Colour(255, 166, 55),
@@ -2282,10 +2295,14 @@ void MainComponent::paint(juce::Graphics& g)
     {
         const float mx = frequencyToX(bandFrequencies[i]);
         const float my = responseToY(responseAt(bandFrequencies[i]));
-        g.setColour(markerColours[i].withAlpha(0.22f));
-        g.fillEllipse(mx - 11.0f, my - 11.0f, 22.0f, 22.0f);
+        g.setColour(markerColours[i].withAlpha(0.12f));
+        g.fillEllipse(mx - 14.0f, my - 14.0f, 28.0f, 28.0f);
+        g.setColour(markerColours[i].withAlpha(0.82f));
+        g.drawEllipse(mx - 7.0f, my - 7.0f, 14.0f, 14.0f, 1.2f);
+        g.setColour(juce::Colour(7, 17, 27));
+        g.fillEllipse(mx - 4.0f, my - 4.0f, 8.0f, 8.0f);
         g.setColour(markerColours[i]);
-        g.fillEllipse(mx - 5.5f, my - 5.5f, 11.0f, 11.0f);
+        g.fillEllipse(mx - 2.2f, my - 2.2f, 4.4f, 4.4f);
     }
 
     // Tần số scale below the response graph.
