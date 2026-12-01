@@ -544,3 +544,10 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - Giới hạn hiện tại: lõi pitch shifter vẫn là thuật toán delay-line đơn giản, hiệu chỉnh tối đa khoảng ±1 semitone. Hai chế độ mới chỉ điều chỉnh độ nhanh/mượt, chưa phải AutoTune chất lượng phòng thu và chưa sửa được lỗi hát lệch nhiều cung.
 - Đã sao lưu mã nguồn trước khi sửa tại `Backups/AutoTuneReverb_20261202/`.
 - Chưa build/runtime test. Reverb nâng cấp chuyên sâu chưa triển khai trong đợt này.
+
+
+## 02/12/2026 – Bổ sung kiểu vang Room / Hall / Plate / Vocal Studio
+- Thêm bộ chọn kiểu vang trong panel Tạo vang; bốn kiểu sử dụng cách phối hợp room size, damping và stereo width khác nhau của JUCE Reverb.
+- Ba núm Mix, Room và Time hiện có tiếp tục điều khiển mức vang, độ rộng không gian và thời gian vang trong từng kiểu.
+- Lưu ý giới hạn: JUCE Reverb hiện tại không cung cấp pre-delay, early-reflection độc lập hoặc diffusion điều chỉnh riêng; các mục này chưa được thêm giả lập bằng núm giao diện. Đây là nâng cấp voicing/preset cho lõi vang sẵn có, chưa phải một reverb convolution/algorithmic chuyên nghiệp hoàn chỉnh.
+- Chưa build/runtime test; cần nghe thử từng kiểu với giọng khô và kiểm tra không bị clipping/đục tiếng.
