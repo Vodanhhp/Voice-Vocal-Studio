@@ -452,3 +452,14 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - Thu gọn nhãn và vùng nội dung phía trên để dành thêm không gian cho núm vặn.
 - Không thay đổi DSP, tham số, preset, audio callback hoặc Input/Output routing.
 - Chưa xác nhận build/runtime. Cần người dùng Fetch origin → Pull origin → Rebuild Solution và kiểm tra giao diện thực tế.
+
+
+## 01/12/2026 – Tái bố cục giao diện chính theo ảnh demo gốc
+- Sao lưu trạng thái mã giao diện ngay trước đợt tái cấu trúc tại:
+  - `Backups/PreDemoRebuild_20261201/MainComponent.cpp`
+  - `Backups/PreDemoRebuild_20261201/MainComponent.h`
+- Tái bố cục vùng chính theo đúng cấu trúc ảnh demo: Input/Output ở cột trái; EQ lớn ở giữa; Compressor và De-Esser xếp dọc ở cột phải; bốn panel Voice Enhance, Noise Gate, Tone Control và Reverb xếp thành một hàng ngang phía dưới.
+- Phân bổ lại tỷ lệ các vùng và cách bố trí điều khiển: năm núm EQ cùng cỡ; các núm trong từng panel dưới dùng một hàng ba núm; Compressor có hai cột điều khiển; De-Esser có hai núm nằm ngang.
+- Căn chỉnh lại thanh điều khiển cuối và hàng module nâng cao để phù hợp chiều cao cửa sổ hiện tại.
+- Giữ nguyên lớp DSP, tham số, preset, audio callback, thiết bị và routing; chỉ thay đổi bố cục giao diện.
+- Đã cập nhật mã nguồn trên nhánh `main`. Chưa xác nhận build/runtime; cần người dùng Fetch origin → Pull origin → Rebuild Solution và gửi ảnh chạy thực tế để đối chiếu tiếp với demo.
