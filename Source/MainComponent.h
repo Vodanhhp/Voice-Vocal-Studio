@@ -282,6 +282,7 @@ private:
     double currentSampleRate { 44100.0 };
 
     std::atomic<int> pitchSongKey { 0 };
+    std::atomic<int> pitchStyle { 0 }; // 0 Natural, 1 Hard
     std::atomic<int> pitchScale { 1 };
     std::atomic<float> pitchCorrectionAmount { 50.0f };
     std::atomic<float> pitchCorrectionSpeed { 45.0f };
