@@ -16,44 +16,70 @@ namespace
     const juce::Colour green { 46, 220, 113 };
 
     void drawPanel(juce::Graphics& g, juce::Rectangle<int> area,
-                   const juce::String& title, juce::Colour iconColour = cyan)
+                   const juce::String& title, juce::Colour accent = cyan)
     {
-        auto r = area.toFloat();
-        g.setColour(juce::Colours::black.withAlpha(0.55f));
-        g.fillRoundedRectangle(r.translated(0.0f, 3.0f), 9.0f);
+        const auto r = area.toFloat();
+        if (r.getWidth() < 24.0f || r.getHeight() < 44.0f)
+            return;
+
+        // Deep graphite chassis with a restrained metallic edge.
+        g.setColour(juce::Colour(0, 0, 0).withAlpha(0.62f));
+        g.fillRoundedRectangle(r.translated(0.0f, 4.0f), 10.0f);
 
         g.setGradientFill(juce::ColourGradient(
-            juce::Colour(34, 43, 55), r.getX(), r.getY(),
-            juce::Colour(13, 18, 26), r.getX(), r.getBottom(), false));
-        g.fillRoundedRectangle(r, 9.0f);
+            juce::Colour(39, 50, 65), r.getX(), r.getY(),
+            juce::Colour(12, 18, 27), r.getX() + 18.0f, r.getBottom(), false));
+        g.fillRoundedRectangle(r, 10.0f);
 
-        g.setColour(juce::Colour(77, 94, 112));
-        g.drawRoundedRectangle(r.reduced(0.6f), 9.0f, 1.0f);
+        // Outer rim and recessed inner seam.
+        g.setColour(juce::Colour(105, 128, 151).withAlpha(0.72f));
+        g.drawRoundedRectangle(r.reduced(0.7f), 10.0f, 1.15f);
+        g.setColour(juce::Colour(3, 8, 14).withAlpha(0.95f));
+        g.drawRoundedRectangle(r.reduced(3.0f), 8.0f, 1.0f);
 
-        auto rail = juce::Rectangle<float>(r.getX() + 1.0f, r.getY() + 1.0f,
-                                           r.getWidth() - 2.0f, 36.0f);
+        // Header fascia, with a narrow accent rail instead of large neon blocks.
+        auto header = juce::Rectangle<float>(r.getX() + 2.0f, r.getY() + 2.0f,
+                                              r.getWidth() - 4.0f, 34.0f);
         g.setGradientFill(juce::ColourGradient(
-            juce::Colour(24, 33, 45), rail.getX(), rail.getY(),
-            juce::Colour(15, 21, 30), rail.getX(), rail.getBottom(), false));
-        g.fillRoundedRectangle(rail, 8.0f);
+            juce::Colour(30, 42, 57), header.getX(), header.getY(),
+            juce::Colour(17, 25, 36), header.getX(), header.getBottom(), false));
+        g.fillRoundedRectangle(header, 7.0f);
+        g.setColour(accent.withAlpha(0.9f));
+        g.fillRoundedRectangle(r.getX() + 9.0f, r.getY() + 9.0f, 3.0f, 19.0f, 1.4f);
 
-        g.setColour(iconColour);
-        g.fillRoundedRectangle(r.getX() + 9.0f, r.getY() + 8.0f, 3.0f, 20.0f, 1.5f);
-
-        const float titleFont = r.getWidth() < 230.0f ? 12.0f : 15.0f;
-        g.setColour(bright);
+        const float titleFont = r.getWidth() < 230.0f ? 11.5f : 14.0f;
+        g.setColour(juce::Colour(242, 247, 252));
         g.setFont(juce::FontOptions(titleFont, juce::Font::bold));
-        g.drawFittedText(title, area.getX() + 18, area.getY() + 4,
-                         juce::jmax(24, area.getWidth() - 76), 27,
-                         juce::Justification::centredLeft, 1, 0.68f);
+        g.drawFittedText(title, area.getX() + 20, area.getY() + 4,
+                         juce::jmax(24, area.getWidth() - 66), 26,
+                         juce::Justification::centredLeft, 1, 0.72f);
 
-        g.setColour(iconColour.withAlpha(0.16f));
-        g.fillEllipse(r.getRight() - 31.0f, r.getY() + 10.0f, 16.0f, 16.0f);
-        g.setColour(iconColour);
-        g.fillEllipse(r.getRight() - 26.0f, r.getY() + 15.0f, 6.0f, 6.0f);
+        // Small status jewel and a fine separator line.
+        const float jewelX = r.getRight() - 23.0f;
+        const float jewelY = r.getY() + 18.0f;
+        g.setColour(accent.withAlpha(0.16f));
+        g.fillEllipse(jewelX - 7.0f, jewelY - 7.0f, 14.0f, 14.0f);
+        g.setColour(accent.withAlpha(0.95f));
+        g.fillEllipse(jewelX - 2.5f, jewelY - 2.5f, 5.0f, 5.0f);
 
-        g.setColour(juce::Colour(92, 111, 130).withAlpha(0.65f));
-        g.drawHorizontalLine((int)(r.getY() + 37.0f), r.getX() + 9.0f, r.getRight() - 9.0f);
+        g.setColour(juce::Colour(100, 121, 143).withAlpha(0.42f));
+        g.drawHorizontalLine((int)(r.getY() + 38.0f), r.getX() + 10.0f, r.getRight() - 10.0f);
+
+        // Four subtle fasteners make the panel read as a physical studio unit.
+        const float screwInset = 7.0f;
+        const juce::Point<float> screws[] {
+            { r.getX() + screwInset, r.getY() + screwInset },
+            { r.getRight() - screwInset, r.getY() + screwInset },
+            { r.getX() + screwInset, r.getBottom() - screwInset },
+            { r.getRight() - screwInset, r.getBottom() - screwInset }
+        };
+        for (const auto& p : screws)
+        {
+            g.setColour(juce::Colour(5, 10, 16).withAlpha(0.9f));
+            g.fillEllipse(p.x - 2.0f, p.y - 2.0f, 4.0f, 4.0f);
+            g.setColour(juce::Colour(119, 139, 158).withAlpha(0.72f));
+            g.drawLine(p.x - 1.0f, p.y, p.x + 1.0f, p.y, 0.7f);
+        }
     }
 
     using BiquadCoefficients = std::array<float, 5>;
@@ -1233,71 +1259,105 @@ void StudioKnobLookAndFeel::drawRotarySlider(
     float sliderPos, float startAngle, float endAngle, juce::Slider& slider)
 {
     juce::ignoreUnused(slider);
-    const float diameter = (float)juce::jmin(width, height) - 13.0f;
+
+    const float diameter = (float)juce::jmin(width, height) - 15.0f;
+    if (diameter < 18.0f)
+        return;
+
     const float radius = diameter * 0.5f;
     const float cx = (float)x + (float)width * 0.5f;
     const float cy = (float)y + radius + 4.0f;
     const float angle = startAngle + sliderPos * (endAngle - startAngle);
+    const float safePosition = juce::jlimit(0.0f, 1.0f, sliderPos);
 
-    // Outer shadow, illuminated bezel and engraved scale.
-    g.setColour(juce::Colours::black.withAlpha(0.92f));
-    g.fillEllipse(cx - radius - 5.0f, cy - radius - 5.0f,
+    // Floating shadow and machined outer bezel.
+    g.setColour(juce::Colour(0, 0, 0).withAlpha(0.82f));
+    g.fillEllipse(cx - radius - 5.0f, cy - radius - 3.0f,
                   diameter + 10.0f, diameter + 10.0f);
-    g.setColour(cyan.withAlpha(0.13f));
-    g.drawEllipse(cx - radius - 2.0f, cy - radius - 2.0f,
-                  diameter + 4.0f, diameter + 4.0f, 3.0f);
-    g.setColour(juce::Colour(117, 143, 166));
-    g.drawEllipse(cx - radius, cy - radius, diameter, diameter, 2.0f);
+    g.setGradientFill(juce::ColourGradient(
+        juce::Colour(132, 157, 180), cx - radius, cy - radius,
+        juce::Colour(24, 38, 53), cx + radius, cy + radius, false));
+    g.fillEllipse(cx - radius - 2.2f, cy - radius - 2.2f,
+                  diameter + 4.4f, diameter + 4.4f);
+    g.setColour(juce::Colour(5, 12, 20));
+    g.drawEllipse(cx - radius - 1.0f, cy - radius - 1.0f,
+                  diameter + 2.0f, diameter + 2.0f, 1.2f);
 
+    // Engraved scale track and illuminated value arc.
     juce::Path track;
-    track.addCentredArc(cx, cy, radius - 4.0f, radius - 4.0f, 0.0f,
+    track.addCentredArc(cx, cy, radius - 3.5f, radius - 3.5f, 0.0f,
                         startAngle, endAngle, true);
-    g.setColour(juce::Colour(26, 40, 55));
-    g.strokePath(track, juce::PathStrokeType(5.5f));
-    juce::Path active;
-    active.addCentredArc(cx, cy, radius - 4.0f, radius - 4.0f, 0.0f,
-                         startAngle, angle, true);
-    g.setColour(cyan.withAlpha(0.20f));
-    g.strokePath(active, juce::PathStrokeType(8.0f));
-    g.setColour(cyan);
-    g.strokePath(active, juce::PathStrokeType(4.0f,
+    g.setColour(juce::Colour(13, 24, 36));
+    g.strokePath(track, juce::PathStrokeType(5.0f,
         juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 
-    for (int i = 0; i <= 10; ++i)
+    juce::Path active;
+    active.addCentredArc(cx, cy, radius - 3.5f, radius - 3.5f, 0.0f,
+                         startAngle, angle, true);
+    g.setColour(cyan.withAlpha(0.17f));
+    g.strokePath(active, juce::PathStrokeType(8.0f,
+        juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+    g.setColour(juce::Colour(58, 211, 255));
+    g.strokePath(active, juce::PathStrokeType(3.2f,
+        juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+
+    // Twenty-one etched marks, with stronger five-step markers.
+    for (int i = 0; i <= 20; ++i)
     {
-        const float a = startAngle + (endAngle - startAngle) * (float)i / 10.0f;
-        const float inner = radius - 10.0f;
-        const float outer = radius - 5.0f;
-        g.setColour(i <= (int)std::round(sliderPos * 10.0f)
-            ? cyan.withAlpha(0.95f) : juce::Colour(111, 132, 151).withAlpha(0.65f));
+        const float t = (float)i / 20.0f;
+        const float a = startAngle + (endAngle - startAngle) * t;
+        const bool major = (i % 5) == 0;
+        const float inner = radius - (major ? 12.0f : 9.0f);
+        const float outer = radius - 4.0f;
+        const bool passed = t <= safePosition + 0.0001f;
+        g.setColour(passed ? cyan.withAlpha(major ? 1.0f : 0.72f)
+                           : juce::Colour(118, 139, 159).withAlpha(major ? 0.9f : 0.48f));
         g.drawLine(cx + std::cos(a) * inner, cy + std::sin(a) * inner,
-                   cx + std::cos(a) * outer, cy + std::sin(a) * outer, 1.5f);
+                   cx + std::cos(a) * outer, cy + std::sin(a) * outer,
+                   major ? 1.65f : 0.9f);
     }
 
-    // Machined silver knob with a dark inset and subtle top highlight.
-    juce::ColourGradient metal(juce::Colour(244, 248, 251), cx - radius * 0.3f,
-        cy - radius * 0.72f, juce::Colour(55, 69, 84), cx + radius * 0.25f,
-        cy + radius * 0.72f, false);
-    g.setGradientFill(metal);
-    g.fillEllipse(cx - radius * 0.70f, cy - radius * 0.70f,
-                  radius * 1.40f, radius * 1.40f);
-    g.setColour(juce::Colour(8, 15, 23));
-    g.drawEllipse(cx - radius * 0.70f, cy - radius * 0.70f,
-                  radius * 1.40f, radius * 1.40f, 2.2f);
-    g.setColour(juce::Colour(255, 255, 255).withAlpha(0.24f));
-    juce::Path highlightArc;
-    highlightArc.addCentredArc(cx, cy, radius * 0.59f, radius * 0.59f,
-                               0.0f, 3.65f, 5.75f, true);
-    g.strokePath(highlightArc, juce::PathStrokeType(1.4f));
+    // Brushed-metal knob face: layered rim, dark inset, and soft highlight.
+    const float faceRadius = radius * 0.69f;
+    g.setColour(juce::Colour(4, 10, 17));
+    g.fillEllipse(cx - faceRadius - 1.5f, cy - faceRadius - 1.5f,
+                  (faceRadius + 1.5f) * 2.0f, (faceRadius + 1.5f) * 2.0f);
 
-    // Pointer and centre cap.
-    g.setColour(juce::Colour(18, 29, 41));
-    g.drawLine(cx, cy, cx + std::cos(angle) * radius * 0.48f,
-               cy + std::sin(angle) * radius * 0.48f, 4.0f);
-    g.setColour(juce::Colour(242, 247, 251));
-    g.fillEllipse(cx - 4.0f, cy - 4.0f, 8.0f, 8.0f);
-    g.setColour(cyan.withAlpha(0.75f));
-    g.drawEllipse(cx - 4.0f, cy - 4.0f, 8.0f, 8.0f, 1.0f);
+    g.setGradientFill(juce::ColourGradient(
+        juce::Colour(225, 233, 240), cx - faceRadius * 0.55f, cy - faceRadius,
+        juce::Colour(47, 62, 78), cx + faceRadius * 0.52f, cy + faceRadius, false));
+    g.fillEllipse(cx - faceRadius, cy - faceRadius,
+                  faceRadius * 2.0f, faceRadius * 2.0f);
+
+    g.setColour(juce::Colour(255, 255, 255).withAlpha(0.24f));
+    g.drawEllipse(cx - faceRadius + 2.0f, cy - faceRadius + 2.0f,
+                  faceRadius * 2.0f - 4.0f, faceRadius * 2.0f - 4.0f, 0.8f);
+
+    juce::Path faceHighlight;
+    faceHighlight.addCentredArc(cx, cy - faceRadius * 0.03f,
+                                faceRadius * 0.82f, faceRadius * 0.82f,
+                                0.0f, 3.75f, 5.75f, true);
+    g.setColour(juce::Colours::white.withAlpha(0.20f));
+    g.strokePath(faceHighlight, juce::PathStrokeType(1.25f));
+
+    // Pointer is a bright inset line with a small luminous tip.
+    const float pointerInner = faceRadius * 0.18f;
+    const float pointerOuter = faceRadius * 0.77f;
+    g.setColour(juce::Colour(8, 18, 28).withAlpha(0.9f));
+    g.drawLine(cx + std::cos(angle) * pointerInner,
+               cy + std::sin(angle) * pointerInner,
+               cx + std::cos(angle) * pointerOuter,
+               cy + std::sin(angle) * pointerOuter, 4.0f);
+    g.setColour(juce::Colour(78, 225, 255));
+    g.drawLine(cx + std::cos(angle) * pointerInner,
+               cy + std::sin(angle) * pointerInner,
+               cx + std::cos(angle) * pointerOuter,
+               cy + std::sin(angle) * pointerOuter, 1.6f);
+
+    g.setColour(juce::Colour(13, 25, 37));
+    g.fillEllipse(cx - 5.0f, cy - 5.0f, 10.0f, 10.0f);
+    g.setColour(juce::Colour(178, 222, 235));
+    g.fillEllipse(cx - 2.0f, cy - 2.0f, 4.0f, 4.0f);
 }
 
 MainComponent::MainComponent()
