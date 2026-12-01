@@ -1360,6 +1360,59 @@ void StudioKnobLookAndFeel::drawRotarySlider(
     g.fillEllipse(cx - 2.0f, cy - 2.0f, 4.0f, 4.0f);
 }
 
+void StudioButtonLookAndFeel::drawButtonBackground(
+    juce::Graphics& g, juce::Button& button,
+    const juce::Colour& backgroundColour,
+    bool shouldDrawButtonAsHighlighted, bool shouldDrawButtonAsDown)
+{
+    auto bounds = button.getLocalBounds().toFloat().reduced(0.8f);
+    if (bounds.getWidth() < 8.0f || bounds.getHeight() < 8.0f)
+        return;
+
+    auto base = backgroundColour;
+    if (shouldDrawButtonAsDown)
+        base = base.darker(0.24f);
+    else if (shouldDrawButtonAsHighlighted)
+        base = base.brighter(0.16f);
+
+    g.setColour(juce::Colour(0, 0, 0).withAlpha(0.38f));
+    g.fillRoundedRectangle(bounds.translated(0.0f, 2.0f), 6.0f);
+
+    g.setGradientFill(juce::ColourGradient(
+        base.brighter(0.14f), bounds.getX(), bounds.getY(),
+        base.darker(0.30f), bounds.getX(), bounds.getBottom(), false));
+    g.fillRoundedRectangle(bounds, 6.0f);
+
+    g.setColour(juce::Colour(137, 164, 188).withAlpha(
+        shouldDrawButtonAsHighlighted ? 0.82f : 0.48f));
+    g.drawRoundedRectangle(bounds, 6.0f, 1.0f);
+
+    g.setColour(juce::Colours::white.withAlpha(shouldDrawButtonAsDown ? 0.035f : 0.10f));
+    g.drawHorizontalLine((int)bounds.getY() + 1,
+                         bounds.getX() + 7.0f, bounds.getRight() - 7.0f);
+
+    if (shouldDrawButtonAsHighlighted)
+    {
+        g.setColour(cyan.withAlpha(0.58f));
+        g.drawRoundedRectangle(bounds.reduced(1.5f), 4.5f, 1.0f);
+    }
+}
+
+void StudioButtonLookAndFeel::drawButtonText(
+    juce::Graphics& g, juce::TextButton& button,
+    bool shouldDrawButtonAsHighlighted, bool shouldDrawButtonAsDown)
+{
+    juce::ignoreUnused(shouldDrawButtonAsHighlighted, shouldDrawButtonAsDown);
+    const auto textColour = button.findColour(
+        button.getToggleState() ? juce::TextButton::textColourOnId
+                                : juce::TextButton::textColourOffId);
+    g.setColour(textColour);
+    g.setFont(juce::FontOptions(10.5f, juce::Font::bold));
+    g.drawFittedText(button.getButtonText(),
+                     button.getLocalBounds().reduced(5, 2),
+                     juce::Justification::centred, 1, 0.82f);
+}
+
 MainComponent::MainComponent()
 {
 
@@ -1496,8 +1549,9 @@ MainComponent::MainComponent()
     presetSelector.setColour(juce::ComboBox::outlineColourId, edge);
     addAndMakeVisible(presetSelector);
 
-    auto styleTextButton = [](juce::TextButton& button, juce::Colour colour)
+    auto styleTextButton = [this](juce::TextButton& button, juce::Colour colour)
     {
+        button.setLookAndFeel(&buttonLookAndFeel);
         button.setColour(juce::TextButton::buttonColourId, colour);
         button.setColour(juce::TextButton::buttonOnColourId, colour.brighter(0.15f));
         button.setColour(juce::TextButton::textColourOffId, bright);
@@ -1639,6 +1693,14 @@ MainComponent::~MainComponent()
     for (auto& toggle : groupToggles)
         toggle.setLookAndFeel(nullptr);
     monitorToggle.setLookAndFeel(nullptr);
+    juce::TextButton* styledButtons[] {
+        &savePresetButton, &managePresetButton, &processButton, &bypassButton,
+        &resetButton, &settingsButton, &pitchCorrectionButton, &vocalLevelingButton,
+        &vocalLimiterButton, &vocalSmoothButton, &warmthBodyButton,
+        &vocalClarityButton, &breathControlButton, &vocalExciterButton
+    };
+    for (auto* button : styledButtons)
+        button->setLookAndFeel(nullptr);
     shutdownAudio();
 }
 
