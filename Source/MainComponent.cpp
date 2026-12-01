@@ -1364,7 +1364,7 @@ MainComponent::MainComponent()
 {
 
     titleLabel.setText("Voice Vocal Studio", juce::dontSendNotification);
-    titleLabel.setFont(juce::FontOptions(38.0f, juce::Font::bold | juce::Font::italic));
+    titleLabel.setFont(juce::FontOptions(27.0f, juce::Font::bold));
     titleLabel.setColour(juce::Label::textColourId, bright);
     addAndMakeVisible(titleLabel);
 
@@ -2043,11 +2043,15 @@ void MainComponent::paint(juce::Graphics& g)
     // Header fascia.
     const float headerHeight = (float)juce::jlimit(66, 70, getHeight() / 9);
     auto header = juce::Rectangle<float>(0.0f, 0.0f, (float)getWidth(), headerHeight);
-    g.setGradientFill(juce::ColourGradient(juce::Colour(34, 45, 60), 0.0f, 0.0f,
-                                            juce::Colour(9, 14, 22), 0.0f, headerHeight, false));
-    g.fillRoundedRectangle(header, 14.0f);
-    g.setColour(edge);
-    g.drawRoundedRectangle(header.reduced(1.0f), 14.0f, 1.2f);
+    g.setGradientFill(juce::ColourGradient(juce::Colour(42, 55, 72), 0.0f, 0.0f,
+                                            juce::Colour(8, 14, 22), 0.0f, headerHeight, false));
+    g.fillRoundedRectangle(header, 13.0f);
+    g.setColour(juce::Colour(110, 135, 158).withAlpha(0.62f));
+    g.drawRoundedRectangle(header.reduced(0.8f), 13.0f, 1.0f);
+    g.setColour(cyan.withAlpha(0.42f));
+    g.drawHorizontalLine((int)header.getBottom() - 1, 18.0f, (float)getWidth() - 18.0f);
+    g.setColour(juce::Colour(255, 255, 255).withAlpha(0.035f));
+    g.fillRoundedRectangle(header.reduced(4.0f).withHeight(1.0f), 0.5f);
 
     // Neon microphone emblem.
     const float logoScale = juce::jlimit(0.72f, 1.0f, headerHeight / 108.0f);
@@ -2084,27 +2088,49 @@ void MainComponent::paint(juce::Graphics& g)
     // Input/output LED meters styled like the reference studio interface.
     auto drawLedMeter = [&g](juce::Rectangle<float> area, float level, bool gainReduction)
     {
-        g.setColour(juce::Colour(3, 7, 11));
-        g.fillRoundedRectangle(area, 4.0f);
-        g.setColour(edge);
-        g.drawRoundedRectangle(area, 4.0f, 1.0f);
+        if (area.getWidth() < 10.0f || area.getHeight() < 20.0f)
+            return;
+
+        g.setColour(juce::Colour(0, 4, 9).withAlpha(0.98f));
+        g.fillRoundedRectangle(area, 5.0f);
+        g.setColour(juce::Colour(78, 101, 124).withAlpha(0.72f));
+        g.drawRoundedRectangle(area, 5.0f, 1.0f);
+
         const int segments = 20;
-        const float gap = 2.0f;
-        const float segmentH = (area.getHeight() - gap * (segments + 1)) / (float)segments;
+        const float gap = 1.8f;
+        const float segmentH = juce::jmax(1.0f,
+            (area.getHeight() - gap * (segments + 1)) / (float)segments);
         const int lit = juce::jlimit(0, segments,
-            (int)std::round(level * (float)segments));
+            (int)std::round(juce::jlimit(0.0f, 1.0f, level) * (float)segments));
+
         for (int i = 0; i < segments; ++i)
         {
             const float y = area.getBottom() - gap - (float)(i + 1) * (segmentH + gap);
-            juce::Colour c = i >= 17 ? juce::Colour(245, 65, 55)
-                : i >= 13 ? juce::Colour(255, 177, 45)
-                : juce::Colour(53, 220, 112);
+            juce::Colour colour = i >= 17 ? juce::Colour(255, 76, 69)
+                : i >= 13 ? juce::Colour(255, 185, 72)
+                : juce::Colour(63, 226, 139);
             if (gainReduction)
-                c = i >= 15 ? juce::Colour(255, 177, 45) : juce::Colour(48, 205, 111);
-            g.setColour(i < lit ? c : c.withAlpha(0.13f));
-            g.fillRoundedRectangle(area.getX() + 4.0f, y, area.getWidth() - 8.0f,
-                                   segmentH, 1.5f);
+                colour = i >= 15 ? juce::Colour(255, 184, 75)
+                                 : juce::Colour(59, 211, 143);
+
+            const auto segment = juce::Rectangle<float>(
+                area.getX() + 4.0f, y, area.getWidth() - 8.0f, segmentH);
+            if (i < lit)
+            {
+                g.setColour(colour.withAlpha(0.20f));
+                g.fillRoundedRectangle(segment.expanded(2.0f, 1.0f), 2.0f);
+                g.setColour(colour.withAlpha(0.98f));
+            }
+            else
+            {
+                g.setColour(colour.withAlpha(0.12f));
+            }
+            g.fillRoundedRectangle(segment, 1.5f);
         }
+
+        // Fine highlight along the upper lip of the meter.
+        g.setColour(juce::Colours::white.withAlpha(0.08f));
+        g.drawHorizontalLine((int)area.getY() + 1, area.getX() + 4.0f, area.getRight() - 4.0f);
     };
 
     // Static visual meter guides; live signal levels will drive these in the meter stage.
