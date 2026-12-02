@@ -2731,8 +2731,7 @@ bool MainComponent::loadPresetFromFile(const juce::File& file)
         return false;
     }
 
-    // Close any open processing-module window so the next opening reflects restored values.
-    closeActiveModuleDialog();
+    // Restore values in the background; an already-open module reflects its live parameters.
 
     // Keep the live Input/Output gain controls and all audio-device selections untouched.
     for (size_t group = 1; group < groups.size(); ++group)
