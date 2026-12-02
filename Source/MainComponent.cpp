@@ -2458,7 +2458,8 @@ void MainComponent::applyBuiltInPreset(int presetId)
         return;
 
     const int presetIndex = presetId - 1;
-    for (int group = 0; group < 8; ++group)
+    // Built-in vocal presets also leave Input/Output untouched.
+    for (int group = 1; group < 8; ++group)
     {
         for (int parameter = 0; parameter < parameterCounts[group]; ++parameter)
         {
@@ -2471,8 +2472,6 @@ void MainComponent::applyBuiltInPreset(int presetId)
         groupEnabled[(size_t)group].store(true);
         groupToggles[(size_t)group].setButtonText(juce::String::fromUTF8("BẬT"));
     }
-
-    masterVolumeSlider.setValue(0.0, juce::sendNotification);
     statusLabel.setText(juce::String::fromUTF8("Đã nạp cấu hình: ") + presetNames[presetIndex],
                         juce::dontSendNotification);
 }
@@ -2691,8 +2690,14 @@ void MainComponent::savePresetToFile(const juce::File& file)
     if (preset->writeTo(file))
     {
         refreshUserPresets();
-        const int customId = 999 + (int)userPresetFiles.size();
-        presetSelector.setSelectedId(customId, juce::dontSendNotification);
+        for (size_t i = 0; i < userPresetFiles.size(); ++i)
+        {
+            if (userPresetFiles[i].getFullPathName() == file.getFullPathName())
+            {
+                presetSelector.setSelectedId(1000 + (int)i, juce::dontSendNotification);
+                break;
+            }
+        }
         statusLabel.setText(juce::String::fromUTF8("Đã lưu cấu hình người dùng: ")
                             + file.getFileNameWithoutExtension(),
                             juce::dontSendNotification);
@@ -2820,6 +2825,14 @@ bool MainComponent::loadPresetFromFile(const juce::File& file)
     if (xml->hasAttribute("bypassEnabled"))
         bypassEnabled.store(xml->getBoolAttribute("bypassEnabled"));
 
+    for (size_t i = 0; i < userPresetFiles.size(); ++i)
+    {
+        if (userPresetFiles[i].getFullPathName() == file.getFullPathName())
+        {
+            presetSelector.setSelectedId(1000 + (int)i, juce::dontSendNotification);
+            break;
+        }
+    }
     statusLabel.setText(juce::String::fromUTF8("Đã nạp cấu hình: ")
                         + file.getFileNameWithoutExtension(),
                         juce::dontSendNotification);
