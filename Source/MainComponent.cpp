@@ -2132,7 +2132,7 @@ MainComponent::MainComponent()
     aboutButton.onClick = [this] { showAbout(); };
     addAndMakeVisible(aboutButton);
 
-    setSize(1180, 800);
+    setSize(1180, 850);
     resized();
     setAudioChannels(1, 2);
     startTimerHz(30);
@@ -2520,9 +2520,9 @@ MainComponent::PanelBounds MainComponent::calculatePanelBounds() const
     const int contentBottom = h - footerHeight - moduleRowHeight - margin;
     const int contentHeight = juce::jmax(300, contentBottom - contentTop);
 
-    // Match the reference image: Input/Output | large EQ | stacked
-    // Compressor and De-Esser on the top row, then four equal panels below.
-    const int bottomRowHeight = juce::jlimit(210, 260, contentHeight * 40 / 100);
+    // Four dedicated lower panels need more vertical room. The slightly
+    // taller main window preserves space for the Compressor / De-Esser stack.
+    const int bottomRowHeight = juce::jlimit(270, 310, contentHeight * 45 / 100);
     const int mainRowHeight = contentHeight - bottomRowHeight - gap;
     const int leftWidth = (w - margin * 2 - gap * 2) * 19 / 100;
     // Give the right-hand dynamics column more room; trim the EQ slightly.
@@ -2532,7 +2532,7 @@ MainComponent::PanelBounds MainComponent::calculatePanelBounds() const
     const int centreX = leftX + leftWidth + gap;
     const int rightX = centreX + centreWidth + gap;
     const int bottomY = contentTop + mainRowHeight + gap;
-    const int bottomPanelWidth = (w - margin * 2 - gap * 2) / 3;
+    const int bottomPanelWidth = (w - margin * 2 - gap * 3) / 4;
 
     p[0] = { leftX, contentTop, leftWidth, mainRowHeight };
     p[1] = { centreX, contentTop, centreWidth, mainRowHeight };
@@ -2544,8 +2544,8 @@ MainComponent::PanelBounds MainComponent::calculatePanelBounds() const
 
     p[4] = { margin, bottomY, bottomPanelWidth, bottomRowHeight };
     p[5] = { margin + bottomPanelWidth + gap, bottomY, bottomPanelWidth, bottomRowHeight };
-    p[6] = { 0, 0, 0, 0 }; // Tone Control removed from the main interface.
-    p[7] = { margin + 2 * (bottomPanelWidth + gap), bottomY, bottomPanelWidth, bottomRowHeight };
+    p[6] = { margin + 2 * (bottomPanelWidth + gap), bottomY, bottomPanelWidth, bottomRowHeight };
+    p[7] = { margin + 3 * (bottomPanelWidth + gap), bottomY, bottomPanelWidth, bottomRowHeight };
 
     return p;
 }
@@ -2973,8 +2973,8 @@ void MainComponent::resized()
     layoutGroup(2, panels[2], 2);
     layoutGroup(3, panels[3], 2);
 
-    // Three broad lower panels: Tone Control is removed; the reverb panel
-    // uses its extra width for independent Reverb and Echo controls.
+    // Four independent lower panels: Vocal Enhancement, Noise Gate, Echo,
+    // and Reverb. Tone Control remains removed from the main interface.
     layoutGroup(4, panels[4], 3);
     layoutGroup(5, panels[5], 3);
 
@@ -2984,52 +2984,56 @@ void MainComponent::resized()
         control->slider.setVisible(false);
     }
 
+    // Echo has its own panel, switch and three dedicated controls.
+    {
+        auto a = panels[6].reduced(9);
+        const int toggleY = a.getY() + 30;
+        echoEnabledToggle.setBounds(a.getX() + 4, toggleY,
+                                    a.getWidth() - 8, 20);
+
+        juce::Label* echoLabels[] { &echoMixLabel, &echoDelayLabel, &echoFeedbackLabel };
+        juce::Slider* echoSliders[] { &echoMixSlider, &echoDelaySlider, &echoFeedbackSlider };
+        const int slotW = a.getWidth() / 3;
+        const int labelY = toggleY + 28;
+        const int controlTop = labelY + 13;
+        const int available = juce::jmax(32, a.getBottom() - controlTop - 4);
+        const int knobSize = juce::jlimit(34, 52,
+            juce::jmin(slotW - 8, available - 20));
+        for (int i = 0; i < 3; ++i)
+        {
+            const int x = a.getX() + i * slotW;
+            echoLabels[i]->setFont(juce::FontOptions(9.0f, juce::Font::bold));
+            echoLabels[i]->setBounds(x, labelY, slotW, 13);
+            echoSliders[i]->setBounds(x + (slotW - knobSize) / 2,
+                                      controlTop, knobSize, knobSize + 20);
+        }
+    }
+
+    // Reverb controls are now completely separate from Echo.
     {
         auto a = panels[7].reduced(9);
-
-        // A compact toolbar keeps the reverb type, advanced settings and
-        // Echo switch on one aligned line without overlapping.
         const int toolbarY = a.getY() + 29;
-        const int selectorW = juce::jmin(112, a.getWidth() * 32 / 100);
+        const int selectorW = juce::jmin(126, a.getWidth() * 48 / 100);
         const int advancedW = 78;
         const int toolbarGap = 5;
         reverbTypeSelector.setBounds(a.getX() + 2, toolbarY, selectorW, 19);
         reverbAdvancedButton.setBounds(a.getX() + 2 + selectorW + toolbarGap,
                                        toolbarY, advancedW, 19);
-        const int echoX = a.getX() + 2 + selectorW + toolbarGap + advancedW + toolbarGap;
-        echoEnabledToggle.setBounds(echoX, toolbarY,
-                                    juce::jmax(76, a.getRight() - echoX - 2), 19);
 
-        // Reverb and Echo occupy clearly separated rows. Each row has its
-        // own caption and three evenly spaced controls.
-        const int sectionTop = a.getY() + 53;
-        const int sectionGap = 3;
-        const int sectionHeight = juce::jmax(54,
-            (a.getBottom() - 2 - sectionTop - sectionGap) / 2);
         const int slotW = a.getWidth() / 3;
-        const int knobSize = juce::jlimit(28, 38,
-            juce::jmin(slotW - 10, sectionHeight - 39));
-
+        const int labelY = a.getY() + 58;
+        const int controlTop = labelY + 13;
+        const int available = juce::jmax(32, a.getBottom() - controlTop - 4);
+        const int knobSize = juce::jlimit(34, 52,
+            juce::jmin(slotW - 8, available - 20));
         for (int i = 0; i < 3; ++i)
         {
             auto& control = *groups[7][(size_t)i];
             const int x = a.getX() + i * slotW;
-            const int labelY = sectionTop + 12;
             control.label.setFont(juce::FontOptions(9.0f, juce::Font::bold));
-            control.label.setBounds(x, labelY, slotW, 12);
+            control.label.setBounds(x, labelY, slotW, 13);
             control.slider.setBounds(x + (slotW - knobSize) / 2,
-                                     labelY + 11, knobSize, knobSize + 17);
-        }
-
-        juce::Label* echoLabels[] { &echoMixLabel, &echoDelayLabel, &echoFeedbackLabel };
-        juce::Slider* echoSliders[] { &echoMixSlider, &echoDelaySlider, &echoFeedbackSlider };
-        const int echoTop = sectionTop + sectionHeight + sectionGap;
-        for (int i = 0; i < 3; ++i)
-        {
-            const int x = a.getX() + i * slotW;
-            echoLabels[i]->setBounds(x, echoTop + 12, slotW, 12);
-            echoSliders[i]->setBounds(x + (slotW - knobSize) / 2,
-                                      echoTop + 23, knobSize, knobSize + 17);
+                                     controlTop, knobSize, knobSize + 20);
         }
     }
 
