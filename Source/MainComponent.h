@@ -6,6 +6,7 @@
 #include <array>
 #include <atomic>
 #include <algorithm>
+#include <cmath>
 
 class StudioKnobLookAndFeel : public juce::LookAndFeel_V4
 {
@@ -717,8 +718,7 @@ private:
     std::atomic<float> inputGainLinear { 1.0f };
     std::atomic<float> outputGainLinear { 1.0f };
     std::atomic<float> masterVolumeLinear { 1.0f };
-    std::atomic<float> inputPeak { 0.0f }; 
-    std::atomic<float> input2Peak { 0.0f };
+    std::atomic<float> inputPeak { 0.0f };
     std::atomic<bool> processingEnabled { false };
     std::atomic<bool> monitorEnabled { false };
     std::atomic<bool> bypassEnabled { false };
