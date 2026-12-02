@@ -193,32 +193,43 @@ public:
           deviationCentsParameter(deviationCents), enabledParameter(enabled),
           styleParameter(style)
     {
-        title.setText("PITCH CORRECTION", juce::dontSendNotification);
-        title.setFont(juce::FontOptions(25.0f, juce::Font::bold));
-        title.setColour(juce::Label::textColourId, juce::Colour(235, 243, 252));
+        title.setText("AUTOTUNE", juce::dontSendNotification);
+        title.setFont(juce::FontOptions(30.0f, juce::Font::bold));
+        title.setColour(juce::Label::textColourId, juce::Colour(238, 246, 255));
         addAndMakeVisible(title);
 
-        description.setText("Live vocal pitch tracking and scale target analysis.",
-                            juce::dontSendNotification);
-        description.setFont(juce::FontOptions(14.0f));
-        description.setColour(juce::Label::textColourId, juce::Colour(153, 169, 187));
-        addAndMakeVisible(description);
+        subtitle.setText(juce::String::fromUTF8("HIỆU CHỈNH CAO ĐỘ GIỌNG HÁT TRỰC TIẾP"),
+                         juce::dontSendNotification);
+        subtitle.setFont(juce::FontOptions(12.0f, juce::Font::bold));
+        subtitle.setColour(juce::Label::textColourId, juce::Colour(94, 196, 235));
+        addAndMakeVisible(subtitle);
 
-        keyLabel.setText("SONG KEY", juce::dontSendNotification);
-        scaleLabel.setText("SCALE", juce::dontSendNotification);
-        strengthLabel.setText("CORRECTION AMOUNT", juce::dontSendNotification);
-        speedLabel.setText("CORRECTION SPEED", juce::dontSendNotification);
-        styleLabel.setText("TUNING STYLE", juce::dontSendNotification);
-        for (auto* label : { &keyLabel, &scaleLabel, &strengthLabel, &speedLabel, &styleLabel })
+        enableToggle.setClickingTogglesState(true);
+        enableToggle.setToggleState(enabledParameter.load(), juce::dontSendNotification);
+        updateEnableText();
+        enableToggle.setColour(juce::ToggleButton::textColourId, juce::Colour(238, 246, 255));
+        enableToggle.setColour(juce::ToggleButton::tickColourId, juce::Colour(35, 205, 180));
+        enableToggle.onClick = [this]
         {
-            label->setFont(juce::FontOptions(12.0f, juce::Font::bold));
-            label->setColour(juce::Label::textColourId, juce::Colour(210, 222, 235));
-            addAndMakeVisible(*label);
-        }
+            enabledParameter.store(enableToggle.getToggleState());
+            updateEnableText();
+            updateStatus();
+            repaint();
+        };
+        addAndMakeVisible(enableToggle);
+
+        setupLabel(keyLabel, "TÔNG / KEY");
+        setupLabel(scaleLabel, "THANG ÂM");
+        setupLabel(styleLabel, "CHẾ ĐỘ");
+        setupLabel(amountLabel, "MỨC HIỆU CHỈNH");
+        setupLabel(speedLabel, "TỐC ĐỘ BẮT NỐT");
+        setupLabel(currentCaption, "CAO ĐỘ ĐANG HÁT");
+        setupLabel(targetCaption, "NỐT ĐÍCH");
 
         const char* keys[] { "C", "C#", "D", "D#", "E", "F",
                              "F#", "G", "G#", "A", "A#", "B" };
-        for (int i = 0; i < 12; ++i) keySelector.addItem(keys[i], i + 1);
+        for (int i = 0; i < 12; ++i)
+            keySelector.addItem(keys[i], i + 1);
         keySelector.setSelectedId(songKeyParameter.load() + 1, juce::dontSendNotification);
         keySelector.onChange = [this]
         {
@@ -226,8 +237,8 @@ public:
         };
         addAndMakeVisible(keySelector);
 
-        scaleSelector.addItem("Major", 1);
-        scaleSelector.addItem("Natural Minor", 2);
+        scaleSelector.addItem("Trưởng / Major", 1);
+        scaleSelector.addItem("Thứ tự nhiên / Minor", 2);
         scaleSelector.addItem("Chromatic", 3);
         scaleSelector.setSelectedId(scaleParameter.load(), juce::dontSendNotification);
         scaleSelector.onChange = [this]
@@ -245,132 +256,197 @@ public:
         };
         addAndMakeVisible(styleSelector);
 
-        strengthSlider.setSliderStyle(juce::Slider::LinearHorizontal);
-        strengthSlider.setRange(0.0, 100.0, 1.0);
-        strengthSlider.setValue(amountParameter.load(), juce::dontSendNotification);
-        strengthSlider.setTextValueSuffix(" %");
-        strengthSlider.onValueChange = [this]
+        setupKnob(amountSlider, 0.0, 100.0, amountParameter.load(), "%");
+        amountSlider.onValueChange = [this]
         {
-            amountParameter.store((float)strengthSlider.getValue());
+            amountParameter.store((float)amountSlider.getValue());
         };
-        addAndMakeVisible(strengthSlider);
-
-        speedSlider.setSliderStyle(juce::Slider::LinearHorizontal);
-        speedSlider.setRange(5.0, 100.0, 1.0);
-        speedSlider.setValue(speedParameter.load(), juce::dontSendNotification);
-        speedSlider.setTextValueSuffix(" %");
+        setupKnob(speedSlider, 5.0, 100.0, speedParameter.load(), "%");
         speedSlider.onValueChange = [this]
         {
             speedParameter.store((float)speedSlider.getValue());
         };
-        addAndMakeVisible(speedSlider);
 
-        enableToggle.setClickingTogglesState(true);
-        enableToggle.setToggleState(enabledParameter.load(), juce::dontSendNotification);
-        enableToggle.setButtonText(enabledParameter.load()
-            ? "PITCH CORRECTION: ON" : "PITCH CORRECTION: OFF");
-        enableToggle.setColour(juce::ToggleButton::textColourId, juce::Colour(235, 243, 252));
-        enableToggle.onClick = [this]
-        {
-            const bool enabledNow = enableToggle.getToggleState();
-            enabledParameter.store(enabledNow);
-            enableToggle.setButtonText(enabledNow
-                ? "PITCH CORRECTION: ON" : "PITCH CORRECTION: OFF");
-            status.setText(enabledNow
-                ? "Experimental pitch shifting enabled. Use a dry, single vocal input."
-                : "Pitch correction is off. Pitch tracking remains active.",
-                juce::dontSendNotification);
-        };
-        addAndMakeVisible(enableToggle);
+        currentValue.setFont(juce::FontOptions(26.0f, juce::Font::bold));
+        currentValue.setColour(juce::Label::textColourId, juce::Colour(48, 218, 255));
+        currentValue.setJustificationType(juce::Justification::centred);
+        currentValue.setText("--", juce::dontSendNotification);
+        addAndMakeVisible(currentValue);
 
-        detectedLabel.setFont(juce::FontOptions(17.0f, juce::Font::bold));
-        detectedLabel.setColour(juce::Label::textColourId, juce::Colour(50, 213, 255));
-        detectedLabel.setText("Detected note: --", juce::dontSendNotification);
-        addAndMakeVisible(detectedLabel);
+        targetValue.setFont(juce::FontOptions(26.0f, juce::Font::bold));
+        targetValue.setColour(juce::Label::textColourId, juce::Colour(78, 232, 181));
+        targetValue.setJustificationType(juce::Justification::centred);
+        targetValue.setText("--", juce::dontSendNotification);
+        addAndMakeVisible(targetValue);
 
-        targetLabel.setFont(juce::FontOptions(15.0f, juce::Font::bold));
-        targetLabel.setColour(juce::Label::textColourId, juce::Colour(235, 243, 252));
-        targetLabel.setText("Scale target: --", juce::dontSendNotification);
-        addAndMakeVisible(targetLabel);
-
-        status.setText("Experimental pitch shifting. Best with a dry, single vocal input.",
-                       juce::dontSendNotification);
         status.setFont(juce::FontOptions(12.0f));
-        status.setColour(juce::Label::textColourId, juce::Colour(255, 190, 90));
+        status.setColour(juce::Label::textColourId, juce::Colour(167, 184, 202));
         status.setJustificationType(juce::Justification::centredLeft);
         addAndMakeVisible(status);
+        updateStatus();
 
-        setSize(660, 570);
-        startTimerHz(12);
+        setSize(760, 620);
+        startTimerHz(15);
     }
 
     ~PitchCorrectionModuleContent() override { stopTimer(); }
 
     void paint(juce::Graphics& g) override
     {
-        g.fillAll(juce::Colour(13, 19, 28));
-        auto area = getLocalBounds().toFloat().reduced(1.0f);
-        g.setColour(juce::Colour(74, 94, 116));
-        g.drawRoundedRectangle(area, 12.0f, 1.0f);
-        g.setColour(juce::Colour(28, 164, 255).withAlpha(0.18f));
-        g.fillRoundedRectangle(18.0f, 18.0f, (float)getWidth() - 36.0f, 72.0f, 10.0f);
+        g.fillAll(juce::Colour(10, 16, 25));
+        auto bounds = getLocalBounds().toFloat().reduced(1.0f);
+
+        juce::ColourGradient background(juce::Colour(24, 35, 49), 0.0f, 0.0f,
+                                        juce::Colour(9, 15, 23), 0.0f,
+                                        (float)getHeight(), false);
+        g.setGradientFill(background);
+        g.fillRoundedRectangle(bounds, 14.0f);
+
+        g.setColour(juce::Colour(71, 101, 128));
+        g.drawRoundedRectangle(bounds, 14.0f, 1.0f);
+
+        auto header = juce::Rectangle<float>(20.0f, 18.0f,
+                                             (float)getWidth() - 40.0f, 78.0f);
+        g.setColour(juce::Colour(28, 164, 255).withAlpha(0.13f));
+        g.fillRoundedRectangle(header, 10.0f);
+        g.setColour(juce::Colour(44, 194, 245).withAlpha(0.65f));
+        g.fillRoundedRectangle(header.removeFromLeft(3.0f), 1.5f);
+
+        const auto card = juce::Rectangle<float>(20.0f, (float)getHeight() - 164.0f,
+                                                  (float)getWidth() - 40.0f, 132.0f);
+        g.setColour(juce::Colour(17, 27, 39));
+        g.fillRoundedRectangle(card, 10.0f);
+        g.setColour(juce::Colour(64, 91, 116));
+        g.drawRoundedRectangle(card, 10.0f, 1.0f);
+
+        const float centreX = (float)getWidth() * 0.5f;
+        const float meterY = (float)getHeight() - 73.0f;
+        const float meterLeft = 54.0f;
+        const float meterRight = (float)getWidth() - 54.0f;
+        g.setColour(juce::Colour(56, 76, 96));
+        g.drawLine(meterLeft, meterY, meterRight, meterY, 5.0f);
+        g.setColour(juce::Colour(52, 204, 225));
+        g.drawLine(centreX, meterY - 9.0f, centreX, meterY + 9.0f, 2.0f);
+
+        const float cents = juce::jlimit(-100.0f, 100.0f, deviationCentsParameter.load());
+        const float markerX = centreX + (meterRight - meterLeft) * 0.5f * (cents / 100.0f);
+        g.setColour(juce::Colour(70, 231, 180));
+        g.fillEllipse(markerX - 6.0f, meterY - 6.0f, 12.0f, 12.0f);
+        g.setColour(juce::Colour(145, 164, 184));
+        g.setFont(10.0f);
+        g.drawText("-100 cent", (int)meterLeft, (int)meterY + 10, 70, 16,
+                   juce::Justification::left);
+        g.drawText("0", (int)centreX - 10, (int)meterY + 10, 20, 16,
+                   juce::Justification::centred);
+        g.drawText("+100 cent", (int)meterRight - 70, (int)meterY + 10, 70, 16,
+                   juce::Justification::right);
     }
 
     void resized() override
     {
         auto area = getLocalBounds().reduced(28);
-        title.setBounds(area.removeFromTop(42));
-        description.setBounds(area.removeFromTop(34));
-        area.removeFromTop(16);
-        const int half = (area.getWidth() - 24) / 2;
-        auto rowOne = area.removeFromTop(76);
-        auto left = rowOne.removeFromLeft(half);
-        keyLabel.setBounds(left.removeFromTop(22));
-        keySelector.setBounds(left.getX(), left.getY() + 5, left.getWidth(), 34);
-        rowOne.removeFromLeft(24);
-        scaleLabel.setBounds(rowOne.getX(), rowOne.getY(), rowOne.getWidth(), 22);
-        scaleSelector.setBounds(rowOne.getX(), rowOne.getY() + 27, rowOne.getWidth(), 34);
-        area.removeFromTop(8);
-        styleLabel.setBounds(area.removeFromTop(22));
-        styleSelector.setBounds(area.removeFromTop(34));
-        area.removeFromTop(8);
-        strengthLabel.setBounds(area.removeFromTop(22));
-        strengthSlider.setBounds(area.removeFromTop(42));
-        area.removeFromTop(4);
-        speedLabel.setBounds(area.removeFromTop(22));
-        speedSlider.setBounds(area.removeFromTop(42));
-        area.removeFromTop(10);
-        detectedLabel.setBounds(area.removeFromTop(28));
-        targetLabel.setBounds(area.removeFromTop(26));
-        enableToggle.setBounds(area.removeFromTop(34));
-        status.setBounds(area.removeFromTop(48));
+        auto header = area.removeFromTop(82);
+        title.setBounds(header.removeFromTop(42));
+        subtitle.setBounds(header.removeFromTop(24));
+        enableToggle.setBounds(getWidth() - 220, 38, 174, 34);
+
+        area.removeFromTop(18);
+        auto setup = area.removeFromTop(88);
+        const int gap = 14;
+        const int cell = (setup.getWidth() - gap * 2) / 3;
+        auto keyArea = setup.removeFromLeft(cell);
+        setup.removeFromLeft(gap);
+        auto scaleArea = setup.removeFromLeft(cell);
+        setup.removeFromLeft(gap);
+        auto styleArea = setup;
+
+        keyLabel.setBounds(keyArea.removeFromTop(22));
+        keySelector.setBounds(keyArea.removeFromTop(38));
+        scaleLabel.setBounds(scaleArea.removeFromTop(22));
+        scaleSelector.setBounds(scaleArea.removeFromTop(38));
+        styleLabel.setBounds(styleArea.removeFromTop(22));
+        styleSelector.setBounds(styleArea.removeFromTop(38));
+
+        area.removeFromTop(12);
+        auto knobs = area.removeFromTop(188);
+        const int knobGap = 28;
+        const int knobWidth = (knobs.getWidth() - knobGap) / 2;
+        auto amountArea = knobs.removeFromLeft(knobWidth);
+        knobs.removeFromLeft(knobGap);
+        auto speedArea = knobs;
+
+        amountLabel.setBounds(amountArea.removeFromTop(24));
+        amountSlider.setBounds(amountArea);
+        speedLabel.setBounds(speedArea.removeFromTop(24));
+        speedSlider.setBounds(speedArea);
+
+        const int cardY = getHeight() - 164;
+        currentCaption.setBounds(42, cardY + 12, getWidth() / 2 - 50, 20);
+        targetCaption.setBounds(getWidth() / 2 + 8, cardY + 12,
+                                getWidth() / 2 - 50, 20);
+        currentValue.setBounds(42, cardY + 34, getWidth() / 2 - 50, 34);
+        targetValue.setBounds(getWidth() / 2 + 8, cardY + 34,
+                              getWidth() / 2 - 50, 34);
+        status.setBounds(28, getHeight() - 29, getWidth() - 56, 18);
     }
 
 private:
+    static void setupLabel(juce::Label& label, const juce::String& text)
+    {
+        label.setText(text, juce::dontSendNotification);
+        label.setFont(juce::FontOptions(11.5f, juce::Font::bold));
+        label.setColour(juce::Label::textColourId, juce::Colour(181, 199, 216));
+        label.setJustificationType(juce::Justification::centredLeft);
+    }
+
+    static void setupKnob(juce::Slider& slider, double minimum, double maximum,
+                          double initial, const juce::String& suffix)
+    {
+        slider.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
+        slider.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 90, 22);
+        slider.setRange(minimum, maximum, 1.0);
+        slider.setValue(initial, juce::dontSendNotification);
+        slider.setTextValueSuffix(" " + suffix);
+        slider.setColour(juce::Slider::rotarySliderFillColourId, juce::Colour(32, 190, 235));
+        slider.setColour(juce::Slider::rotarySliderOutlineColourId, juce::Colour(56, 75, 94));
+        slider.setColour(juce::Slider::thumbColourId, juce::Colour(225, 244, 255));
+        slider.setColour(juce::Slider::textBoxTextColourId, juce::Colour(226, 239, 250));
+        slider.setColour(juce::Slider::textBoxBackgroundColourId, juce::Colour(17, 27, 39));
+        slider.setColour(juce::Slider::textBoxOutlineColourId, juce::Colour(54, 77, 99));
+    }
+
     static juce::String noteName(int midi)
     {
         static const char* names[] { "C", "C#", "D", "D#", "E", "F",
                                      "F#", "G", "G#", "A", "A#", "B" };
-        if (midi < 0) return "--";
-        return juce::String(names[midi % 12]) + juce::String(midi / 12 - 1);
+        if (midi < 0)
+            return "--";
+        return juce::String(names[(midi % 12 + 12) % 12]) + juce::String(midi / 12 - 1);
+    }
+
+    void updateEnableText()
+    {
+        enableToggle.setButtonText(enabledParameter.load()
+            ? juce::String::fromUTF8("AUTOTUNE ĐANG BẬT")
+            : juce::String::fromUTF8("AUTOTUNE ĐANG TẮT"));
+    }
+
+    void updateStatus()
+    {
+        status.setText(enabledParameter.load()
+            ? juce::String::fromUTF8("Đang hiệu chỉnh cao độ theo Key/Scale đã chọn. Hãy dùng tín hiệu micro đơn, sạch.")
+            : juce::String::fromUTF8("AutoTune đang tắt; bộ dò cao độ vẫn theo dõi để hiển thị nốt."),
+            juce::dontSendNotification);
     }
 
     void timerCallback() override
     {
         const int detected = detectedMidiParameter.load();
         const int target = targetMidiParameter.load();
-        if (detected < 0)
-        {
-            detectedLabel.setText("Detected note: --", juce::dontSendNotification);
-            targetLabel.setText("Scale target: --", juce::dontSendNotification);
-            return;
-        }
-        detectedLabel.setText("Detected note: " + noteName(detected),
-                              juce::dontSendNotification);
-        const float cents = deviationCentsParameter.load();
-        targetLabel.setText("Nearest scale note: " + noteName(target)
-                            + "  |  Offset: " + juce::String(cents, 1) + " cents",
-                            juce::dontSendNotification);
+        currentValue.setText(noteName(detected), juce::dontSendNotification);
+        targetValue.setText(noteName(target), juce::dontSendNotification);
+        updateStatus();
+        repaint();
     }
 
     std::atomic<int>& songKeyParameter;
@@ -382,11 +458,13 @@ private:
     std::atomic<float>& deviationCentsParameter;
     std::atomic<bool>& enabledParameter;
     std::atomic<int>& styleParameter;
-    juce::Label title, description, keyLabel, scaleLabel, styleLabel;
-    juce::Label strengthLabel, speedLabel, detectedLabel, targetLabel, status;
+
+    juce::Label title, subtitle, keyLabel, scaleLabel, styleLabel;
+    juce::Label amountLabel, speedLabel, currentCaption, targetCaption;
+    juce::Label currentValue, targetValue, status;
     juce::ComboBox keySelector, scaleSelector, styleSelector;
-    juce::Slider strengthSlider, speedSlider;
-    juce::ToggleButton enableToggle { "PITCH CORRECTION: OFF" };
+    juce::Slider amountSlider, speedSlider;
+    juce::ToggleButton enableToggle { "AUTOTUNE OFF" };
 };
 
 class VocalLevelingModuleContent final : public juce::Component
@@ -3490,7 +3568,7 @@ void MainComponent::showPitchCorrectionModule()
         pitchSongKey, pitchScale, pitchCorrectionAmount, pitchCorrectionSpeed,
         pitchDetectedMidi, pitchTargetMidi, pitchDeviationCents,
         pitchCorrectionEnabled, pitchStyle));
-    options.dialogTitle = "Pitch Correction Module";
+    options.dialogTitle = "AutoTune - Hieu chinh cao do";
     options.dialogBackgroundColour = juce::Colour(13, 19, 28);
     options.escapeKeyTriggersCloseButton = true;
     options.useNativeTitleBar = true;
