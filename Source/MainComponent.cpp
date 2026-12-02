@@ -1893,21 +1893,23 @@ MainComponent::MainComponent()
                                       double initial, const juce::String& suffix)
     {
         label.setText(caption, juce::dontSendNotification);
-        label.setFont(juce::FontOptions(9.5f, juce::Font::bold));
-        label.setColour(juce::Label::textColourId, muted);
+        // Match the exact label and rotary-control styling used by the other studio knobs.
+        label.setFont(juce::FontOptions(11.0f, juce::Font::bold));
+        label.setColour(juce::Label::textColourId, bright);
         label.setJustificationType(juce::Justification::centred);
         addAndMakeVisible(label);
 
         slider.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
-        slider.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 62, 18);
-        slider.setRange(minimum, maximum, 1.0);
+        slider.setLookAndFeel(&echoKnobLookAndFeel);
+        slider.setRotaryParameters(juce::MathConstants<float>::pi * 1.2f,
+                                   juce::MathConstants<float>::pi * 2.8f, true);
+        slider.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 76, 20);
+        slider.setRange(minimum, maximum, 0.1);
         slider.setValue(initial, juce::dontSendNotification);
-        slider.setTextValueSuffix(juce::String(" ") + suffix);
-        slider.setColour(juce::Slider::rotarySliderFillColourId, cyan);
-        slider.setColour(juce::Slider::rotarySliderOutlineColourId, edge);
-        slider.setColour(juce::Slider::thumbColourId, bright);
+        slider.setDoubleClickReturnValue(true, initial);
+        slider.setTextValueSuffix(suffix);
         slider.setColour(juce::Slider::textBoxTextColourId, bright);
-        slider.setColour(juce::Slider::textBoxBackgroundColourId, juce::Colour(10, 16, 24));
+        slider.setColour(juce::Slider::textBoxBackgroundColourId, juce::Colour(9, 15, 23));
         slider.setColour(juce::Slider::textBoxOutlineColourId, edge);
         addAndMakeVisible(slider);
     };
