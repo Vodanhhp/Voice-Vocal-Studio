@@ -600,3 +600,5 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - Reverb vẫn giữ nguyên engine JUCE hiện tại và các kiểu vang; đợt này không thay thuật toán Reverb cốt lõi.
 - Tone Control DSP cũ được ngừng sử dụng trong đường tín hiệu; EQ 7 băng tần vẫn là nơi điều chỉnh âm sắc chính. Dữ liệu điều khiển Tone Control cũ còn trong mã để tránh thay đổi cấu trúc preset ngoài phạm vi.
 - Chưa build hoặc nghe thử trên Windows. Cần kiểm tra tiếng lặp, thời gian delay, feedback, chuyển bật/tắt Echo, chạy đồng thời Reverb + Echo, không clipping và tải CPU.
+
+- Bổ sung cửa sổ Reverb nâng cao với hai thông số thực sự tác động tới JUCE Reverb: Damping (độ hấp thụ âm cao/độ tối của đuôi vang) và Stereo Width (độ rộng không gian). Thông số được cập nhật vào Reverb khi thay đổi, kết hợp với đặc tính của kiểu Room/Hall/Plate/Studio.
