@@ -1918,6 +1918,7 @@ MainComponent::MainComponent()
     configureEchoSlider(echoFeedbackLabel, echoFeedbackSlider,
         juce::String::fromUTF8("FEEDBACK"), 0.0, 75.0, echoFeedbackPercent.load(), "%");
 
+    styleToggle(echoEnabledToggle);
     echoEnabledToggle.setClickingTogglesState(true);
     echoEnabledToggle.setToggleState(echoEnabled.load(), juce::dontSendNotification);
     echoEnabledToggle.setColour(juce::ToggleButton::textColourId, bright);
@@ -1927,10 +1928,10 @@ MainComponent::MainComponent()
         const bool enabled = echoEnabledToggle.getToggleState();
         echoEnabled.store(enabled);
         echoEnabledToggle.setButtonText(enabled
-            ? juce::String::fromUTF8("ECHO: BẬT")
-            : juce::String::fromUTF8("ECHO: TẮT"));
+            ? juce::String::fromUTF8("BẬT")
+            : juce::String::fromUTF8("TẮT"));
     };
-    echoEnabledToggle.setButtonText(juce::String::fromUTF8("ECHO: TẮT"));
+    echoEnabledToggle.setButtonText(juce::String::fromUTF8("TẮT"));
     addAndMakeVisible(echoEnabledToggle);
 
     echoMixSlider.onValueChange = [this]
@@ -2132,7 +2133,7 @@ MainComponent::MainComponent()
     aboutButton.onClick = [this] { showAbout(); };
     addAndMakeVisible(aboutButton);
 
-    setSize(1180, 850);
+    setSize(1180, 900);
     resized();
     setAudioChannels(1, 2);
     startTimerHz(30);
@@ -2522,7 +2523,7 @@ MainComponent::PanelBounds MainComponent::calculatePanelBounds() const
 
     // Four dedicated lower panels need more vertical room. The slightly
     // taller main window preserves space for the Compressor / De-Esser stack.
-    const int bottomRowHeight = juce::jlimit(270, 310, contentHeight * 45 / 100);
+    const int bottomRowHeight = juce::jlimit(285, 300, contentHeight * 42 / 100);
     const int mainRowHeight = contentHeight - bottomRowHeight - gap;
     const int leftWidth = (w - margin * 2 - gap * 2) * 19 / 100;
     // Give the right-hand dynamics column more room; trim the EQ slightly.
@@ -2537,7 +2538,7 @@ MainComponent::PanelBounds MainComponent::calculatePanelBounds() const
     p[0] = { leftX, contentTop, leftWidth, mainRowHeight };
     p[1] = { centreX, contentTop, centreWidth, mainRowHeight };
 
-    const int compressorHeight = mainRowHeight * 64 / 100;
+    const int compressorHeight = mainRowHeight * 58 / 100;
     p[2] = { rightX, contentTop, rightWidth, compressorHeight };
     p[3] = { rightX, contentTop + compressorHeight + gap,
              rightWidth, mainRowHeight - compressorHeight - gap };
@@ -2598,7 +2599,8 @@ void MainComponent::paint(juce::Graphics& g)
     drawPanel(g, panels[3], juce::String::fromUTF8("GIẢM ÂM XÌ"));
     drawPanel(g, panels[4], juce::String::fromUTF8("CẢI THIỆN GIỌNG HÁT"), juce::Colour(255, 190, 65));
     drawPanel(g, panels[5], juce::String::fromUTF8("CỔNG CHẶN TIẾNG ỒN"));
-    drawPanel(g, panels[7], juce::String::fromUTF8("TẠO VANG  /  REVERB + ECHO"), juce::Colour(90, 190, 255));
+    drawPanel(g, panels[6], juce::String::fromUTF8("ECHO"), juce::Colour(90, 190, 255));
+    drawPanel(g, panels[7], juce::String::fromUTF8("TẠO VANG  /  REVERB"), juce::Colour(90, 190, 255));
 
     // Input/output LED meters styled like the reference studio interface.
     auto drawLedMeter = [&g](juce::Rectangle<float> area, float level, bool gainReduction)
@@ -2987,14 +2989,12 @@ void MainComponent::resized()
     // Echo has its own panel, switch and three dedicated controls.
     {
         auto a = panels[6].reduced(9);
-        const int toggleY = a.getY() + 30;
-        echoEnabledToggle.setBounds(a.getX() + 4, toggleY,
-                                    a.getWidth() - 8, 20);
+        echoEnabledToggle.setBounds(a.getRight() - 42, a.getY() + 4, 38, 18);
 
         juce::Label* echoLabels[] { &echoMixLabel, &echoDelayLabel, &echoFeedbackLabel };
         juce::Slider* echoSliders[] { &echoMixSlider, &echoDelaySlider, &echoFeedbackSlider };
         const int slotW = a.getWidth() / 3;
-        const int labelY = toggleY + 28;
+        const int labelY = a.getY() + 34;
         const int controlTop = labelY + 13;
         const int available = juce::jmax(32, a.getBottom() - controlTop - 4);
         const int knobSize = juce::jlimit(34, 52,
