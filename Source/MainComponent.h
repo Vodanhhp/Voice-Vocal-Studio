@@ -314,6 +314,48 @@ private:
         juce::Slider slider;
     };
 
+    struct MonitorOutputSource final : juce::AudioSource
+    {
+        static constexpr int fifoCapacity = 32768;
+        juce::AbstractFifo fifo { fifoCapacity };
+        std::array<float, fifoCapacity> samples {};
+        std::atomic<float> outputGain { 1.0f };
+
+        void prepareToPlay(int, double) override {}
+        void releaseResources() override {}
+
+        void push(const float* source, int count) noexcept
+        {
+            if (source == nullptr || count <= 0)
+                return;
+            int start1 = 0, size1 = 0, start2 = 0, size2 = 0;
+            fifo.prepareToWrite(count, start1, size1, start2, size2);
+            if (size1 > 0) std::copy_n(source, size1, samples.data() + start1);
+            if (size2 > 0) std::copy_n(source + size1, size2, samples.data() + start2);
+            fifo.finishedWrite(size1 + size2);
+        }
+
+        void getNextAudioBlock(const juce::AudioSourceChannelInfo& info) override
+        {
+            if (info.buffer == nullptr || info.numSamples <= 0)
+                return;
+            auto& output = *info.buffer;
+            output.clear(info.startSample, info.numSamples);
+            int start1 = 0, size1 = 0, start2 = 0, size2 = 0;
+            fifo.prepareToRead(info.numSamples, start1, size1, start2, size2);
+            const float gain = outputGain.load(std::memory_order_relaxed);
+            for (int channel = 0; channel < output.getNumChannels(); ++channel)
+            {
+                auto* destination = output.getWritePointer(channel, info.startSample);
+                for (int i = 0; i < size1; ++i)
+                    destination[i] = samples[(size_t)(start1 + i)] * gain;
+                for (int i = 0; i < size2; ++i)
+                    destination[size1 + i] = samples[(size_t)(start2 + i)] * gain;
+            }
+            fifo.finishedRead(size1 + size2);
+        }
+    };
+
     using PanelBounds = std::array<juce::Rectangle<int>, 8>;
 
     ParameterControl* addParameter(const juce::String& name, double minimum,
@@ -568,12 +610,16 @@ private:
     int pitchAnalysisSamplesWritten { 0 };
     int pitchInvalidSamples { 0 };
 
+    MonitorOutputSource monitorOutputSource;
+    juce::AudioSourcePlayer monitorOutputPlayer;
+    juce::AudioDeviceManager monitorDeviceManager;
+
     std::atomic<float> inputGainLinear { 1.0f };
     std::atomic<float> outputGainLinear { 1.0f };
     std::atomic<float> masterVolumeLinear { 1.0f };
     std::atomic<float> inputPeak { 0.0f };
     std::atomic<bool> processingEnabled { false };
-    std::atomic<bool> monitorEnabled { true };
+    std::atomic<bool> monitorEnabled { false };
     std::atomic<bool> bypassEnabled { false };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(MainComponent)
