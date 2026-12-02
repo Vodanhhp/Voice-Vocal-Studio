@@ -175,6 +175,96 @@ namespace
     }
 
 
+class ReverbAdvancedContent final : public juce::Component
+{
+public:
+    ReverbAdvancedContent(std::atomic<float>& damping, std::atomic<float>& width)
+        : dampingParameter(damping), widthParameter(width)
+    {
+        title.setText(juce::String::fromUTF8("REVERB - CÀI ĐẶT NÂNG CAO"),
+                      juce::dontSendNotification);
+        title.setFont(juce::FontOptions(22.0f, juce::Font::bold));
+        title.setColour(juce::Label::textColourId, juce::Colour(235, 244, 252));
+        addAndMakeVisible(title);
+
+        description.setText(juce::String::fromUTF8(
+            "Điều chỉnh độ tối của đuôi vang và độ rộng không gian stereo."),
+            juce::dontSendNotification);
+        description.setFont(juce::FontOptions(12.0f));
+        description.setColour(juce::Label::textColourId, juce::Colour(157, 177, 197));
+        addAndMakeVisible(description);
+
+        configure(dampingLabel, dampingSlider,
+                  juce::String::fromUTF8("DAMPING - HẤP THỤ ÂM CAO"),
+                  dampingParameter.load());
+        configure(widthLabel, widthSlider,
+                  juce::String::fromUTF8("STEREO WIDTH - ĐỘ RỘNG"),
+                  widthParameter.load());
+
+        dampingSlider.onValueChange = [this]
+        {
+            dampingParameter.store((float)dampingSlider.getValue());
+        };
+        widthSlider.onValueChange = [this]
+        {
+            widthParameter.store((float)widthSlider.getValue());
+        };
+        setSize(540, 330);
+    }
+
+    void paint(juce::Graphics& g) override
+    {
+        g.fillAll(juce::Colour(11, 17, 26));
+        auto area = getLocalBounds().toFloat().reduced(1.0f);
+        g.setGradientFill(juce::ColourGradient(juce::Colour(27, 40, 55), 0.0f, 0.0f,
+                                               juce::Colour(9, 15, 23), 0.0f,
+                                               (float)getHeight(), false));
+        g.fillRoundedRectangle(area, 12.0f);
+        g.setColour(juce::Colour(73, 101, 127));
+        g.drawRoundedRectangle(area, 12.0f, 1.0f);
+    }
+
+    void resized() override
+    {
+        auto area = getLocalBounds().reduced(28);
+        title.setBounds(area.removeFromTop(36));
+        description.setBounds(area.removeFromTop(38));
+        area.removeFromTop(14);
+        dampingLabel.setBounds(area.removeFromTop(20));
+        dampingSlider.setBounds(area.removeFromTop(58));
+        area.removeFromTop(12);
+        widthLabel.setBounds(area.removeFromTop(20));
+        widthSlider.setBounds(area.removeFromTop(58));
+    }
+
+private:
+    void configure(juce::Label& label, juce::Slider& slider,
+                   const juce::String& caption, float initial)
+    {
+        label.setText(caption, juce::dontSendNotification);
+        label.setFont(juce::FontOptions(11.0f, juce::Font::bold));
+        label.setColour(juce::Label::textColourId, juce::Colour(195, 212, 228));
+        addAndMakeVisible(label);
+
+        slider.setSliderStyle(juce::Slider::LinearHorizontal);
+        slider.setTextBoxStyle(juce::Slider::TextBoxRight, false, 58, 22);
+        slider.setRange(0.0, 100.0, 1.0);
+        slider.setValue(initial, juce::dontSendNotification);
+        slider.setTextValueSuffix(" %");
+        slider.setColour(juce::Slider::trackColourId, juce::Colour(35, 183, 218));
+        slider.setColour(juce::Slider::thumbColourId, juce::Colour(229, 245, 255));
+        slider.setColour(juce::Slider::textBoxTextColourId, juce::Colour(226, 239, 250));
+        slider.setColour(juce::Slider::textBoxBackgroundColourId, juce::Colour(15, 24, 35));
+        slider.setColour(juce::Slider::textBoxOutlineColourId, juce::Colour(58, 82, 105));
+        addAndMakeVisible(slider);
+    }
+
+    std::atomic<float>& dampingParameter;
+    std::atomic<float>& widthParameter;
+    juce::Label title, description, dampingLabel, widthLabel;
+    juce::Slider dampingSlider, widthSlider;
+};
+
 class PitchCorrectionModuleContent final : public juce::Component, private juce::Timer
 {
 public:
@@ -1791,6 +1881,11 @@ MainComponent::MainComponent()
                             + reverbTypeSelector.getText(), juce::dontSendNotification);
     };
     addAndMakeVisible(reverbTypeSelector);
+    reverbAdvancedButton.setLookAndFeel(&buttonLookAndFeel);
+    reverbAdvancedButton.setColour(juce::TextButton::buttonColourId, juce::Colour(39, 55, 73));
+    reverbAdvancedButton.setColour(juce::TextButton::textColourOffId, bright);
+    reverbAdvancedButton.onClick = [this] { showReverbAdvanced(); };
+    addAndMakeVisible(reverbAdvancedButton);
 
     auto configureEchoSlider = [this](juce::Label& label, juce::Slider& slider,
                                       const juce::String& caption,
@@ -2053,7 +2148,8 @@ MainComponent::~MainComponent()
         &savePresetButton, &managePresetButton, &processButton, &bypassButton,
         &resetButton, &settingsButton, &aboutButton, &pitchCorrectionButton, &vocalLevelingButton,
         &vocalLimiterButton, &vocalSmoothButton, &warmthBodyButton,
-        &vocalClarityButton, &breathControlButton, &vocalExciterButton
+        &vocalClarityButton, &breathControlButton, &vocalExciterButton,
+        &reverbAdvancedButton
     };
     for (auto* button : styledButtons)
         button->setLookAndFeel(nullptr);
@@ -2892,6 +2988,7 @@ void MainComponent::resized()
         auto a = panels[7].reduced(9);
         reverbTypeSelector.setBounds(a.getX() + 3, a.getY() + 37,
                                      juce::jmin(142, a.getWidth() - 150), 21);
+        reverbAdvancedButton.setBounds(a.getX() + 151, a.getY() + 36, 92, 22);
         echoEnabledToggle.setBounds(a.getRight() - 112, a.getY() + 36, 108, 22);
 
         const int rowTop = a.getY() + 62;
@@ -3384,7 +3481,9 @@ void MainComponent::getNextAudioBlock(const juce::AudioSourceChannelInfo& info)
         if (!reverbWasActive || std::abs(mix - lastReverbMixPercent) > 0.05f
             || std::abs(room - lastReverbRoomPercent) > 0.05f
             || std::abs(time - lastReverbTimeSeconds) > 0.005f
-            || reverbStyle.load() != lastReverbStyle)
+            || reverbStyle.load() != lastReverbStyle
+            || std::abs(reverbDampingPercent.load() - lastReverbDampingPercent) > 0.05f
+            || std::abs(reverbWidthPercent.load() - lastReverbWidthPercent) > 0.05f)
         {
             juce::Reverb::Parameters parameters;
             const float timeRatio = (time - 0.1f) / 4.9f;
@@ -3401,11 +3500,17 @@ void MainComponent::getNextAudioBlock(const juce::AudioSourceChannelInfo& info)
                                      : style == 2 ? 0.22f : 0.82f;
             parameters.roomSize = juce::jlimit(0.10f, 0.98f,
                 styleRoom + timeRatio * styleTime + roomRatio * 0.12f);
+            const float userDamping = juce::jlimit(0.0f, 100.0f,
+                                                    reverbDampingPercent.load()) / 100.0f;
+            const float userWidth = juce::jlimit(0.0f, 100.0f,
+                                                  reverbWidthPercent.load()) / 100.0f;
             parameters.damping = juce::jlimit(0.05f, 0.95f,
-                styleDamping - roomRatio * 0.18f);
-            parameters.width = style == 0 ? 0.72f + roomRatio * 0.20f
-                             : style == 1 ? 0.85f + roomRatio * 0.15f
-                             : style == 2 ? 1.0f : 0.68f + roomRatio * 0.22f;
+                userDamping * 0.72f + styleDamping * 0.28f);
+            const float styleWidth = style == 0 ? 0.78f
+                                    : style == 1 ? 0.92f
+                                    : style == 2 ? 1.0f : 0.74f;
+            parameters.width = juce::jlimit(0.0f, 1.0f,
+                userWidth * 0.72f + styleWidth * 0.28f);
             parameters.wetLevel = (mix / 100.0f) * 0.5f;
             parameters.dryLevel = 1.0f - parameters.wetLevel;
             parameters.freezeMode = 0.0f;
@@ -3413,6 +3518,8 @@ void MainComponent::getNextAudioBlock(const juce::AudioSourceChannelInfo& info)
             lastReverbMixPercent = mix;
             lastReverbRoomPercent = room;
             lastReverbTimeSeconds = time;
+            lastReverbDampingPercent = reverbDampingPercent.load();
+            lastReverbWidthPercent = reverbWidthPercent.load();
             lastReverbStyle = style;
         }
         reverbWasActive = true;
@@ -3804,6 +3911,19 @@ void MainComponent::showAudioSettings()
     options.content.setOwned(new AudioSettingsContent(deviceManager));
     options.dialogTitle = juce::String::fromUTF8("Cài đặt thiết bị âm thanh");
     options.dialogBackgroundColour = juce::Colour(18, 25, 35);
+    options.escapeKeyTriggersCloseButton = true;
+    options.useNativeTitleBar = true;
+    options.resizable = true;
+    options.launchAsync();
+}
+
+void MainComponent::showReverbAdvanced()
+{
+    juce::DialogWindow::LaunchOptions options;
+    options.content.setOwned(new ReverbAdvancedContent(
+        reverbDampingPercent, reverbWidthPercent));
+    options.dialogTitle = "Reverb - Advanced";
+    options.dialogBackgroundColour = juce::Colour(13, 19, 28);
     options.escapeKeyTriggersCloseButton = true;
     options.useNativeTitleBar = true;
     options.resizable = true;
