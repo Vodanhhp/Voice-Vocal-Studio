@@ -406,7 +406,7 @@ private:
         slider.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 90, 22);
         slider.setRange(minimum, maximum, 1.0);
         slider.setValue(initial, juce::dontSendNotification);
-        slider.setTextValueSuffix(" " + suffix);
+        slider.setTextValueSuffix(juce::String(" ") + suffix);
         slider.setColour(juce::Slider::rotarySliderFillColourId, juce::Colour(32, 190, 235));
         slider.setColour(juce::Slider::rotarySliderOutlineColourId, juce::Colour(56, 75, 94));
         slider.setColour(juce::Slider::thumbColourId, juce::Colour(225, 244, 255));
