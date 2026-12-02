@@ -661,3 +661,11 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - Đặt vòng đời LookAndFeel dài hơn vòng đời các slider để tránh con trỏ giao diện treo khi hủy component.
 - Đã sao lưu trước khi sửa tại `Backups/EchoRotaryLookAndFeel_20261202/`.
 - Chưa build/runtime test trên Windows.
+
+
+## 02/12/2026 – Việt hóa nhãn ba núm Echo
+- Đổi nhãn `ECHO MIX` thành **ĐỘ HIỆN DIỆN**, `DELAY` thành **THỜI GIAN TRỄ**, `FEEDBACK` thành **ĐỘ LẶP**.
+- Giữ nguyên font chữ đậm, màu sáng, căn giữa và kiểu núm xoay Studio đã đồng bộ ở bước trước.
+- Chỉ thay nội dung nhãn giao diện; không thay đổi miền giá trị, đơn vị, callback hoặc DSP Echo.
+- Đã sao lưu ba tệp trước khi sửa tại `Backups/EchoLabelsVietnamese_20261202/`.
+- Chưa build/runtime test trên Windows; cần Pull và Rebuild Solution để kiểm tra dấu tiếng Việt và độ vừa nhãn trong panel Echo.
