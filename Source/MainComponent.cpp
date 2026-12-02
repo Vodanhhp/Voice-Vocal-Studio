@@ -178,17 +178,35 @@ namespace
 class ReverbAdvancedContent final : public juce::Component
 {
 public:
-    ReverbAdvancedContent(std::atomic<float>& damping, std::atomic<float>& width)
+    ReverbAdvancedContent(std::atomic<float>& damping, std::atomic<float>& width,
+                          std::atomic<int>& style)
         : dampingParameter(damping), widthParameter(width)
     {
-        title.setText(juce::String::fromUTF8("REVERB - CÀI ĐẶT NÂNG CAO"),
+        static const char* modeNames[] {
+            "ROOM", "HALL", "PLATE", "CHAMBER", "SPRING",
+            "STUDIO", "VOCAL STUDIO", "WARM HALL", "LARGE HALL", "BLEND"
+        };
+        static const char* modeDescriptions[] {
+            "Vang phòng nhỏ, gần gũi và tự nhiên.",
+            "Không gian hội trường rộng, đuôi vang sâu.",
+            "Màu vang sáng, dày và nổi bật cho giọng hát.",
+            "Vang mềm, mượt với cảm giác không gian tinh tế.",
+            "Màu vang kiểu lò xo cổ điển, có độ ngân đặc trưng.",
+            "Vang gọn, rõ, phù hợp thu âm trong phòng kiểm soát.",
+            "Vang cân bằng, ưu tiên độ rõ và sự tự nhiên của giọng.",
+            "Vang ấm, sâu, phù hợp chất giọng nam.",
+            "Không gian lớn, rộng và ngân dài.",
+            "Cấu hình pha trộn giữa độ rộng và độ sáng của nhiều kiểu vang."
+        };
+        const int mode = juce::jlimit(0, 9, style.load());
+        title.setText(juce::String::fromUTF8("REVERB - ")
+                      + modeNames[mode] + juce::String::fromUTF8(" - CÀI ĐẶT NÂNG CAO"),
                       juce::dontSendNotification);
         title.setFont(juce::FontOptions(22.0f, juce::Font::bold));
         title.setColour(juce::Label::textColourId, juce::Colour(235, 244, 252));
         addAndMakeVisible(title);
 
-        description.setText(juce::String::fromUTF8(
-            "Điều chỉnh độ tối của đuôi vang và độ rộng không gian stereo."),
+        description.setText(juce::String::fromUTF8(modeDescriptions[mode]),
             juce::dontSendNotification);
         description.setFont(juce::FontOptions(12.0f));
         description.setColour(juce::Label::textColourId, juce::Colour(157, 177, 197));
@@ -1885,7 +1903,13 @@ MainComponent::MainComponent()
     reverbTypeSelector.addItem("ROOM", 1);
     reverbTypeSelector.addItem("HALL", 2);
     reverbTypeSelector.addItem("PLATE", 3);
-    reverbTypeSelector.addItem("VOCAL STUDIO", 4);
+    reverbTypeSelector.addItem("CHAMBER", 4);
+    reverbTypeSelector.addItem("SPRING", 5);
+    reverbTypeSelector.addItem("STUDIO", 6);
+    reverbTypeSelector.addItem("VOCAL STUDIO", 7);
+    reverbTypeSelector.addItem("WARM HALL", 8);
+    reverbTypeSelector.addItem("LARGE HALL", 9);
+    reverbTypeSelector.addItem("BLEND", 10);
     reverbTypeSelector.setSelectedId(reverbStyle.load() + 1, juce::dontSendNotification);
     reverbTypeSelector.setColour(juce::ComboBox::backgroundColourId, juce::Colour(9, 15, 23));
     reverbTypeSelector.setColour(juce::ComboBox::textColourId, bright);
@@ -3581,15 +3605,29 @@ void MainComponent::getNextAudioBlock(const juce::AudioSourceChannelInfo& info)
             const float timeRatio = (time - 0.1f) / 4.9f;
             const float roomRatio = room / 100.0f;
             const int style = reverbStyle.load();
-            const float styleRoom = style == 0 ? 0.18f
-                                  : style == 1 ? 0.52f
-                                  : style == 2 ? 0.32f : 0.12f;
-            const float styleTime = style == 0 ? 0.42f
-                                  : style == 1 ? 0.46f
-                                  : style == 2 ? 0.50f : 0.34f;
-            const float styleDamping = style == 0 ? 0.76f
-                                     : style == 1 ? 0.48f
-                                     : style == 2 ? 0.22f : 0.82f;
+            // Ten voicings share JUCE's low-latency algorithm but use
+            // deliberately different room/time/damping profiles.
+            // Spring is a spring-coloured approximation, not a physical model.
+            static constexpr float roomProfiles[10] {
+                0.18f, 0.58f, 0.34f, 0.42f, 0.28f,
+                0.16f, 0.22f, 0.62f, 0.78f, 0.45f
+            };
+            static constexpr float timeProfiles[10] {
+                0.28f, 0.72f, 0.66f, 0.52f, 0.44f,
+                0.24f, 0.36f, 0.78f, 0.92f, 0.60f
+            };
+            static constexpr float dampingProfiles[10] {
+                0.78f, 0.48f, 0.20f, 0.58f, 0.34f,
+                0.82f, 0.72f, 0.68f, 0.42f, 0.48f
+            };
+            static constexpr float widthProfiles[10] {
+                0.62f, 0.94f, 1.00f, 0.82f, 0.72f,
+                0.58f, 0.76f, 0.90f, 1.00f, 0.88f
+            };
+            const int safeStyle = juce::jlimit(0, 9, style);
+            const float styleRoom = roomProfiles[safeStyle];
+            const float styleTime = timeProfiles[safeStyle];
+            const float styleDamping = dampingProfiles[safeStyle];
             parameters.roomSize = juce::jlimit(0.10f, 0.98f,
                 styleRoom + timeRatio * styleTime + roomRatio * 0.12f);
             const float userDamping = juce::jlimit(0.0f, 100.0f,
@@ -3598,9 +3636,7 @@ void MainComponent::getNextAudioBlock(const juce::AudioSourceChannelInfo& info)
                                                   reverbWidthPercent.load()) / 100.0f;
             parameters.damping = juce::jlimit(0.05f, 0.95f,
                 userDamping * 0.72f + styleDamping * 0.28f);
-            const float styleWidth = style == 0 ? 0.78f
-                                    : style == 1 ? 0.92f
-                                    : style == 2 ? 1.0f : 0.74f;
+            const float styleWidth = widthProfiles[safeStyle];
             parameters.width = juce::jlimit(0.0f, 1.0f,
                 userWidth * 0.72f + styleWidth * 0.28f);
             parameters.wetLevel = (mix / 100.0f) * 0.5f;
@@ -4204,7 +4240,7 @@ void MainComponent::showReverbAdvanced()
     closeActiveModuleDialog();
     juce::DialogWindow::LaunchOptions options;
     options.content.setOwned(new ReverbAdvancedContent(
-        reverbDampingPercent, reverbWidthPercent));
+        reverbDampingPercent, reverbWidthPercent, reverbStyle));
     options.dialogTitle = "Reverb - Advanced";
     options.dialogBackgroundColour = juce::Colour(13, 19, 28);
     options.escapeKeyTriggersCloseButton = true;
