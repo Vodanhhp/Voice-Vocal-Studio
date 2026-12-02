@@ -2980,16 +2980,17 @@ void MainComponent::resized()
         monitorToggle.setBounds(a.getX() + 3, a.getBottom() - 24, a.getWidth() - 6, 18);
     }
 
-    // Parametric EQ: keep the rotary controls at the same visual scale as
-    // the controls in the lower panels, while keeping their spacing compact.
+    // Parametric EQ: preserve the current knob size and move the whole
+    // control row down so its lower edge aligns with the lower-panel controls.
     {
         auto a = panels[1].reduced(10);
-        const int top = a.getY() + (int)(a.getHeight() * 0.57f);
         const int count = (int)groups[1].size();
         const int slot = a.getWidth() / juce::jmax(1, count);
-        const int availableHeight = juce::jmax(30, a.getBottom() - top - 3);
+        const int referenceTop = a.getY() + (int)(a.getHeight() * 0.57f);
+        const int referenceHeight = juce::jmax(30, a.getBottom() - referenceTop - 3);
         const int knobSize = juce::jlimit(34, 58,
-            juce::jmin(slot - 8, availableHeight - 24));
+            juce::jmin(slot - 8, referenceHeight - 24));
+        const int top = a.getBottom() - knobSize - 42;
         for (int i = 0; i < count; ++i)
         {
             auto& c = *groups[1][(size_t)i];
