@@ -624,3 +624,14 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - Tăng chiều cao cửa sổ chính từ 1180 × 800 lên 1180 × 850 px và tăng tỷ lệ hàng panel dưới lên 45% (giới hạn 270–310 px), đồng thời tính lại bốn chiều rộng panel và khoảng cách để không chồng lấn.
 - Giữ nguyên các tham số, callback, DSP Echo/Reverb, Compressor, De-Esser, EQ, preset và audio routing. Đây là thay đổi bố cục/kích thước giao diện.
 - Chưa build/runtime test trên Windows. Cần Fetch/Pull, Rebuild Solution và kiểm tra đặc biệt khoang De-Esser không còn tràn/chồng lấn, bốn panel dưới hiển thị đủ tiêu đề và núm điều khiển.
+
+
+## 02/12/2026 – Sửa lại phân tầng chiều cao panel và đồng bộ panel Echo
+- Sao lưu nguyên trạng ba tệp trước khi sửa tại `Backups/LayoutFix_20261202/`.
+- Tăng cửa sổ chính từ 1180 × 850 lên 1180 × 900 px để tạo thêm chiều cao thực cho toàn bộ bố cục.
+- Không dùng phần tăng thêm để phóng hàng panel dưới lên trên: hàng bốn panel dưới được giữ khoảng 285–300 px và neo thấp hơn theo đáy cửa sổ; vùng panel trên vì thế có thêm chiều cao.
+- Điều chỉnh tỷ lệ cột phải: Compressor chiếm 58%, De-Esser nhận phần còn lại. Mục tiêu là tăng chiều cao thực cho De-Esser, giúp các núm và hộp giá trị không bị chèn; Compressor vẫn đủ hai hàng núm.
+- Vẽ panel Echo bằng cùng khung, header, viền và tiêu đề như các panel còn lại. Chuyển công tắc Echo sang cùng StudioToggleLookAndFeel, cùng kích thước/vị trí góc phải header như các công tắc panel khác.
+- Đổi tiêu đề Reverb thành “TẠO VANG / REVERB” vì Echo đã có panel riêng. Ba núm Echo vẫn là Mix / Delay / Feedback; ba núm Reverb vẫn là Mix / Room / Time.
+- Không thay đổi DSP, giá trị tham số, callback xử lý âm thanh, preset hoặc routing.
+- Chưa build/runtime test trên Windows. Cần Pull, Rebuild Solution và kiểm tra trực tiếp chiều cao De-Esser, khoảng cách giữa bốn panel dưới, panel Echo và công tắc ON/OFF.
