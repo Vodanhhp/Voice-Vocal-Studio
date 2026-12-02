@@ -3973,7 +3973,7 @@ namespace
             };
             addAndMakeVisible(input2GainSlider);
 
-            input2MuteButton.setButtonText(juce::String::fromUTF8("MUTE INPUT 2"));
+            input2MuteButton.setButtonText(juce::String::fromUTF8("INPUT 2: MUTE"));
             input2MuteButton.setClickingTogglesState(true);
             input2MuteButton.setToggleState(input2MuteParameter.load(), juce::dontSendNotification);
             input2MuteButton.onClick = [this]
