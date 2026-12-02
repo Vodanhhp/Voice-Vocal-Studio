@@ -635,3 +635,12 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - Đổi tiêu đề Reverb thành “TẠO VANG / REVERB” vì Echo đã có panel riêng. Ba núm Echo vẫn là Mix / Delay / Feedback; ba núm Reverb vẫn là Mix / Room / Time.
 - Không thay đổi DSP, giá trị tham số, callback xử lý âm thanh, preset hoặc routing.
 - Chưa build/runtime test trên Windows. Cần Pull, Rebuild Solution và kiểm tra trực tiếp chiều cao De-Esser, khoảng cách giữa bốn panel dưới, panel Echo và công tắc ON/OFF.
+
+
+## 02/12/2026 – Thu chiều cao bốn panel dưới còn một nửa
+- Theo yêu cầu, giảm hàng bốn panel dưới (Cải thiện giọng hát, Cổng chặn tiếng ồn, Echo, Tạo vang/Reverb) từ khoảng 285–300 px xuống cố định 150 px, tức xấp xỉ một nửa.
+- Giữ nguyên vị trí neo theo đáy cửa sổ và kích thước cửa sổ chính 1180 × 900; phần chiều cao được giải phóng chuyển cho vùng panel phía trên.
+- Thu nhỏ núm Echo và Reverb để phù hợp chiều cao mới; giữ nguyên tiêu đề, công tắc, nhãn, các nút chọn kiểu vang và chức năng điều khiển.
+- Không thay đổi DSP, tham số, preset, callback hoặc routing.
+- Đã sao lưu ba tệp trước khi sửa tại `Backups/LowerPanelsHalf_20261202/`.
+- Chưa build/runtime test trên Windows; cần Pull, Rebuild Solution và kiểm tra bốn panel thấp hơn rõ rệt, các núm/nhãn không chồng lấn.
