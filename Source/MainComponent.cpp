@@ -1792,6 +1792,65 @@ MainComponent::MainComponent()
     };
     addAndMakeVisible(reverbTypeSelector);
 
+    auto configureEchoSlider = [this](juce::Label& label, juce::Slider& slider,
+                                      const juce::String& caption,
+                                      double minimum, double maximum,
+                                      double initial, const juce::String& suffix)
+    {
+        label.setText(caption, juce::dontSendNotification);
+        label.setFont(juce::FontOptions(9.5f, juce::Font::bold));
+        label.setColour(juce::Label::textColourId, muted);
+        label.setJustificationType(juce::Justification::centred);
+        addAndMakeVisible(label);
+
+        slider.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
+        slider.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 62, 18);
+        slider.setRange(minimum, maximum, 1.0);
+        slider.setValue(initial, juce::dontSendNotification);
+        slider.setTextValueSuffix(juce::String(" ") + suffix);
+        slider.setColour(juce::Slider::rotarySliderFillColourId, cyan);
+        slider.setColour(juce::Slider::rotarySliderOutlineColourId, edge);
+        slider.setColour(juce::Slider::thumbColourId, bright);
+        slider.setColour(juce::Slider::textBoxTextColourId, bright);
+        slider.setColour(juce::Slider::textBoxBackgroundColourId, juce::Colour(10, 16, 24));
+        slider.setColour(juce::Slider::textBoxOutlineColourId, edge);
+        addAndMakeVisible(slider);
+    };
+    configureEchoSlider(echoMixLabel, echoMixSlider,
+        juce::String::fromUTF8("ECHO MIX"), 0.0, 100.0, echoMixPercent.load(), "%");
+    configureEchoSlider(echoDelayLabel, echoDelaySlider,
+        juce::String::fromUTF8("DELAY"), 70.0, 650.0, echoDelayMs.load(), "ms");
+    configureEchoSlider(echoFeedbackLabel, echoFeedbackSlider,
+        juce::String::fromUTF8("FEEDBACK"), 0.0, 75.0, echoFeedbackPercent.load(), "%");
+
+    echoEnabledToggle.setClickingTogglesState(true);
+    echoEnabledToggle.setToggleState(echoEnabled.load(), juce::dontSendNotification);
+    echoEnabledToggle.setColour(juce::ToggleButton::textColourId, bright);
+    echoEnabledToggle.setColour(juce::ToggleButton::tickColourId, green);
+    echoEnabledToggle.onClick = [this]
+    {
+        const bool enabled = echoEnabledToggle.getToggleState();
+        echoEnabled.store(enabled);
+        echoEnabledToggle.setButtonText(enabled
+            ? juce::String::fromUTF8("ECHO: BẬT")
+            : juce::String::fromUTF8("ECHO: TẮT"));
+    };
+    echoEnabledToggle.setButtonText(juce::String::fromUTF8("ECHO: TẮT"));
+    addAndMakeVisible(echoEnabledToggle);
+
+    echoMixSlider.onValueChange = [this]
+    {
+        echoMixPercent.store((float)echoMixSlider.getValue());
+    };
+    echoDelaySlider.onValueChange = [this]
+    {
+        echoDelayMs.store((float)echoDelaySlider.getValue());
+    };
+    echoFeedbackSlider.onValueChange = [this]
+    {
+        echoFeedbackPercent.store((float)echoFeedbackSlider.getValue());
+    };
+
     masterVolumeLabel.setText(juce::String::fromUTF8("ÂM LƯỢNG TỔNG"), juce::dontSendNotification);
     masterVolumeLabel.setFont(juce::FontOptions(13.0f, juce::Font::bold));
     masterVolumeLabel.setColour(juce::Label::textColourId, bright);
@@ -2367,7 +2426,7 @@ MainComponent::PanelBounds MainComponent::calculatePanelBounds() const
 
     // Match the reference image: Input/Output | large EQ | stacked
     // Compressor and De-Esser on the top row, then four equal panels below.
-    const int bottomRowHeight = juce::jlimit(132, 180, contentHeight * 25 / 100);
+    const int bottomRowHeight = juce::jlimit(185, 225, contentHeight * 34 / 100);
     const int mainRowHeight = contentHeight - bottomRowHeight - gap;
     const int leftWidth = (w - margin * 2 - gap * 2) * 19 / 100;
     // Give the right-hand dynamics column more room; trim the EQ slightly.
@@ -2377,7 +2436,7 @@ MainComponent::PanelBounds MainComponent::calculatePanelBounds() const
     const int centreX = leftX + leftWidth + gap;
     const int rightX = centreX + centreWidth + gap;
     const int bottomY = contentTop + mainRowHeight + gap;
-    const int bottomPanelWidth = (w - margin * 2 - gap * 3) / 4;
+    const int bottomPanelWidth = (w - margin * 2 - gap * 2) / 3;
 
     p[0] = { leftX, contentTop, leftWidth, mainRowHeight };
     p[1] = { centreX, contentTop, centreWidth, mainRowHeight };
@@ -2387,9 +2446,10 @@ MainComponent::PanelBounds MainComponent::calculatePanelBounds() const
     p[3] = { rightX, contentTop + compressorHeight + gap,
              rightWidth, mainRowHeight - compressorHeight - gap };
 
-    for (int i = 0; i < 4; ++i)
-        p[(size_t)(i + 4)] = { margin + i * (bottomPanelWidth + gap),
-                               bottomY, bottomPanelWidth, bottomRowHeight };
+    p[4] = { margin, bottomY, bottomPanelWidth, bottomRowHeight };
+    p[5] = { margin + bottomPanelWidth + gap, bottomY, bottomPanelWidth, bottomRowHeight };
+    p[6] = { 0, 0, 0, 0 }; // Tone Control removed from the main interface.
+    p[7] = { margin + 2 * (bottomPanelWidth + gap), bottomY, bottomPanelWidth, bottomRowHeight };
 
     return p;
 }
@@ -2442,8 +2502,7 @@ void MainComponent::paint(juce::Graphics& g)
     drawPanel(g, panels[3], juce::String::fromUTF8("GIẢM ÂM XÌ"));
     drawPanel(g, panels[4], juce::String::fromUTF8("CẢI THIỆN GIỌNG HÁT"), juce::Colour(255, 190, 65));
     drawPanel(g, panels[5], juce::String::fromUTF8("CỔNG CHẶN TIẾNG ỒN"));
-    drawPanel(g, panels[6], juce::String::fromUTF8("ĐIỀU CHỈNH ÂM SẮC"));
-    drawPanel(g, panels[7], juce::String::fromUTF8("TẠO VANG"), juce::Colour(90, 190, 255));
+    drawPanel(g, panels[7], juce::String::fromUTF8("TẠO VANG  /  REVERB + ECHO"), juce::Colour(90, 190, 255));
 
     // Input/output LED meters styled like the reference studio interface.
     auto drawLedMeter = [&g](juce::Rectangle<float> area, float level, bool gainReduction)
@@ -2727,7 +2786,13 @@ void MainComponent::resized()
     const auto panels = calculatePanelBounds();
     for (int i = 0; i < 8; ++i)
     {
+        if (i == 6)
+        {
+            groupToggles[(size_t)i].setVisible(false);
+            continue;
+        }
         auto area = panels[(size_t)i].reduced(8);
+        groupToggles[(size_t)i].setVisible(true);
         groupToggles[(size_t)i].setBounds(area.getRight() - 50, area.getY() + 5, 46, 24);
     }
 
@@ -2812,27 +2877,47 @@ void MainComponent::resized()
     layoutGroup(2, panels[2], 2);
     layoutGroup(3, panels[3], 2);
 
-    // Four lower panels each use a single row of three matching controls.
-    for (int group = 4; group < 8; ++group)
-        layoutGroup(group, panels[(size_t)group], 3);
+    // Three broad lower panels: Tone Control is removed; the reverb panel
+    // uses its extra width for independent Reverb and Echo controls.
+    layoutGroup(4, panels[4], 3);
+    layoutGroup(5, panels[5], 3);
 
-    // Reverb algorithm voicing selector; reserve a compact row above its three knobs.
+    for (auto& control : groups[6])
     {
-        auto a = panels[7].reduced(10);
-        reverbTypeSelector.setBounds(a.getX() + 4, a.getY() + 39,
-                                     juce::jmin(150, a.getWidth() - 8), 22);
-        const int contentTop = a.getY() + 65;
-        const int contentHeight = juce::jmax(28, a.getBottom() - 4 - contentTop);
+        control->label.setVisible(false);
+        control->slider.setVisible(false);
+    }
+
+    {
+        auto a = panels[7].reduced(9);
+        reverbTypeSelector.setBounds(a.getX() + 3, a.getY() + 37,
+                                     juce::jmin(142, a.getWidth() - 150), 21);
+        echoEnabledToggle.setBounds(a.getRight() - 112, a.getY() + 36, 108, 22);
+
+        const int rowTop = a.getY() + 62;
+        const int rowHeight = juce::jmax(48, (a.getBottom() - 3 - rowTop) / 2);
         const int slotW = a.getWidth() / 3;
-        const int knobSize = juce::jlimit(34, 58,
-            juce::jmin(slotW - 8, contentHeight - 35));
+        const int knobSize = juce::jlimit(30, 46,
+            juce::jmin(slotW - 8, rowHeight - 34));
+
         for (int i = 0; i < 3; ++i)
         {
             auto& control = *groups[7][(size_t)i];
             const int x = a.getX() + i * slotW;
-            control.label.setBounds(x, contentTop, slotW, 15);
+            control.label.setBounds(x, rowTop, slotW, 14);
             control.slider.setBounds(x + (slotW - knobSize) / 2,
-                                     contentTop + 15, knobSize, knobSize + 20);
+                                     rowTop + 13, knobSize, knobSize + 19);
+        }
+
+        juce::Label* echoLabels[] { &echoMixLabel, &echoDelayLabel, &echoFeedbackLabel };
+        juce::Slider* echoSliders[] { &echoMixSlider, &echoDelaySlider, &echoFeedbackSlider };
+        const int echoTop = rowTop + rowHeight;
+        for (int i = 0; i < 3; ++i)
+        {
+            const int x = a.getX() + i * slotW;
+            echoLabels[i]->setBounds(x, echoTop, slotW, 14);
+            echoSliders[i]->setBounds(x + (slotW - knobSize) / 2,
+                                      echoTop + 13, knobSize, knobSize + 19);
         }
     }
 
@@ -2940,6 +3025,7 @@ void MainComponent::prepareToPlay(int samplesPerBlockExpected, double sampleRate
     for (auto& filter : toneFilters)
         filter.reset();
     lastToneGainDb.fill(999.0f);
+    echoProcessor.reset();
     reverb.reset();
     lastReverbMixPercent = -1.0f;
     lastReverbRoomPercent = -1.0f;
@@ -3074,8 +3160,8 @@ void MainComponent::getNextAudioBlock(const juce::AudioSourceChannelInfo& info)
     const float smoothThresholdDb = -18.0f - smoothSensitivityValue * 0.14f;
     const float smoothMaximumReductionDb = smoothIntensityValue * 0.055f;
     const bool noiseGateActive = useGainStage && groupEnabled[5].load();
-    const bool toneActive = useGainStage && groupEnabled[6].load();
     const bool reverbActive = useGainStage && groupEnabled[7].load();
+    const bool echoActive = useGainStage && echoEnabled.load();
     const float channelGain = useGainStage
         ? inputGainLinear.load() * outputGainLinear.load()
         : 1.0f;
@@ -3287,32 +3373,8 @@ void MainComponent::getNextAudioBlock(const juce::AudioSourceChannelInfo& info)
         noiseGateHoldCounter = 0;
     }
 
-    if (toneActive)
-    {
-        const float gains[] { toneBassDb.load(), toneMidDb.load(), toneTrebleDb.load() };
-        for (int i = 0; i < 3; ++i)
-        {
-            if (std::abs(gains[i] - lastToneGainDb[(size_t)i]) > 0.001f)
-            {
-                BiquadCoefficients coefficients;
-                if (i == 0)
-                    coefficients = makeLowShelfCoefficients(sampleRate, 120.0f, gains[i]);
-                else if (i == 1)
-                    coefficients = makePeakingCoefficients(sampleRate, 1000.0f, gains[i], 0.7f);
-                else
-                    coefficients = makeHighShelfCoefficients(sampleRate, 8000.0f, gains[i]);
-
-                toneFilters[(size_t)i].setCoefficients(coefficients[0], coefficients[1],
-                    coefficients[2], coefficients[3], coefficients[4]);
-                lastToneGainDb[(size_t)i] = gains[i];
-            }
-        }
-    }
-    else
-    {
-        for (auto& filter : toneFilters)
-            filter.reset();
-    }
+    // Tone Control was removed from the user interface; the seven-band EQ
+    // remains the single visible tonal-shaping section.
 
     if (reverbActive)
     {
@@ -3565,6 +3627,11 @@ void MainComponent::getNextAudioBlock(const juce::AudioSourceChannelInfo& info)
         sample *= vocalLevelGain;
         left[i] = sample * masterGain;
     }
+
+    for (int i = 0; i < info.numSamples; ++i)
+        left[i] = echoProcessor.process(left[i],
+            echoMixPercent.load(), echoDelayMs.load(),
+            echoFeedbackPercent.load(), sampleRate, echoActive);
 
     if (reverbActive)
         reverb.processMono(left, info.numSamples);
