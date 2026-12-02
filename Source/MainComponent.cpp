@@ -768,37 +768,37 @@ public:
         title.setColour(juce::Label::textColourId, juce::Colour(235, 243, 252));
         addAndMakeVisible(title);
 
-        description.setText("Smooth vocal level control with limited gain riding.",
+        description.setText(juce::String::fromUTF8("Tự động cân bằng âm lượng giọng hát, giúp giọng đều và ổn định hơn."),
                             juce::dontSendNotification);
         description.setFont(juce::FontOptions(11.0f));
         description.setColour(juce::Label::textColourId, juce::Colour(153, 169, 187));
         addAndMakeVisible(description);
 
-        configureSlider(targetLabel, targetSlider, "TARGET LEVEL", -30.0, -12.0,
+        configureSlider(targetLabel, targetSlider, juce::String::fromUTF8("MỨC ÂM LƯỢNG MỤC TIÊU"), -30.0, -12.0,
                         targetParameter.load(), " dB",
                         [this](double v) { targetParameter.store((float)v); });
-        configureSlider(boostLabel, boostSlider, "MAXIMUM BOOST", 0.0, 12.0,
+        configureSlider(boostLabel, boostSlider, juce::String::fromUTF8("TĂNG ÂM TỐI ĐA"), 0.0, 12.0,
                         boostParameter.load(), " dB",
                         [this](double v) { boostParameter.store((float)v); });
-        configureSlider(cutLabel, cutSlider, "MAXIMUM REDUCTION", 0.0, 12.0,
+        configureSlider(cutLabel, cutSlider, juce::String::fromUTF8("GIẢM ÂM TỐI ĐA"), 0.0, 12.0,
                         cutParameter.load(), " dB",
                         [this](double v) { cutParameter.store((float)v); });
 
         enableToggle.setToggleState(enabledParameter.load(), juce::dontSendNotification);
         enableToggle.setButtonText(enabledParameter.load()
-            ? "VOCAL LEVELING: ON" : "VOCAL LEVELING: OFF");
+            ? juce::String::fromUTF8("BẬT CÂN BẰNG ÂM LƯỢNG") : juce::String::fromUTF8("TẮT CÂN BẰNG ÂM LƯỢNG"));
         enableToggle.setColour(juce::ToggleButton::textColourId,
                                juce::Colour(235, 243, 252));
         enableToggle.onClick = [this]
         {
             const bool on = enableToggle.getToggleState();
             enabledParameter.store(on);
-            enableToggle.setButtonText(on ? "VOCAL LEVELING: ON"
-                                          : "VOCAL LEVELING: OFF");
+            enableToggle.setButtonText(on ? juce::String::fromUTF8("BẬT CÂN BẰNG ÂM LƯỢNG")
+                                          : juce::String::fromUTF8("TẮT CÂN BẰNG ÂM LƯỢNG"));
         };
         addAndMakeVisible(enableToggle);
 
-        note.setText("Low-level pauses are protected to avoid lifting room noise.",
+        note.setText(juce::String::fromUTF8("Tự động hạn chế khuếch đại trong lúc ngừng hát để tránh làm tiếng ồn nền tăng lên."),
                      juce::dontSendNotification);
         note.setFont(juce::FontOptions(10.0f));
         note.setColour(juce::Label::textColourId, juce::Colour(153, 169, 187));
@@ -867,7 +867,7 @@ private:
     std::atomic<float>& cutParameter;
     juce::Label title, description, targetLabel, boostLabel, cutLabel, note;
     juce::Slider targetSlider, boostSlider, cutSlider;
-    juce::ToggleButton enableToggle { "VOCAL LEVELING: OFF" };
+    juce::ToggleButton enableToggle { juce::String::fromUTF8("TẮT CÂN BẰNG ÂM LƯỢNG") };
 };
 
 
@@ -884,15 +884,15 @@ public:
         title.setColour(juce::Label::textColourId, juce::Colour(235, 243, 252));
         addAndMakeVisible(title);
 
-        description.setText("Add controlled warmth and vocal body without excessive low-end buildup.",
+        description.setText(juce::String::fromUTF8("Bổ sung độ ấm và độ dày cho giọng hát, hạn chế làm âm trầm bị ù hoặc nặng."),
                             juce::dontSendNotification);
         description.setFont(juce::FontOptions(11.0f));
         description.setColour(juce::Label::textColourId, juce::Colour(153, 169, 187));
         addAndMakeVisible(description);
 
-        configureSlider(warmthLabel, warmthSlider, "WARMTH", warmthParameter.load(),
+        configureSlider(warmthLabel, warmthSlider, juce::String::fromUTF8("ĐỘ ẤM"), warmthParameter.load(),
                         [this](double value) { warmthParameter.store((float)value); });
-        configureSlider(bodyLabel, bodySlider, "BODY", bodyParameter.load(),
+        configureSlider(bodyLabel, bodySlider, juce::String::fromUTF8("ĐỘ DÀY"), bodyParameter.load(),
                         [this](double value) { bodyParameter.store((float)value); });
 
         enableToggle.setToggleState(enabledParameter.load(), juce::dontSendNotification);
@@ -906,7 +906,7 @@ public:
         };
         addAndMakeVisible(enableToggle);
 
-        note.setText("Start near 50%. Higher values add low-frequency weight; reduce if the voice sounds boomy.",
+        note.setText(juce::String::fromUTF8("Nên bắt đầu khoảng 50%. Tăng giá trị để giọng dày và ấm hơn; giảm xuống nếu âm thanh bị ù hoặc nặng."),
                      juce::dontSendNotification);
         note.setFont(juce::FontOptions(10.0f));
         note.setColour(juce::Label::textColourId, juce::Colour(153, 169, 187));
@@ -968,7 +968,7 @@ private:
     void updateToggleText()
     {
         enableToggle.setButtonText(enabledParameter.load()
-            ? "WARMTH & BODY: ON" : "WARMTH & BODY: OFF");
+            ? juce::String::fromUTF8("BẬT TĂNG ĐỘ ẤM VÀ ĐỘ DÀY") : juce::String::fromUTF8("TẮT TĂNG ĐỘ ẤM VÀ ĐỘ DÀY"));
     }
 
     std::atomic<bool>& enabledParameter;
@@ -976,7 +976,7 @@ private:
     std::atomic<float>& bodyParameter;
     juce::Label title, description, warmthLabel, bodyLabel, note;
     juce::Slider warmthSlider, bodySlider;
-    juce::ToggleButton enableToggle { "WARMTH & BODY: OFF" };
+    juce::ToggleButton enableToggle { juce::String::fromUTF8("TẮT TĂNG ĐỘ ẤM VÀ ĐỘ DÀY") };
 };
 
 
@@ -993,15 +993,15 @@ public:
         title.setColour(juce::Label::textColourId, juce::Colour(235, 243, 252));
         addAndMakeVisible(title);
 
-        description.setText("Bring vocal words forward with controlled presence and air.",
+        description.setText(juce::String::fromUTF8("Làm lời hát rõ và nổi bật hơn, đồng thời bổ sung độ thoáng sáng một cách có kiểm soát."),
                             juce::dontSendNotification);
         description.setFont(juce::FontOptions(11.0f));
         description.setColour(juce::Label::textColourId, juce::Colour(153, 169, 187));
         addAndMakeVisible(description);
 
-        configureSlider(clarityLabel, claritySlider, "CLARITY", clarityParameter.load(),
+        configureSlider(clarityLabel, claritySlider, juce::String::fromUTF8("ĐỘ RÕ"), clarityParameter.load(),
                         [this](double value) { clarityParameter.store((float)value); });
-        configureSlider(airLabel, airSlider, "AIR", airParameter.load(),
+        configureSlider(airLabel, airSlider, juce::String::fromUTF8("ĐỘ THOÁNG SÁNG"), airParameter.load(),
                         [this](double value) { airParameter.store((float)value); });
 
         enableToggle.setToggleState(enabledParameter.load(), juce::dontSendNotification);
@@ -1015,7 +1015,7 @@ public:
         };
         addAndMakeVisible(enableToggle);
 
-        note.setText("Start near 50%. Increase gently; too much presence or air can make S sounds sharp.",
+        note.setText(juce::String::fromUTF8("Nên bắt đầu khoảng 50% và tăng từ từ. Quá nhiều độ rõ hoặc độ sáng có thể khiến âm xì, âm S bị gắt."),
                      juce::dontSendNotification);
         note.setFont(juce::FontOptions(10.0f));
         note.setColour(juce::Label::textColourId, juce::Colour(153, 169, 187));
@@ -1077,7 +1077,7 @@ private:
     void updateToggleText()
     {
         enableToggle.setButtonText(enabledParameter.load()
-            ? "VOCAL CLARITY: ON" : "VOCAL CLARITY: OFF");
+            ? juce::String::fromUTF8("BẬT LÀM RÕ GIỌNG HÁT") : juce::String::fromUTF8("TẮT LÀM RÕ GIỌNG HÁT"));
     }
 
     std::atomic<bool>& enabledParameter;
@@ -1085,7 +1085,7 @@ private:
     std::atomic<float>& airParameter;
     juce::Label title, description, clarityLabel, airLabel, note;
     juce::Slider claritySlider, airSlider;
-    juce::ToggleButton enableToggle { "VOCAL CLARITY: OFF" };
+    juce::ToggleButton enableToggle { juce::String::fromUTF8("TẮT LÀM RÕ GIỌNG HÁT") };
 };
 
 class BreathControlModuleContent final : public juce::Component
@@ -1102,16 +1102,16 @@ public:
         title.setColour(juce::Label::textColourId, juce::Colour(235, 243, 252));
         addAndMakeVisible(title);
 
-        description.setText("Reduce distracting breath noise while keeping natural vocal detail.",
+        description.setText(juce::String::fromUTF8("Giảm tiếng hơi thở gây mất tập trung nhưng vẫn giữ được độ tự nhiên của giọng hát."),
                             juce::dontSendNotification);
         description.setFont(juce::FontOptions(11.0f));
         description.setColour(juce::Label::textColourId, juce::Colour(153, 169, 187));
         addAndMakeVisible(description);
 
-        configureSlider(sensitivityLabel, sensitivitySlider, "SENSITIVITY",
+        configureSlider(sensitivityLabel, sensitivitySlider, juce::String::fromUTF8("ĐỘ NHẠY"),
                         sensitivityParameter.load(),
                         [this](double value) { sensitivityParameter.store((float)value); });
-        configureSlider(reductionLabel, reductionSlider, "BREATH REDUCTION",
+        configureSlider(reductionLabel, reductionSlider, juce::String::fromUTF8("MỨC GIẢM TIẾNG HƠI"),
                         reductionParameter.load(),
                         [this](double value) { reductionParameter.store((float)value); });
 
@@ -1126,7 +1126,7 @@ public:
         };
         addAndMakeVisible(enableToggle);
 
-        note.setText("Start with low reduction. Excessive settings may soften quiet consonants and vocal air.",
+        note.setText(juce::String::fromUTF8("Nên bắt đầu với mức giảm thấp. Thiết lập quá mạnh có thể làm mất các phụ âm nhẹ và độ thoáng tự nhiên của giọng."),
                      juce::dontSendNotification);
         note.setFont(juce::FontOptions(10.0f));
         note.setColour(juce::Label::textColourId, juce::Colour(153, 169, 187));
@@ -1188,7 +1188,7 @@ private:
     void updateToggleText()
     {
         enableToggle.setButtonText(enabledParameter.load()
-            ? "BREATH CONTROL: ON" : "BREATH CONTROL: OFF");
+            ? juce::String::fromUTF8("BẬT KIỂM SOÁT TIẾNG HƠI") : juce::String::fromUTF8("TẮT KIỂM SOÁT TIẾNG HƠI"));
     }
 
     std::atomic<bool>& enabledParameter;
@@ -1196,7 +1196,7 @@ private:
     std::atomic<float>& reductionParameter;
     juce::Label title, description, sensitivityLabel, reductionLabel, note;
     juce::Slider sensitivitySlider, reductionSlider;
-    juce::ToggleButton enableToggle { "BREATH CONTROL: OFF" };
+    juce::ToggleButton enableToggle { juce::String::fromUTF8("TẮT KIỂM SOÁT TIẾNG HƠI") };
 };
 
 
@@ -1214,16 +1214,16 @@ public:
         title.setColour(juce::Label::textColourId, juce::Colour(235, 243, 252));
         addAndMakeVisible(title);
 
-        description.setText("Add controlled upper harmonics for a brighter, more lively vocal.",
+        description.setText(juce::String::fromUTF8("Bổ sung hài âm ở dải cao để giọng hát sáng, rõ và có sức sống hơn."),
                             juce::dontSendNotification);
         description.setFont(juce::FontOptions(11.0f));
         description.setColour(juce::Label::textColourId, juce::Colour(153, 169, 187));
         addAndMakeVisible(description);
 
-        configureSlider(amountLabel, amountSlider, "EXCITER AMOUNT",
+        configureSlider(amountLabel, amountSlider, juce::String::fromUTF8("MỨC TẠO HÀI ÂM"),
                         amountParameter.load(),
                         [this](double value) { amountParameter.store((float)value); });
-        configureSlider(mixLabel, mixSlider, "EFFECT MIX",
+        configureSlider(mixLabel, mixSlider, juce::String::fromUTF8("TỶ LỆ HIỆU ỨNG"),
                         mixParameter.load(),
                         [this](double value) { mixParameter.store((float)value); });
 
@@ -1238,7 +1238,7 @@ public:
         };
         addAndMakeVisible(enableToggle);
 
-        note.setText("Use a low amount first. Too much exciter can make S sounds and hiss harsh.",
+        note.setText(juce::String::fromUTF8("Hãy bắt đầu ở mức thấp. Tăng quá nhiều có thể khiến âm S, âm xì và tiếng gió trở nên chói gắt."),
                      juce::dontSendNotification);
         note.setFont(juce::FontOptions(10.0f));
         note.setColour(juce::Label::textColourId, juce::Colour(153, 169, 187));
@@ -1300,7 +1300,7 @@ private:
     void updateToggleText()
     {
         enableToggle.setButtonText(enabledParameter.load()
-            ? "VOCAL EXCITER: ON" : "VOCAL EXCITER: OFF");
+            ? juce::String::fromUTF8("BẬT TẠO HÀI ÂM") : juce::String::fromUTF8("TẮT TẠO HÀI ÂM"));
     }
 
     std::atomic<bool>& enabledParameter;
@@ -1308,7 +1308,7 @@ private:
     std::atomic<float>& mixParameter;
     juce::Label title, description, amountLabel, mixLabel, note;
     juce::Slider amountSlider, mixSlider;
-    juce::ToggleButton enableToggle { "VOCAL EXCITER: OFF" };
+    juce::ToggleButton enableToggle { juce::String::fromUTF8("TẮT TẠO HÀI ÂM") };
 };
 
 
@@ -1328,16 +1328,16 @@ public:
         title.setColour(juce::Label::textColourId, juce::Colour(235, 243, 252));
         addAndMakeVisible(title);
 
-        description.setText("Gently control harsh upper-mid vocal resonances while keeping detail.",
+        description.setText(juce::String::fromUTF8("Làm dịu những vùng âm trung cao bị chói gắt, đồng thời giữ lại chi tiết tự nhiên của giọng hát."),
                             juce::dontSendNotification);
         description.setFont(juce::FontOptions(11.0f));
         description.setColour(juce::Label::textColourId, juce::Colour(153, 169, 187));
         addAndMakeVisible(description);
 
-        configureSlider(sensitivityLabel, sensitivitySlider, "SENSITIVITY",
+        configureSlider(sensitivityLabel, sensitivitySlider, juce::String::fromUTF8("ĐỘ NHẠY"),
                          sensitivityParameter.load(),
                          [this](double value) { sensitivityParameter.store((float)value); });
-        configureSlider(intensityLabel, intensitySlider, "SMOOTHING INTENSITY",
+        configureSlider(intensityLabel, intensitySlider, juce::String::fromUTF8("CƯỜNG ĐỘ LÀM MƯỢT"),
                          intensityParameter.load(),
                          [this](double value) { intensityParameter.store((float)value); });
 
@@ -1352,7 +1352,7 @@ public:
         };
         addAndMakeVisible(enableToggle);
 
-        note.setText("Start with low intensity. Excessive reduction can make vocals sound dull.",
+        note.setText(juce::String::fromUTF8("Nên bắt đầu với cường độ thấp. Giảm quá mạnh có thể khiến giọng hát bị tối và thiếu sức sống."),
                      juce::dontSendNotification);
         note.setFont(juce::FontOptions(10.0f));
         note.setColour(juce::Label::textColourId, juce::Colour(153, 169, 187));
@@ -1414,7 +1414,7 @@ private:
     void updateToggleText()
     {
         enableToggle.setButtonText(enabledParameter.load()
-            ? "VOCAL SMOOTH: ON" : "VOCAL SMOOTH: OFF");
+            ? juce::String::fromUTF8("BẬT LÀM MƯỢT GIỌNG") : juce::String::fromUTF8("TẮT LÀM MƯỢT GIỌNG"));
     }
 
     std::atomic<bool>& enabledParameter;
@@ -1422,7 +1422,7 @@ private:
     std::atomic<float>& intensityParameter;
     juce::Label title, description, sensitivityLabel, intensityLabel, note;
     juce::Slider sensitivitySlider, intensitySlider;
-    juce::ToggleButton enableToggle { "VOCAL SMOOTH: OFF" };
+    juce::ToggleButton enableToggle { juce::String::fromUTF8("TẮT LÀM MƯỢT GIỌNG") };
 };
 
 
@@ -1440,16 +1440,16 @@ public:
         title.setColour(juce::Label::textColourId, juce::Colour(235, 243, 252));
         addAndMakeVisible(title);
 
-        description.setText("Control sudden vocal peaks and help prevent output clipping.",
+        description.setText(juce::String::fromUTF8("Kiểm soát những đỉnh âm lượng đột ngột, giúp hạn chế hiện tượng vỡ tiếng ở đầu ra."),
                             juce::dontSendNotification);
         description.setFont(juce::FontOptions(11.0f));
         description.setColour(juce::Label::textColourId, juce::Colour(153, 169, 187));
         addAndMakeVisible(description);
 
-        configureSlider(ceilingLabel, ceilingSlider, "OUTPUT CEILING",
+        configureSlider(ceilingLabel, ceilingSlider, juce::String::fromUTF8("GIỚI HẠN MỨC ĐẦU RA"),
                         ceilingParameter.load(), -6.0, -0.1, 0.1, " dBFS",
                         [this](double value) { ceilingParameter.store((float)value); });
-        configureSlider(releaseLabel, releaseSlider, "RELEASE TIME",
+        configureSlider(releaseLabel, releaseSlider, juce::String::fromUTF8("THỜI GIAN NHẢ"),
                         releaseParameter.load(), 20.0, 300.0, 1.0, " ms",
                         [this](double value) { releaseParameter.store((float)value); });
 
@@ -1464,7 +1464,7 @@ public:
         };
         addAndMakeVisible(enableToggle);
 
-        note.setText("Start at -1.0 dBFS and 80 ms. Sample-peak limiter; no look-ahead.",
+        note.setText(juce::String::fromUTF8("Có thể bắt đầu ở -1,0 dBFS và 80 ms. Bộ giới hạn theo đỉnh mẫu, không sử dụng cơ chế dự đoán trước."),
                      juce::dontSendNotification);
         note.setFont(juce::FontOptions(10.0f));
         note.setColour(juce::Label::textColourId, juce::Colour(153, 169, 187));
@@ -1528,7 +1528,7 @@ private:
     void updateToggleText()
     {
         enableToggle.setButtonText(enabledParameter.load()
-            ? "VOCAL LIMITER: ON" : "VOCAL LIMITER: OFF");
+            ? juce::String::fromUTF8("BẬT GIỚI HẠN ÂM LƯỢNG") : juce::String::fromUTF8("TẮT GIỚI HẠN ÂM LƯỢNG"));
     }
 
     std::atomic<bool>& enabledParameter;
@@ -1536,7 +1536,7 @@ private:
     std::atomic<float>& releaseParameter;
     juce::Label title, description, ceilingLabel, releaseLabel, note;
     juce::Slider ceilingSlider, releaseSlider;
-    juce::ToggleButton enableToggle { "VOCAL LIMITER: OFF" };
+    juce::ToggleButton enableToggle { juce::String::fromUTF8("TẮT GIỚI HẠN ÂM LƯỢNG") };
 };
 
 
