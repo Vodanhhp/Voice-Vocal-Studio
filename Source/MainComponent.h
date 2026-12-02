@@ -364,7 +364,7 @@ private:
     juce::TextButton resetButton { juce::String::fromUTF8("ĐẶT LẠI") };
     juce::TextButton settingsButton { juce::String::fromUTF8("CÀI ĐẶT") };
     juce::TextButton aboutButton { juce::String::fromUTF8("GIỚI THIỆU") };
-    juce::TextButton pitchCorrectionButton { "PITCH CORRECTION" };
+    juce::TextButton pitchCorrectionButton { "AUTOTUNE" };
     juce::TextButton vocalLevelingButton { "VOCAL LEVELING" };
     juce::TextButton vocalLimiterButton { "VOCAL LIMITER" };
     juce::TextButton vocalSmoothButton { "VOCAL SMOOTH" };
