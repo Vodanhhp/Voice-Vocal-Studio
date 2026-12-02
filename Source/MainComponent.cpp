@@ -39,31 +39,31 @@ namespace
 
         // Header fascia, with a narrow accent rail instead of large neon blocks.
         auto header = juce::Rectangle<float>(r.getX() + 2.0f, r.getY() + 2.0f,
-                                              r.getWidth() - 4.0f, 34.0f);
+                                              r.getWidth() - 4.0f, 27.0f);
         g.setGradientFill(juce::ColourGradient(
             juce::Colour(30, 42, 57), header.getX(), header.getY(),
             juce::Colour(17, 25, 36), header.getX(), header.getBottom(), false));
         g.fillRoundedRectangle(header, 7.0f);
         g.setColour(accent.withAlpha(0.9f));
-        g.fillRoundedRectangle(r.getX() + 9.0f, r.getY() + 9.0f, 3.0f, 19.0f, 1.4f);
+        g.fillRoundedRectangle(r.getX() + 9.0f, r.getY() + 7.0f, 3.0f, 14.0f, 1.4f);
 
-        const float titleFont = r.getWidth() < 230.0f ? 11.5f : 14.0f;
+        const float titleFont = r.getWidth() < 230.0f ? 10.5f : 12.0f;
         g.setColour(juce::Colour(242, 247, 252));
         g.setFont(juce::FontOptions(titleFont, juce::Font::bold));
-        g.drawFittedText(title, area.getX() + 20, area.getY() + 4,
-                         juce::jmax(24, area.getWidth() - 66), 26,
+        g.drawFittedText(title, area.getX() + 18, area.getY() + 3,
+                         juce::jmax(24, area.getWidth() - 60), 21,
                          juce::Justification::centredLeft, 1, 0.72f);
 
-        // Small status jewel and a fine separator line.
-        const float jewelX = r.getRight() - 23.0f;
-        const float jewelY = r.getY() + 18.0f;
+        // Compact status jewel and separator.
+        const float jewelX = r.getRight() - 20.0f;
+        const float jewelY = r.getY() + 15.5f;
         g.setColour(accent.withAlpha(0.16f));
-        g.fillEllipse(jewelX - 7.0f, jewelY - 7.0f, 14.0f, 14.0f);
+        g.fillEllipse(jewelX - 5.5f, jewelY - 5.5f, 11.0f, 11.0f);
         g.setColour(accent.withAlpha(0.95f));
-        g.fillEllipse(jewelX - 2.5f, jewelY - 2.5f, 5.0f, 5.0f);
+        g.fillEllipse(jewelX - 2.0f, jewelY - 2.0f, 4.0f, 4.0f);
 
         g.setColour(juce::Colour(100, 121, 143).withAlpha(0.42f));
-        g.drawHorizontalLine((int)(r.getY() + 38.0f), r.getX() + 10.0f, r.getRight() - 10.0f);
+        g.drawHorizontalLine((int)(r.getY() + 30.0f), r.getX() + 10.0f, r.getRight() - 10.0f);
 
         // Four subtle fasteners make the panel read as a physical studio unit.
         const float screwInset = 7.0f;
@@ -1578,13 +1578,13 @@ void StudioToggleLookAndFeel::drawToggleButton(
     if (wide)
     {
         g.setColour(bright);
-        g.setFont(juce::FontOptions(11.5f, juce::Font::bold));
+        g.setFont(juce::FontOptions(10.0f, juce::Font::bold));
         g.drawText(juce::String::fromUTF8("THEO DÕI ÂM THANH"),
                    bounds.withTrimmedRight(52.0f), juce::Justification::centredLeft);
     }
 
     const float pillW = wide ? 42.0f : juce::jmin(56.0f, bounds.getWidth() - 4.0f);
-    const float pillH = 22.0f;
+    const float pillH = 16.0f;
     const float pillX = wide ? bounds.getRight() - pillW - 2.0f
                              : (bounds.getWidth() - pillW) * 0.5f;
     const float pillY = (bounds.getHeight() - pillH) * 0.5f;
@@ -1597,16 +1597,16 @@ void StudioToggleLookAndFeel::drawToggleButton(
                         : juce::Colour(105, 121, 138));
     g.drawRoundedRectangle(pill, pillH * 0.5f, 1.0f);
 
-    const float knobD = 16.0f;
-    const float knobX = enabled ? pill.getRight() - knobD - 3.0f
-                                : pill.getX() + 3.0f;
+    const float knobD = 12.0f;
+    const float knobX = enabled ? pill.getRight() - knobD - 2.0f
+                                : pill.getX() + 2.0f;
     g.setColour(juce::Colours::white.withAlpha(0.96f));
-    g.fillEllipse(knobX, pill.getY() + 3.0f, knobD, knobD);
+    g.fillEllipse(knobX, pill.getY() + 2.0f, knobD, knobD);
 
     if (!wide)
     {
         g.setColour(juce::Colours::white);
-        g.setFont(juce::FontOptions(8.5f, juce::Font::bold));
+        g.setFont(juce::FontOptions(7.5f, juce::Font::bold));
         g.drawText(enabled ? "ON" : "OFF",
                    pill.withTrimmedLeft(enabled ? 2.0f : 18.0f)
                        .withTrimmedRight(enabled ? 18.0f : 2.0f),
@@ -2889,7 +2889,7 @@ void MainComponent::resized()
         }
         auto area = panels[(size_t)i].reduced(8);
         groupToggles[(size_t)i].setVisible(true);
-        groupToggles[(size_t)i].setBounds(area.getRight() - 50, area.getY() + 5, 46, 24);
+        groupToggles[(size_t)i].setBounds(area.getRight() - 42, area.getY() + 4, 38, 18);
     }
 
     // Input / Output: matched rotary sizes, labels, and a reserved meter lane.
@@ -2897,8 +2897,8 @@ void MainComponent::resized()
         auto a = panels[0].reduced(10);
         const int controlLaneWidth = juce::jmax(64, a.getWidth() - 58);
         const int count = juce::jmin(2, (int)groups[0].size());
-        const int firstRowY = a.getY() + 42;
-        const int monitorTop = a.getBottom() - 36;
+        const int firstRowY = a.getY() + 36;
+        const int monitorTop = a.getBottom() - 30;
         const int rowHeight = juce::jmax(1, (monitorTop - firstRowY - 4) / juce::jmax(1, count));
         const int knobSize = juce::jlimit(48, 66, juce::jmin(controlLaneWidth - 4, rowHeight - 24));
         for (int i = 0; i < count; ++i)
@@ -2909,7 +2909,7 @@ void MainComponent::resized()
             c.slider.setBounds(a.getX() + (controlLaneWidth - knobSize) / 2,
                                rowY + 18, knobSize, knobSize + 20);
         }
-        monitorToggle.setBounds(a.getX() + 3, a.getBottom() - 29, a.getWidth() - 6, 23);
+        monitorToggle.setBounds(a.getX() + 3, a.getBottom() - 24, a.getWidth() - 6, 18);
     }
 
     // Parametric EQ: large response graph with five evenly sized controls.
@@ -2941,7 +2941,7 @@ void MainComponent::resized()
             return;
 
         area.setRight(juce::jmax(area.getX() + 1, area.getRight() - reservedRight));
-        const int contentTop = area.getY() + 34;
+        const int contentTop = area.getY() + 30;
         const int contentBottom = area.getBottom() - 4;
         const int contentHeight = juce::jmax(24, contentBottom - contentTop);
         const int rows = (count + columns - 1) / columns;
@@ -2986,35 +2986,50 @@ void MainComponent::resized()
 
     {
         auto a = panels[7].reduced(9);
-        reverbTypeSelector.setBounds(a.getX() + 3, a.getY() + 37,
-                                     juce::jmin(142, a.getWidth() - 150), 21);
-        reverbAdvancedButton.setBounds(a.getX() + 151, a.getY() + 36, 92, 22);
-        echoEnabledToggle.setBounds(a.getRight() - 112, a.getY() + 36, 108, 22);
 
-        const int rowTop = a.getY() + 62;
-        const int rowHeight = juce::jmax(48, (a.getBottom() - 3 - rowTop) / 2);
+        // A compact toolbar keeps the reverb type, advanced settings and
+        // Echo switch on one aligned line without overlapping.
+        const int toolbarY = a.getY() + 29;
+        const int selectorW = juce::jmin(112, a.getWidth() * 32 / 100);
+        const int advancedW = 78;
+        const int toolbarGap = 5;
+        reverbTypeSelector.setBounds(a.getX() + 2, toolbarY, selectorW, 19);
+        reverbAdvancedButton.setBounds(a.getX() + 2 + selectorW + toolbarGap,
+                                       toolbarY, advancedW, 19);
+        const int echoX = a.getX() + 2 + selectorW + toolbarGap + advancedW + toolbarGap;
+        echoEnabledToggle.setBounds(echoX, toolbarY,
+                                    juce::jmax(76, a.getRight() - echoX - 2), 19);
+
+        // Reverb and Echo occupy clearly separated rows. Each row has its
+        // own caption and three evenly spaced controls.
+        const int sectionTop = a.getY() + 53;
+        const int sectionGap = 3;
+        const int sectionHeight = juce::jmax(54,
+            (a.getBottom() - 2 - sectionTop - sectionGap) / 2);
         const int slotW = a.getWidth() / 3;
-        const int knobSize = juce::jlimit(30, 46,
-            juce::jmin(slotW - 8, rowHeight - 34));
+        const int knobSize = juce::jlimit(28, 38,
+            juce::jmin(slotW - 10, sectionHeight - 39));
 
         for (int i = 0; i < 3; ++i)
         {
             auto& control = *groups[7][(size_t)i];
             const int x = a.getX() + i * slotW;
-            control.label.setBounds(x, rowTop, slotW, 14);
+            const int labelY = sectionTop + 12;
+            control.label.setFont(juce::FontOptions(9.0f, juce::Font::bold));
+            control.label.setBounds(x, labelY, slotW, 12);
             control.slider.setBounds(x + (slotW - knobSize) / 2,
-                                     rowTop + 13, knobSize, knobSize + 19);
+                                     labelY + 11, knobSize, knobSize + 17);
         }
 
         juce::Label* echoLabels[] { &echoMixLabel, &echoDelayLabel, &echoFeedbackLabel };
         juce::Slider* echoSliders[] { &echoMixSlider, &echoDelaySlider, &echoFeedbackSlider };
-        const int echoTop = rowTop + rowHeight;
+        const int echoTop = sectionTop + sectionHeight + sectionGap;
         for (int i = 0; i < 3; ++i)
         {
             const int x = a.getX() + i * slotW;
-            echoLabels[i]->setBounds(x, echoTop, slotW, 14);
+            echoLabels[i]->setBounds(x, echoTop + 12, slotW, 12);
             echoSliders[i]->setBounds(x + (slotW - knobSize) / 2,
-                                      echoTop + 13, knobSize, knobSize + 19);
+                                      echoTop + 23, knobSize, knobSize + 17);
         }
     }
 
