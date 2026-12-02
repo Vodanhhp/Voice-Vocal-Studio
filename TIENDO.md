@@ -644,3 +644,11 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - Không thay đổi DSP, tham số, preset, callback hoặc routing.
 - Đã sao lưu ba tệp trước khi sửa tại `Backups/LowerPanelsHalf_20261202/`.
 - Chưa build/runtime test trên Windows; cần Pull, Rebuild Solution và kiểm tra bốn panel thấp hơn rõ rệt, các núm/nhãn không chồng lấn.
+
+
+## 02/12/2026 – Đồng bộ giao diện núm Echo với Cải thiện giọng hát
+- Panel Echo dùng cùng cách bố trí 3 cột, chiều cao nhãn 15 px và công thức kích thước núm (giới hạn 34–58 px) như nhóm núm của panel Cải thiện giọng hát.
+- Nhãn Echo Mix, Delay, Feedback chuyển sang font đậm 9.5 px, giữ màu và căn giữa như nhãn điều khiển hiện có.
+- Không thay đổi phạm vi giá trị, suffix, callback, DSP, preset hoặc routing của Echo.
+- Đã sao lưu trước khi sửa tại `Backups/EchoKnobStyle_20261202/`.
+- Chưa build/runtime test trên Windows.
