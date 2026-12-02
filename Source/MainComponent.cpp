@@ -213,10 +213,10 @@ public:
         addAndMakeVisible(description);
 
         configure(dampingLabel, dampingSlider,
-                  juce::String::fromUTF8("DAMPING - HẤP THỤ ÂM CAO"),
+                  juce::String::fromUTF8("HẤP THỤ ÂM CAO"),
                   dampingParameter.load());
         configure(widthLabel, widthSlider,
-                  juce::String::fromUTF8("STEREO WIDTH - ĐỘ RỘNG"),
+                  juce::String::fromUTF8("ĐỘ RỘNG KHÔNG GIAN STEREO"),
                   widthParameter.load());
 
         dampingSlider.onValueChange = [this]
@@ -3110,7 +3110,7 @@ void MainComponent::resized()
     {
         auto a = panels[7].reduced(9);
         const int toolbarY = a.getY() + 29;
-        const int selectorW = juce::jmin(126, a.getWidth() * 48 / 100);
+        const int selectorW = juce::jmin(150, a.getWidth() * 56 / 100);
         const int advancedW = 78;
         const int toolbarGap = 5;
         reverbTypeSelector.setBounds(a.getX() + 2, toolbarY, selectorW, 19);
