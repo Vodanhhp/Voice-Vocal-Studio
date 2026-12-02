@@ -3057,7 +3057,7 @@ void MainComponent::resized()
     // Echo uses the same label, knob sizing and three-column layout as Vocal Enhancement.
     {
         auto a = panels[6].reduced(8);
-        echoEnabledToggle.setBounds(a.getRight() - 42, a.getY() + 4, 38, 18);
+        echoEnabledToggle.setBounds(a.getRight() - 42, panels[6].getY() + 6, 38, 18);
 
         juce::Label* echoLabels[] { &echoMixLabel, &echoDelayLabel, &echoFeedbackLabel };
         juce::Slider* echoSliders[] { &echoMixSlider, &echoDelaySlider, &echoFeedbackSlider };
@@ -3346,7 +3346,9 @@ void MainComponent::getNextAudioBlock(const juce::AudioSourceChannelInfo& info)
     const bool noiseGateActive = useGainStage && groupEnabled[5].load();
     const bool reverbActive = useGainStage && groupEnabled[7].load();
     const bool echoActive = useGainStage && echoEnabled.load();
-    const float channelGain = useGainStage
+    // The Input / Output panel toggle enables or bypasses its gain controls.
+    // When disabled, keep the signal path intact at unity gain.
+    const float channelGain = useGainStage && groupEnabled[0].load()
         ? inputGainLinear.load() * outputGainLinear.load()
         : 1.0f;
     const bool pitchCorrectionActive = useGainStage && pitchCorrectionEnabled.load();
