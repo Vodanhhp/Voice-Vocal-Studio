@@ -3892,7 +3892,7 @@ void MainComponent::releaseResources()
 
 namespace
 {
-    class AudioSettingsContent final : public juce::Component
+    class AudioSettingsContent final : public juce::Component, private juce::Timer
     {
     public:
         AudioSettingsContent(juce::AudioDeviceManager& mainManager,
@@ -3984,7 +3984,6 @@ namespace
             input2MuteButton.setColour(juce::ToggleButton::tickColourId, juce::Colour(46, 220, 113));
             addAndMakeVisible(input2MuteButton);
 
-            input2Meter.setText(juce::String::fromUTF8("INPUT 2 LEVEL"));
             input2Meter.setColour(juce::ProgressBar::backgroundColourId, juce::Colour(10, 17, 25));
             input2Meter.setColour(juce::ProgressBar::foregroundColourId, juce::Colour(46, 220, 113));
             addAndMakeVisible(input2Meter);
@@ -4007,7 +4006,7 @@ namespace
                     (float)monitorMixSlider.getValue()));
             };
             addAndMakeVisible(monitorMixSlider);
-            setSize(860, 960);
+            setSize(860, 1000);
         }
 
         void resized() override
