@@ -4069,6 +4069,19 @@ namespace
         std::atomic<bool>& input2MuteParameter;
         std::atomic<float>& input2PeakParameter;
     };
+    juce::Component::SafePointer<juce::DialogWindow> activeModuleDialog;
+
+    void closeActiveModuleDialog()
+    {
+        if (activeModuleDialog != nullptr)
+        {
+            auto* window = activeModuleDialog.getComponent();
+            activeModuleDialog = nullptr;
+            if (window != nullptr)
+                window->closeButtonPressed();
+        }
+    }
+
 }
 
 void MainComponent::refreshAudioOutputDevices()
@@ -4177,6 +4190,7 @@ void MainComponent::showAudioSettings()
 
 void MainComponent::showReverbAdvanced()
 {
+    closeActiveModuleDialog();
     juce::DialogWindow::LaunchOptions options;
     options.content.setOwned(new ReverbAdvancedContent(
         reverbDampingPercent, reverbWidthPercent));
@@ -4185,11 +4199,12 @@ void MainComponent::showReverbAdvanced()
     options.escapeKeyTriggersCloseButton = true;
     options.useNativeTitleBar = true;
     options.resizable = true;
-    options.launchAsync();
+    activeModuleDialog = options.launchAsync();
 }
 
 void MainComponent::showPitchCorrectionModule()
 {
+    closeActiveModuleDialog();
     juce::DialogWindow::LaunchOptions options;
     options.content.setOwned(new PitchCorrectionModuleContent(
         pitchSongKey, pitchScale, pitchCorrectionAmount, pitchCorrectionSpeed,
@@ -4200,11 +4215,12 @@ void MainComponent::showPitchCorrectionModule()
     options.escapeKeyTriggersCloseButton = true;
     options.useNativeTitleBar = true;
     options.resizable = true;
-    options.launchAsync();
+    activeModuleDialog = options.launchAsync();
 }
 
 void MainComponent::showVocalLevelingModule()
 {
+    closeActiveModuleDialog();
     juce::DialogWindow::LaunchOptions options;
     options.content.setOwned(new VocalLevelingModuleContent(
         vocalLevelingEnabled, vocalLevelTargetDb,
@@ -4214,11 +4230,12 @@ void MainComponent::showVocalLevelingModule()
     options.escapeKeyTriggersCloseButton = true;
     options.useNativeTitleBar = true;
     options.resizable = true;
-    options.launchAsync();
+    activeModuleDialog = options.launchAsync();
 }
 
 void MainComponent::showWarmthBodyModule()
 {
+    closeActiveModuleDialog();
     juce::DialogWindow::LaunchOptions options;
     options.content.setOwned(new WarmthBodyModuleContent(
         warmthBodyEnabled, warmthAmount, bodyAmount));
@@ -4227,11 +4244,12 @@ void MainComponent::showWarmthBodyModule()
     options.escapeKeyTriggersCloseButton = true;
     options.useNativeTitleBar = true;
     options.resizable = true;
-    options.launchAsync();
+    activeModuleDialog = options.launchAsync();
 }
 
 void MainComponent::showVocalClarityModule()
 {
+    closeActiveModuleDialog();
     juce::DialogWindow::LaunchOptions options;
     options.content.setOwned(new VocalClarityModuleContent(
         vocalClarityEnabled, clarityAmount, clarityAir));
@@ -4240,11 +4258,12 @@ void MainComponent::showVocalClarityModule()
     options.escapeKeyTriggersCloseButton = true;
     options.useNativeTitleBar = true;
     options.resizable = true;
-    options.launchAsync();
+    activeModuleDialog = options.launchAsync();
 }
 
 void MainComponent::showBreathControlModule()
 {
+    closeActiveModuleDialog();
     juce::DialogWindow::LaunchOptions options;
     options.content.setOwned(new BreathControlModuleContent(
         breathControlEnabled, breathSensitivity, breathReduction));
@@ -4253,12 +4272,13 @@ void MainComponent::showBreathControlModule()
     options.escapeKeyTriggersCloseButton = true;
     options.useNativeTitleBar = true;
     options.resizable = true;
-    options.launchAsync();
+    activeModuleDialog = options.launchAsync();
 }
 
 
 void MainComponent::showVocalExciterModule()
 {
+    closeActiveModuleDialog();
     juce::DialogWindow::LaunchOptions options;
     options.content.setOwned(new VocalExciterModuleContent(
         vocalExciterEnabled, vocalExciterAmount, vocalExciterMix));
@@ -4267,13 +4287,14 @@ void MainComponent::showVocalExciterModule()
     options.escapeKeyTriggersCloseButton = true;
     options.useNativeTitleBar = true;
     options.resizable = true;
-    options.launchAsync();
+    activeModuleDialog = options.launchAsync();
 }
 
 
 
 void MainComponent::showVocalSmoothModule()
 {
+    closeActiveModuleDialog();
     juce::DialogWindow::LaunchOptions options;
     options.content.setOwned(new VocalSmoothModuleContent(
         vocalSmoothEnabled, vocalSmoothSensitivity, vocalSmoothIntensity));
@@ -4282,11 +4303,12 @@ void MainComponent::showVocalSmoothModule()
     options.escapeKeyTriggersCloseButton = true;
     options.useNativeTitleBar = true;
     options.resizable = true;
-    options.launchAsync();
+    activeModuleDialog = options.launchAsync();
 }
 
 void MainComponent::showVocalLimiterModule()
 {
+    closeActiveModuleDialog();
     juce::DialogWindow::LaunchOptions options;
     options.content.setOwned(new VocalLimiterModuleContent(
         vocalLimiterEnabled, vocalLimiterCeilingDb, vocalLimiterReleaseMs));
@@ -4295,11 +4317,12 @@ void MainComponent::showVocalLimiterModule()
     options.escapeKeyTriggersCloseButton = true;
     options.useNativeTitleBar = true;
     options.resizable = true;
-    options.launchAsync();
+    activeModuleDialog = options.launchAsync();
 }
 
 void MainComponent::showPlannedVocalModule(const juce::String& moduleName)
 {
+    closeActiveModuleDialog();
     juce::DialogWindow::LaunchOptions options;
     options.content.setOwned(new PlannedVocalModuleContent(moduleName));
     options.dialogTitle = moduleName;
@@ -4307,7 +4330,7 @@ void MainComponent::showPlannedVocalModule(const juce::String& moduleName)
     options.escapeKeyTriggersCloseButton = true;
     options.useNativeTitleBar = true;
     options.resizable = true;
-    options.launchAsync();
+    activeModuleDialog = options.launchAsync();
 }
 
 void MainComponent::timerCallback()
