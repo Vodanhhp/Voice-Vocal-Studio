@@ -2522,7 +2522,7 @@ MainComponent::PanelBounds MainComponent::calculatePanelBounds() const
 
     // Match the reference image: Input/Output | large EQ | stacked
     // Compressor and De-Esser on the top row, then four equal panels below.
-    const int bottomRowHeight = juce::jlimit(185, 225, contentHeight * 34 / 100);
+    const int bottomRowHeight = juce::jlimit(210, 260, contentHeight * 40 / 100);
     const int mainRowHeight = contentHeight - bottomRowHeight - gap;
     const int leftWidth = (w - margin * 2 - gap * 2) * 19 / 100;
     // Give the right-hand dynamics column more room; trim the EQ slightly.
@@ -3127,6 +3127,8 @@ void MainComponent::prepareToPlay(int samplesPerBlockExpected, double sampleRate
     lastReverbMixPercent = -1.0f;
     lastReverbRoomPercent = -1.0f;
     lastReverbTimeSeconds = -1.0f;
+    lastReverbDampingPercent = -1.0f;
+    lastReverbWidthPercent = -1.0f;
     lastReverbStyle = -1;
     reverbWasActive = false;
 }
