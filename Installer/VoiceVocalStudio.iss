@@ -3,10 +3,10 @@
 #define MyAppPublisher "Tuấn Lương"
 #define MyAppExeName "VoiceVocalStudio.exe"
 #define PayloadDir "Payload"
-#define DriverFile "Drivers\VBCABLE_Setup_x64.exe"
+#define DriverFile AddBackslash("Drivers") + "VBCABLE_Setup_x64.exe"
 
-#if !FileExists(PayloadDir + "\" + MyAppExeName)
-  #error "Khong tim thay Installer\Payload\VoiceVocalStudio.exe. Hay build Release va chay PreparePayload.ps1 truoc."
+#if !FileExists(AddBackslash(PayloadDir) + MyAppExeName)
+  #error "Khong tim thay Installer/Payload/VoiceVocalStudio.exe. Hay build Release va chay PreparePayload.ps1 truoc."
 #endif
 
 [Setup]
