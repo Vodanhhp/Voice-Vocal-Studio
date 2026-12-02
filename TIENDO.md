@@ -602,3 +602,4 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - Chưa build hoặc nghe thử trên Windows. Cần kiểm tra tiếng lặp, thời gian delay, feedback, chuyển bật/tắt Echo, chạy đồng thời Reverb + Echo, không clipping và tải CPU.
 
 - Bổ sung cửa sổ Reverb nâng cao với hai thông số thực sự tác động tới JUCE Reverb: Damping (độ hấp thụ âm cao/độ tối của đuôi vang) và Stereo Width (độ rộng không gian). Thông số được cập nhật vào Reverb khi thay đổi, kết hợp với đặc tính của kiểu Room/Hall/Plate/Studio.
+- Tăng chiều cao hàng dưới lên khoảng 40% vùng nội dung (giới hạn 210–260 px) để hai hàng núm Reverb/Echo đủ không gian, tránh núm quá nhỏ trong cửa sổ chính.
