@@ -1825,7 +1825,9 @@ MainComponent::MainComponent()
     addAndMakeVisible(connectionLabel);
 
     styleToggle(monitorToggle);
-    monitorToggle.setToggleState(true, juce::dontSendNotification);
+    monitorToggle.setToggleState(false, juce::dontSendNotification);
+    monitorToggle.setButtonText(juce::String::fromUTF8("MONITOR OUTPUT: TẮT"));
+    monitorEnabled.store(false);
     addAndMakeVisible(monitorToggle);
 
     for (size_t i = 0; i < groupToggles.size(); ++i)
@@ -2067,11 +2069,14 @@ MainComponent::MainComponent()
     monitorToggle.onClick = [this]
     {
         const bool enabled = monitorToggle.getToggleState();
-        monitorEnabled.store(enabled);
-        monitorToggle.setButtonText(enabled ? juce::String::fromUTF8("THEO DÕI ÂM THANH: BẬT") : juce::String::fromUTF8("THEO DÕI ÂM THANH: TẮT"));
-        statusLabel.setText(enabled ? juce::String::fromUTF8("Đã bật theo dõi âm thanh trực tiếp")
-                                    : juce::String::fromUTF8("Đã tắt theo dõi - không phát âm thanh ra loa"),
-                            juce::dontSendNotification);
+        monitorEnabled.store(enabled, std::memory_order_release);
+        monitorToggle.setButtonText(enabled
+            ? juce::String::fromUTF8("MONITOR OUTPUT: BẬT")
+            : juce::String::fromUTF8("MONITOR OUTPUT: TẮT"));
+        statusLabel.setText(enabled
+            ? juce::String::fromUTF8("Monitor Output đã bật; Main Output vẫn hoạt động độc lập.")
+            : juce::String::fromUTF8("Monitor Output đã tắt; Main Output vẫn tiếp tục phát."),
+            juce::dontSendNotification);
     };
 
     processButton.onClick = [this]
@@ -2152,6 +2157,14 @@ MainComponent::MainComponent()
     setSize(1180, 900);
     resized();
     setAudioChannels(1, 2);
+
+    const auto monitorInitError = monitorDeviceManager.initialise(0, 2, nullptr, true);
+    monitorOutputPlayer.setSource(&monitorOutputSource);
+    monitorDeviceManager.addAudioCallback(&monitorOutputPlayer);
+    if (monitorInitError.isNotEmpty())
+        statusLabel.setText(juce::String::fromUTF8("Monitor Output chưa mở được: ")
+                            + monitorInitError, juce::dontSendNotification);
+
     startTimerHz(30);
 }
 
@@ -2170,6 +2183,10 @@ MainComponent::~MainComponent()
     };
     for (auto* button : styledButtons)
         button->setLookAndFeel(nullptr);
+
+    monitorDeviceManager.removeAudioCallback(&monitorOutputPlayer);
+    monitorOutputPlayer.setSource(nullptr);
+    monitorDeviceManager.closeAudioDevice();
     shutdownAudio();
 }
 
@@ -3184,15 +3201,7 @@ void MainComponent::getNextAudioBlock(const juce::AudioSourceChannelInfo& info)
     if (channels <= 0)
         return;
 
-    // Monitor is the master route switch. When disabled, do not send microphone
-    // audio to the outputs. This is independent from the processing/bypass state.
-    if (!monitorEnabled.load())
-    {
-        buffer.clear(info.startSample, info.numSamples);
-        inputPeak.store(0.0f);
-        return;
-    }
-
+    // Main Output processing is never gated by the Monitor Output switch.
     const float* input = buffer.getReadPointer(0, info.startSample);
     float peak = 0.0f;
     for (int i = 0; i < info.numSamples; ++i)
@@ -3811,6 +3820,9 @@ void MainComponent::getNextAudioBlock(const juce::AudioSourceChannelInfo& info)
 
     compressorGainReductionDb.store(compressorActive ? blockGainReductionDb : 0.0f);
 
+    if (monitorEnabled.load(std::memory_order_acquire))
+        monitorOutputSource.push(buffer.getReadPointer(0, info.startSample), info.numSamples);
+
     // Duplicate the mono microphone signal to every enabled output channel.
     for (int ch = 1; ch < channels; ++ch)
         buffer.copyFrom(ch, info.startSample, buffer, 0, info.startSample, info.numSamples);
@@ -3825,32 +3837,73 @@ namespace
     class AudioSettingsContent final : public juce::Component
     {
     public:
-        explicit AudioSettingsContent(juce::AudioDeviceManager& manager)
-            : selector(manager, 1, 2, 1, 2, false, false, true, true)
+        AudioSettingsContent(juce::AudioDeviceManager& mainManager,
+                             juce::AudioDeviceManager& monitorManager,
+                             std::atomic<float>& monitorGain)
+            : mainSelector(mainManager, 1, 2, 0, 0, false, false, true, true),
+              monitorSelector(monitorManager, 0, 0, 1, 2, false, false, true, true),
+              monitorGainParameter(monitorGain)
         {
-            info.setText(
-                "Choose a Windows recording input such as Stereo Mix or What U Hear below, if your driver provides it. "
-                "The main window selects the playback output device.",
-                juce::dontSendNotification);
+            info.setText(juce::String::fromUTF8(
+                "Chọn thiết bị thu Micro ở phần đầu. Main Output được chọn tại cửa sổ chính; "
+                "Monitor Output là thiết bị nghe kiểm âm độc lập."), juce::dontSendNotification);
             info.setFont(juce::FontOptions(13.0f));
             info.setColour(juce::Label::textColourId, juce::Colour(190, 205, 220));
             info.setJustificationType(juce::Justification::centredLeft);
             addAndMakeVisible(info);
-            addAndMakeVisible(selector);
-            setSize(760, 600);
+
+            inputHeading.setText(juce::String::fromUTF8("INPUT 1 - MICRO"), juce::dontSendNotification);
+            monitorHeading.setText(juce::String::fromUTF8("MONITOR OUTPUT - THIẾT BỊ NGHE"), juce::dontSendNotification);
+            mixHeading.setText(juce::String::fromUTF8("MONITOR MIX - ÂM LƯỢNG KIỂM ÂM"), juce::dontSendNotification);
+            for (auto* label : { &inputHeading, &monitorHeading, &mixHeading })
+            {
+                label->setFont(juce::FontOptions(12.0f, juce::Font::bold));
+                label->setColour(juce::Label::textColourId, juce::Colour(94, 196, 235));
+                addAndMakeVisible(*label);
+            }
+            addAndMakeVisible(mainSelector);
+            addAndMakeVisible(monitorSelector);
+
+            monitorMixSlider.setSliderStyle(juce::Slider::LinearHorizontal);
+            monitorMixSlider.setTextBoxStyle(juce::Slider::TextBoxRight, false, 68, 24);
+            monitorMixSlider.setRange(-60.0, 6.0, 0.5);
+            monitorMixSlider.setValue(juce::Decibels::gainToDecibels(
+                monitorGainParameter.load(), -60.0f), juce::dontSendNotification);
+            monitorMixSlider.setTextValueSuffix(" dB");
+            monitorMixSlider.setColour(juce::Slider::trackColourId, juce::Colour(35, 183, 218));
+            monitorMixSlider.setColour(juce::Slider::thumbColourId, juce::Colour(229, 245, 255));
+            monitorMixSlider.setColour(juce::Slider::textBoxTextColourId, juce::Colour(226, 239, 250));
+            monitorMixSlider.setColour(juce::Slider::textBoxBackgroundColourId, juce::Colour(15, 24, 35));
+            monitorMixSlider.setColour(juce::Slider::textBoxOutlineColourId, juce::Colour(58, 82, 105));
+            monitorMixSlider.onValueChange = [this]
+            {
+                monitorGainParameter.store(juce::Decibels::decibelsToGain(
+                    (float)monitorMixSlider.getValue()));
+            };
+            addAndMakeVisible(monitorMixSlider);
+            setSize(800, 850);
         }
 
         void resized() override
         {
-            auto area = getLocalBounds().reduced(14);
-            info.setBounds(area.removeFromTop(58));
-            area.removeFromTop(6);
-            selector.setBounds(area);
+            auto area = getLocalBounds().reduced(16);
+            info.setBounds(area.removeFromTop(54));
+            area.removeFromTop(8);
+            inputHeading.setBounds(area.removeFromTop(22));
+            mainSelector.setBounds(area.removeFromTop(300));
+            area.removeFromTop(8);
+            monitorHeading.setBounds(area.removeFromTop(22));
+            monitorSelector.setBounds(area.removeFromTop(300));
+            area.removeFromTop(8);
+            mixHeading.setBounds(area.removeFromTop(22));
+            monitorMixSlider.setBounds(area.removeFromTop(36));
         }
 
     private:
-        juce::Label info;
-        juce::AudioDeviceSelectorComponent selector;
+        juce::Label info, inputHeading, monitorHeading, mixHeading;
+        juce::AudioDeviceSelectorComponent mainSelector, monitorSelector;
+        juce::Slider monitorMixSlider;
+        std::atomic<float>& monitorGainParameter;
     };
 }
 
@@ -3947,7 +4000,8 @@ void MainComponent::showAbout()
 void MainComponent::showAudioSettings()
 {
     juce::DialogWindow::LaunchOptions options;
-    options.content.setOwned(new AudioSettingsContent(deviceManager));
+    options.content.setOwned(new AudioSettingsContent(
+        deviceManager, monitorDeviceManager, monitorOutputSource.outputGain));
     options.dialogTitle = juce::String::fromUTF8("Cài đặt thiết bị âm thanh");
     options.dialogBackgroundColour = juce::Colour(18, 25, 35);
     options.escapeKeyTriggersCloseButton = true;
