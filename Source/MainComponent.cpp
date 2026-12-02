@@ -2179,6 +2179,18 @@ MainComponent::MainComponent()
         0, 2, &monitorDeviceState, false);
     monitorOutputPlayer.setSource(&monitorOutputSource);
     monitorDeviceManager.addAudioCallback(&monitorOutputPlayer);
+    
+    // INPUT 2 uses its own capture device manager. No default device is opened
+    // automatically, so it cannot silently duplicate INPUT 1.
+    juce::XmlElement input2DeviceState("DEVICESETUP");
+    input2DeviceState.setAttribute("audioInputDeviceName", "");
+    input2DeviceState.setAttribute("audioOutputDeviceName", "");
+    const auto input2InitError = input2DeviceManager.initialise(
+        1, 0, &input2DeviceState, false);
+    input2DeviceManager.addAudioCallback(&input2Capture);
+    if (input2InitError.isNotEmpty())
+        statusLabel.setText(juce::String::fromUTF8("INPUT 2 chưa sẵn sàng: ")
+                            + input2InitError, juce::dontSendNotification);
     if (monitorInitError.isNotEmpty())
         statusLabel.setText(juce::String::fromUTF8("Monitor Output chưa sẵn sàng: ")
                             + monitorInitError, juce::dontSendNotification);
@@ -2202,6 +2214,8 @@ MainComponent::~MainComponent()
     for (auto* button : styledButtons)
         button->setLookAndFeel(nullptr);
 
+    input2DeviceManager.removeAudioCallback(&input2Capture);
+    input2DeviceManager.closeAudioDevice();
     monitorDeviceManager.removeAudioCallback(&monitorOutputPlayer);
     monitorOutputPlayer.setSource(nullptr);
     monitorDeviceManager.closeAudioDevice();
@@ -3827,9 +3841,14 @@ void MainComponent::getNextAudioBlock(const juce::AudioSourceChannelInfo& info)
     for (int offset = 0; offset < info.numSamples; offset += (int)monitorScratch.size())
     {
         const int chunk = juce::jmin((int)monitorScratch.size(), info.numSamples - offset);
+        input2Capture.popResampled(input2Scratch.data(), chunk, currentSampleRate);
+        const float input2Gain = input2Muted.load(std::memory_order_relaxed)
+            ? 0.0f : input2GainLinear.load(std::memory_order_relaxed);
         for (int i = 0; i < chunk; ++i)
         {
-            const float processedSample = left[offset + i];
+            // INPUT 2 bypasses the vocal DSP chain and joins both mixes here.
+            const float processedSample = left[offset + i]
+                + input2Scratch[(size_t)i] * input2Gain;
 
             const float mainSample = processedSample * mainMixGain;
             const float mainMagnitude = std::abs(mainSample);
@@ -3878,14 +3897,21 @@ namespace
     public:
         AudioSettingsContent(juce::AudioDeviceManager& mainManager,
                              juce::AudioDeviceManager& monitorManager,
-                             std::atomic<float>& monitorGain)
+                             juce::AudioDeviceManager& input2Manager,
+                             std::atomic<float>& monitorGain,
+                             std::atomic<float>& input2Gain,
+                             std::atomic<bool>& input2Mute,
+                             std::atomic<float>& input2Peak)
             : mainSelector(mainManager, 1, 2, 0, 0, false, false, true, true),
+              input2Selector(input2Manager, 1, 2, 0, 0, false, false, true, true),
               monitorSelector(monitorManager, 0, 0, 1, 2, false, false, true, true),
-              monitorGainParameter(monitorGain)
+              monitorGainParameter(monitorGain), input2GainParameter(input2Gain),
+              input2MuteParameter(input2Mute), input2PeakParameter(input2Peak),
+              input2Meter(input2MeterLevel)
         {
             info.setText(juce::String::fromUTF8(
-                "Sơ đồ: INPUT 1 là Micro; INPUT 2 là nhạc nền (chưa kết nối). "
-                "OUTPUT 1 là Main gửi livestream; OUTPUT 2 là Monitor để nghe kiểm âm."),
+                "INPUT 1 và INPUT 2 thu độc lập. INPUT 2 có thể chọn Mic 2, Stereo Mix, "
+                "Virtual Audio hoặc thiết bị thu khác. OUTPUT 1 là Main; OUTPUT 2 là Monitor."),
                 juce::dontSendNotification);
             info.setFont(juce::FontOptions(13.0f));
             info.setColour(juce::Label::textColourId, juce::Colour(190, 205, 220));
@@ -3893,10 +3919,9 @@ namespace
             addAndMakeVisible(info);
 
             inputHeading.setText(juce::String::fromUTF8("INPUT 1 - MICRO (THIẾT BỊ THU)"), juce::dontSendNotification);
-            input2Heading.setText(juce::String::fromUTF8("INPUT 2 - NHẠC NỀN"), juce::dontSendNotification);
+            input2Heading.setText(juce::String::fromUTF8("INPUT 2 - NGÕ VÀO ĐỘC LẬP"), juce::dontSendNotification);
             input2Info.setText(juce::String::fromUTF8(
-                "Chưa triển khai thu âm thanh riêng từ VLC / Chrome / trình phát nhạc. "
-                "Khu vực này hiện chỉ thông báo trạng thái, chưa nhận tín hiệu."),
+                "Chọn một thiết bị thu riêng: Mic 2, Stereo Mix, Virtual Audio hoặc thiết bị Windows khác."),
                 juce::dontSendNotification);
             mainOutputHeading.setText(juce::String::fromUTF8("OUTPUT 1 - MAIN OUTPUT"), juce::dontSendNotification);
             const auto* mainDevice = mainManager.getCurrentAudioDevice();
@@ -3927,7 +3952,43 @@ namespace
             addAndMakeVisible(mainOutputInfo);
 
             addAndMakeVisible(mainSelector);
+            addAndMakeVisible(input2Selector);
             addAndMakeVisible(monitorSelector);
+
+            input2GainSlider.setSliderStyle(juce::Slider::LinearHorizontal);
+            input2GainSlider.setTextBoxStyle(juce::Slider::TextBoxRight, false, 68, 22);
+            input2GainSlider.setRange(-60.0, 12.0, 0.5);
+            input2GainSlider.setValue(juce::Decibels::gainToDecibels(
+                input2GainParameter.load(), -60.0f), juce::dontSendNotification);
+            input2GainSlider.setTextValueSuffix(" dB");
+            input2GainSlider.setColour(juce::Slider::trackColourId, juce::Colour(35, 183, 218));
+            input2GainSlider.setColour(juce::Slider::thumbColourId, juce::Colour(229, 245, 255));
+            input2GainSlider.setColour(juce::Slider::textBoxTextColourId, juce::Colour(226, 239, 250));
+            input2GainSlider.setColour(juce::Slider::textBoxBackgroundColourId, juce::Colour(15, 24, 35));
+            input2GainSlider.setColour(juce::Slider::textBoxOutlineColourId, juce::Colour(58, 82, 105));
+            input2GainSlider.onValueChange = [this]
+            {
+                input2GainParameter.store(juce::Decibels::decibelsToGain(
+                    (float)input2GainSlider.getValue()));
+            };
+            addAndMakeVisible(input2GainSlider);
+
+            input2MuteButton.setButtonText(juce::String::fromUTF8("MUTE INPUT 2"));
+            input2MuteButton.setClickingTogglesState(true);
+            input2MuteButton.setToggleState(input2MuteParameter.load(), juce::dontSendNotification);
+            input2MuteButton.onClick = [this]
+            {
+                input2MuteParameter.store(input2MuteButton.getToggleState());
+            };
+            input2MuteButton.setColour(juce::ToggleButton::textColourId, juce::Colour(226, 239, 250));
+            input2MuteButton.setColour(juce::ToggleButton::tickColourId, juce::Colour(46, 220, 113));
+            addAndMakeVisible(input2MuteButton);
+
+            input2Meter.setText(juce::String::fromUTF8("INPUT 2 LEVEL"));
+            input2Meter.setColour(juce::ProgressBar::backgroundColourId, juce::Colour(10, 17, 25));
+            input2Meter.setColour(juce::ProgressBar::foregroundColourId, juce::Colour(46, 220, 113));
+            addAndMakeVisible(input2Meter);
+            startTimerHz(20);
 
             monitorMixSlider.setSliderStyle(juce::Slider::LinearHorizontal);
             monitorMixSlider.setTextBoxStyle(juce::Slider::TextBoxRight, false, 68, 24);
@@ -3946,7 +4007,7 @@ namespace
                     (float)monitorMixSlider.getValue()));
             };
             addAndMakeVisible(monitorMixSlider);
-            setSize(820, 820);
+            setSize(860, 960);
         }
 
         void resized() override
@@ -3960,7 +4021,12 @@ namespace
             area.removeFromTop(5);
 
             input2Heading.setBounds(area.removeFromTop(20));
-            input2Info.setBounds(area.removeFromTop(44));
+            input2Info.setBounds(area.removeFromTop(28));
+            input2Selector.setBounds(area.removeFromTop(180));
+            auto input2Controls = area.removeFromTop(34);
+            input2MuteButton.setBounds(input2Controls.removeFromLeft(145));
+            input2GainSlider.setBounds(input2Controls);
+            input2Meter.setBounds(area.removeFromTop(22));
             area.removeFromTop(5);
 
             mainOutputHeading.setBounds(area.removeFromTop(20));
@@ -3976,11 +4042,24 @@ namespace
         }
 
     private:
+        void timerCallback() override
+        {
+            const float peak = input2PeakParameter.load(std::memory_order_relaxed);
+            input2MeterLevel = juce::jlimit(0.0, 1.0, (double)peak);
+            input2Meter.repaint();
+        }
+
         juce::Label info, inputHeading, input2Heading, input2Info;
         juce::Label mainOutputHeading, mainOutputInfo, monitorHeading, mixHeading;
-        juce::AudioDeviceSelectorComponent mainSelector, monitorSelector;
-        juce::Slider monitorMixSlider;
+        juce::AudioDeviceSelectorComponent mainSelector, input2Selector, monitorSelector;
+        juce::Slider input2GainSlider, monitorMixSlider;
+        juce::ToggleButton input2MuteButton;
+        double input2MeterLevel = 0.0;
+        juce::ProgressBar input2Meter;
         std::atomic<float>& monitorGainParameter;
+        std::atomic<float>& input2GainParameter;
+        std::atomic<bool>& input2MuteParameter;
+        std::atomic<float>& input2PeakParameter;
     };
 }
 
@@ -4078,7 +4157,8 @@ void MainComponent::showAudioSettings()
 {
     juce::DialogWindow::LaunchOptions options;
     options.content.setOwned(new AudioSettingsContent(
-        deviceManager, monitorDeviceManager, monitorOutputSource.outputGain));
+        deviceManager, monitorDeviceManager, input2DeviceManager,
+        monitorOutputSource.outputGain, input2GainLinear, input2Muted, input2Capture.peak));
     options.dialogTitle = juce::String::fromUTF8("Cài đặt thiết bị âm thanh");
     options.dialogBackgroundColour = juce::Colour(18, 25, 35);
     options.escapeKeyTriggersCloseButton = true;
