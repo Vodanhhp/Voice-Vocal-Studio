@@ -588,3 +588,15 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - Giữ nguyên Key, Scale, công tắc AutoTune và hai tham số hiện có; không tạo núm giả cho Humanize, Flex Tune, Formant hoặc Vibrato vì lõi DSP chưa hỗ trợ các chức năng đó.
 - Không thay đổi YIN detector, pitch shifter, audio callback, preset hệ thống, routing hoặc các module khác.
 - Cửa sổ đặt kích thước khởi tạo 920 × 720 px. Chưa build/runtime test; cần Pull, Rebuild và kiểm tra biểu đồ, bàn phím, các cấu hình nhanh, thao tác ON/OFF và hiệu năng trên Windows.
+
+
+## 02/12/2026 – Nâng cấp Reverb và bổ sung Echo
+- Sao lưu nguyên trạng ba tệp trước khi sửa tại \`Backups/ReverbEcho_20261202/\`.
+- Gỡ panel **Điều chỉnh âm sắc** khỏi giao diện chính để không trùng chức năng với EQ 7 băng tần; bố cục hàng dưới đổi từ 4 panel sang 3 panel rộng hơn: Cải thiện giọng hát, Cổng chặn tiếng ồn, Tạo vang.
+- Mở rộng khu vực Tạo vang để bố trí riêng hai hàng điều khiển Reverb và Echo; giữ bộ chọn Room/Hall/Plate/Vocal Studio và các núm Reverb hiện có.
+- Bổ sung công tắc Echo độc lập cùng ba điều khiển có nối DSP: Echo Mix (0–100%), Delay (70–650 ms), Feedback (0–75%).
+- Thêm Echo delay-line xử lý realtime, bộ nhớ cấp phát cố định, nội suy đọc trễ, làm mượt lượng wet và thời gian trễ; giới hạn feedback để tránh tự dao động.
+- Echo được trộn theo đường wet song song, giữ nguyên tín hiệu dry; Echo và Reverb có thể chạy đồng thời. Khi Echo tắt, lượng wet giảm dần và feedback ngừng tiếp tục nuôi vòng lặp.
+- Reverb vẫn giữ nguyên engine JUCE hiện tại và các kiểu vang; đợt này không thay thuật toán Reverb cốt lõi.
+- Tone Control DSP cũ được ngừng sử dụng trong đường tín hiệu; EQ 7 băng tần vẫn là nơi điều chỉnh âm sắc chính. Dữ liệu điều khiển Tone Control cũ còn trong mã để tránh thay đổi cấu trúc preset ngoài phạm vi.
+- Chưa build hoặc nghe thử trên Windows. Cần kiểm tra tiếng lặp, thời gian delay, feedback, chuyển bật/tắt Echo, chạy đồng thời Reverb + Echo, không clipping và tải CPU.
