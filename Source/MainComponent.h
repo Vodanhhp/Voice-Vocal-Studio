@@ -5,6 +5,7 @@
 #include <vector>
 #include <array>
 #include <atomic>
+#include <algorithm>
 
 class StudioKnobLookAndFeel : public juce::LookAndFeel_V4
 {
