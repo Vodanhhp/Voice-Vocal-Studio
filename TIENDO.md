@@ -577,3 +577,14 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - **Giới hạn kỹ thuật:** giao diện mới không đồng nghĩa lõi dịch cao độ đã đạt chất lượng AutoTune thương mại. Bộ dịch hiện vẫn là delay-line thử nghiệm với phạm vi hiệu chỉnh nhỏ; cần thay lõi pitch-shifting ở giai đoạn tiếp theo và nghe thử thực tế.
 - Đã sao lưu trước khi sửa tại `Backups/AutoTuneUI_20261202/` gồm `MainComponent.cpp`, `MainComponent.h`, `TIENDO.md`.
 - Đã cập nhật trực tiếp trên nhánh `main`. Chưa build/runtime test trên Windows; cần Pull, Rebuild Solution và kiểm tra giao diện, thao tác ON/OFF, Key/Scale, hai chế độ Tune và hiển thị nốt.
+
+
+## 02/12/2026 – Mở rộng cửa sổ AutoTune thành AutoTune Studio
+- Sao lưu nguyên trạng trước khi sửa tại \`Backups/AutoTuneStudio_20261202/MainComponent.cpp\` và \`Backups/AutoTuneStudio_20261202/TIENDO.md\`.
+- Thay cửa sổ AutoTune cơ bản bằng bố cục hai vùng: bảng điều khiển bên trái và khu vực phân tích cao độ bên phải.
+- Bổ sung biểu đồ theo dõi đường cao độ giọng hát và nốt mục tiêu theo thời gian (lịch sử khoảng 5 giây, cập nhật 15 lần/giây) dựa trên dữ liệu detector hiện có.
+- Bổ sung bàn phím piano ảo hai quãng tám, đánh dấu nốt đang hát và nốt mục tiêu; bổ sung số Cent và thước sai lệch.
+- Bổ sung ba cấu hình nhanh Tự nhiên, Mượt nhẹ và Hard Tune. Các cấu hình chỉ thay đổi những tham số đang thực sự được nối với DSP: Correction Amount, Retune Speed và Natural/Hard style.
+- Giữ nguyên Key, Scale, công tắc AutoTune và hai tham số hiện có; không tạo núm giả cho Humanize, Flex Tune, Formant hoặc Vibrato vì lõi DSP chưa hỗ trợ các chức năng đó.
+- Không thay đổi YIN detector, pitch shifter, audio callback, preset hệ thống, routing hoặc các module khác.
+- Cửa sổ đặt kích thước khởi tạo 920 × 720 px. Chưa build/runtime test; cần Pull, Rebuild và kiểm tra biểu đồ, bàn phím, các cấu hình nhanh, thao tác ON/OFF và hiệu năng trên Windows.
