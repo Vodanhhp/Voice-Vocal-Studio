@@ -4167,10 +4167,13 @@ void MainComponent::selectAudioOutputDevice()
 void MainComponent::showAbout()
 {
     const auto message =
-        juce::String::fromUTF8("Voice Vocal Studio là phần mềm xử lý giọng hát trực tiếp, "
-                               "hướng đến chất giọng ấm, rõ, mượt và truyền cảm hơn.\n\n"
+        juce::String::fromUTF8("Voice Vocal Studio là phần mềm xử lý giọng hát theo thời gian thực, "
+                               "được phát triển nhằm nâng cao chất lượng giọng hát với âm sắc ấm áp, "
+                               "đầy đặn, rõ nét và mượt mà. Các công cụ xử lý được thiết kế để hỗ trợ "
+                               "người dùng cải thiện giọng hát tự nhiên, giàu cảm xúc khi karaoke, "
+                               "livestream và thu âm.\n\n"
                                "Hát hay hơn - Truyền cảm hơn\n\n"
-                               "Phát triển bởi: Phạm Văn Lương\n"
+                               "Phát triển bởi: Tuấn Lương\n"
                                "Điện thoại: 0912500396\n"
                                "Email: tuanluongpham@gmail.com\n\n"
                                "© 2026 Voice Vocal Studio");
