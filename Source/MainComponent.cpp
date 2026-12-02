@@ -193,20 +193,19 @@ public:
           deviationCentsParameter(deviationCents), enabledParameter(enabled),
           styleParameter(style)
     {
-        title.setText("AUTOTUNE", juce::dontSendNotification);
-        title.setFont(juce::FontOptions(30.0f, juce::Font::bold));
+        title.setText("AUTOTUNE STUDIO", juce::dontSendNotification);
+        title.setFont(juce::FontOptions(27.0f, juce::Font::bold));
         title.setColour(juce::Label::textColourId, juce::Colour(238, 246, 255));
         addAndMakeVisible(title);
 
-        subtitle.setText(juce::String::fromUTF8("HIỆU CHỈNH CAO ĐỘ GIỌNG HÁT TRỰC TIẾP"),
+        subtitle.setText(juce::String::fromUTF8("THEO DÕI VÀ HIỆU CHỈNH CAO ĐỘ GIỌNG HÁT TRỰC TIẾP"),
                          juce::dontSendNotification);
-        subtitle.setFont(juce::FontOptions(12.0f, juce::Font::bold));
+        subtitle.setFont(juce::FontOptions(11.5f, juce::Font::bold));
         subtitle.setColour(juce::Label::textColourId, juce::Colour(94, 196, 235));
         addAndMakeVisible(subtitle);
 
         enableToggle.setClickingTogglesState(true);
         enableToggle.setToggleState(enabledParameter.load(), juce::dontSendNotification);
-        updateEnableText();
         enableToggle.setColour(juce::ToggleButton::textColourId, juce::Colour(238, 246, 255));
         enableToggle.setColour(juce::ToggleButton::tickColourId, juce::Colour(35, 205, 180));
         enableToggle.onClick = [this]
@@ -217,14 +216,47 @@ public:
             repaint();
         };
         addAndMakeVisible(enableToggle);
+        updateEnableText();
 
+        setupLabel(presetLabel, "GỢI Ý NHANH");
         setupLabel(keyLabel, "TÔNG / KEY");
         setupLabel(scaleLabel, "THANG ÂM");
-        setupLabel(styleLabel, "CHẾ ĐỘ");
+        setupLabel(styleLabel, "KIỂU CHỈNH");
         setupLabel(amountLabel, "MỨC HIỆU CHỈNH");
         setupLabel(speedLabel, "TỐC ĐỘ BẮT NỐT");
-        setupLabel(currentCaption, "CAO ĐỘ ĐANG HÁT");
-        setupLabel(targetCaption, "NỐT ĐÍCH");
+        setupLabel(currentCaption, "GIỌNG ĐANG HÁT");
+        setupLabel(targetCaption, "NỐT MỤC TIÊU");
+
+        presetSelector.addItem("Tự nhiên", 1);
+        presetSelector.addItem("Mượt nhẹ", 2);
+        presetSelector.addItem("Hard Tune", 3);
+        presetSelector.setSelectedId(1, juce::dontSendNotification);
+        presetSelector.onChange = [this]
+        {
+            const int selected = presetSelector.getSelectedId();
+            if (selected == 1)
+            {
+                amountParameter.store(65.0f);
+                speedParameter.store(38.0f);
+                styleParameter.store(0);
+            }
+            else if (selected == 2)
+            {
+                amountParameter.store(45.0f);
+                speedParameter.store(22.0f);
+                styleParameter.store(0);
+            }
+            else if (selected == 3)
+            {
+                amountParameter.store(100.0f);
+                speedParameter.store(95.0f);
+                styleParameter.store(1);
+            }
+            amountSlider.setValue(amountParameter.load(), juce::sendNotificationSync);
+            speedSlider.setValue(speedParameter.load(), juce::sendNotificationSync);
+            styleSelector.setSelectedId(styleParameter.load() + 1, juce::dontSendNotification);
+        };
+        addAndMakeVisible(presetSelector);
 
         const char* keys[] { "C", "C#", "D", "D#", "E", "F",
                              "F#", "G", "G#", "A", "A#", "B" };
@@ -267,25 +299,33 @@ public:
             speedParameter.store((float)speedSlider.getValue());
         };
 
-        currentValue.setFont(juce::FontOptions(26.0f, juce::Font::bold));
+        currentValue.setFont(juce::FontOptions(28.0f, juce::Font::bold));
         currentValue.setColour(juce::Label::textColourId, juce::Colour(48, 218, 255));
         currentValue.setJustificationType(juce::Justification::centred);
         currentValue.setText("--", juce::dontSendNotification);
         addAndMakeVisible(currentValue);
 
-        targetValue.setFont(juce::FontOptions(26.0f, juce::Font::bold));
+        targetValue.setFont(juce::FontOptions(28.0f, juce::Font::bold));
         targetValue.setColour(juce::Label::textColourId, juce::Colour(78, 232, 181));
         targetValue.setJustificationType(juce::Justification::centred);
         targetValue.setText("--", juce::dontSendNotification);
         addAndMakeVisible(targetValue);
 
-        status.setFont(juce::FontOptions(12.0f));
+        centsValue.setFont(juce::FontOptions(15.0f, juce::Font::bold));
+        centsValue.setColour(juce::Label::textColourId, juce::Colour(220, 235, 248));
+        centsValue.setJustificationType(juce::Justification::centredRight);
+        centsValue.setText("-- cent", juce::dontSendNotification);
+        addAndMakeVisible(centsValue);
+
+        status.setFont(juce::FontOptions(11.5f));
         status.setColour(juce::Label::textColourId, juce::Colour(167, 184, 202));
         status.setJustificationType(juce::Justification::centredLeft);
         addAndMakeVisible(status);
         updateStatus();
 
-        setSize(760, 620);
+        detectedHistory.fill(-1);
+        targetHistory.fill(-1);
+        setSize(920, 720);
         startTimerHz(15);
     }
 
@@ -293,108 +333,239 @@ public:
 
     void paint(juce::Graphics& g) override
     {
-        g.fillAll(juce::Colour(10, 16, 25));
-        auto bounds = getLocalBounds().toFloat().reduced(1.0f);
-
-        juce::ColourGradient background(juce::Colour(24, 35, 49), 0.0f, 0.0f,
-                                        juce::Colour(9, 15, 23), 0.0f,
-                                        (float)getHeight(), false);
-        g.setGradientFill(background);
+        g.fillAll(juce::Colour(9, 15, 23));
+        const auto bounds = getLocalBounds().toFloat().reduced(1.0f);
+        g.setGradientFill(juce::ColourGradient(juce::Colour(25, 37, 52), 0.0f, 0.0f,
+                                               juce::Colour(8, 14, 22), 0.0f,
+                                               (float)getHeight(), false));
         g.fillRoundedRectangle(bounds, 14.0f);
-
-        g.setColour(juce::Colour(71, 101, 128));
+        g.setColour(juce::Colour(74, 101, 128));
         g.drawRoundedRectangle(bounds, 14.0f, 1.0f);
 
-        auto header = juce::Rectangle<float>(20.0f, 18.0f,
-                                             (float)getWidth() - 40.0f, 78.0f);
-        g.setColour(juce::Colour(28, 164, 255).withAlpha(0.13f));
+        auto header = juce::Rectangle<float>(20.0f, 16.0f, (float)getWidth() - 40.0f, 76.0f);
+        g.setColour(juce::Colour(28, 164, 255).withAlpha(0.12f));
         g.fillRoundedRectangle(header, 10.0f);
-        g.setColour(juce::Colour(44, 194, 245).withAlpha(0.65f));
+        g.setColour(juce::Colour(44, 194, 245).withAlpha(0.8f));
         g.fillRoundedRectangle(header.removeFromLeft(3.0f), 1.5f);
 
-        const auto card = juce::Rectangle<float>(20.0f, (float)getHeight() - 164.0f,
-                                                  (float)getWidth() - 40.0f, 132.0f);
-        g.setColour(juce::Colour(17, 27, 39));
-        g.fillRoundedRectangle(card, 10.0f);
-        g.setColour(juce::Colour(64, 91, 116));
-        g.drawRoundedRectangle(card, 10.0f, 1.0f);
+        const auto leftPanel = juce::Rectangle<float>(20.0f, 108.0f, 278.0f,
+                                                       (float)getHeight() - 132.0f);
+        const auto rightPanel = juce::Rectangle<float>(310.0f, 108.0f,
+                                                        (float)getWidth() - 330.0f,
+                                                        (float)getHeight() - 132.0f);
+        drawCard(g, leftPanel, juce::String::fromUTF8("ĐIỀU KHIỂN"), juce::Colour(49, 185, 231));
+        drawCard(g, rightPanel, juce::String::fromUTF8("PHÂN TÍCH CAO ĐỘ"), juce::Colour(55, 218, 184));
 
-        const float centreX = (float)getWidth() * 0.5f;
-        const float meterY = (float)getHeight() - 73.0f;
-        const float meterLeft = 54.0f;
-        const float meterRight = (float)getWidth() - 54.0f;
-        g.setColour(juce::Colour(56, 76, 96));
-        g.drawLine(meterLeft, meterY, meterRight, meterY, 5.0f);
-        g.setColour(juce::Colour(52, 204, 225));
-        g.drawLine(centreX, meterY - 9.0f, centreX, meterY + 9.0f, 2.0f);
+        drawPitchGraph(g);
+        drawPiano(g);
 
         const float cents = juce::jlimit(-100.0f, 100.0f, deviationCentsParameter.load());
-        const float markerX = centreX + (meterRight - meterLeft) * 0.5f * (cents / 100.0f);
-        g.setColour(juce::Colour(70, 231, 180));
-        g.fillEllipse(markerX - 6.0f, meterY - 6.0f, 12.0f, 12.0f);
+        const float gaugeX = 340.0f;
+        const float gaugeWidth = (float)getWidth() - 380.0f;
+        const float gaugeY = (float)getHeight() - 72.0f;
+        g.setColour(juce::Colour(47, 66, 84));
+        g.fillRoundedRectangle(gaugeX, gaugeY, gaugeWidth, 7.0f, 3.5f);
+        g.setColour(juce::Colour(53, 211, 190));
+        g.drawLine(gaugeX + gaugeWidth * 0.5f, gaugeY - 5.0f,
+                   gaugeX + gaugeWidth * 0.5f, gaugeY + 12.0f, 1.5f);
+        const float markerX = gaugeX + gaugeWidth * 0.5f + gaugeWidth * 0.5f * cents / 100.0f;
+        g.setColour(juce::Colour(82, 229, 190));
+        g.fillEllipse(markerX - 5.0f, gaugeY - 4.0f, 10.0f, 10.0f);
         g.setColour(juce::Colour(145, 164, 184));
         g.setFont(10.0f);
-        g.drawText("-100 cent", (int)meterLeft, (int)meterY + 10, 70, 16,
-                   juce::Justification::left);
-        g.drawText("0", (int)centreX - 10, (int)meterY + 10, 20, 16,
-                   juce::Justification::centred);
-        g.drawText("+100 cent", (int)meterRight - 70, (int)meterY + 10, 70, 16,
-                   juce::Justification::right);
+        g.drawText("-100", (int)gaugeX, (int)gaugeY + 8, 34, 14, juce::Justification::left);
+        g.drawText("0", (int)(gaugeX + gaugeWidth * 0.5f - 8.0f),
+                   (int)gaugeY + 8, 16, 14, juce::Justification::centred);
+        g.drawText("+100 cent", (int)(gaugeX + gaugeWidth - 66.0f),
+                   (int)gaugeY + 8, 66, 14, juce::Justification::right);
     }
 
     void resized() override
     {
-        auto area = getLocalBounds().reduced(28);
-        auto header = area.removeFromTop(82);
-        title.setBounds(header.removeFromTop(42));
-        subtitle.setBounds(header.removeFromTop(24));
-        enableToggle.setBounds(getWidth() - 220, 38, 174, 34);
+        title.setBounds(38, 23, 360, 36);
+        subtitle.setBounds(40, 60, 520, 20);
+        enableToggle.setBounds(getWidth() - 235, 35, 190, 34);
 
-        area.removeFromTop(18);
-        auto setup = area.removeFromTop(88);
-        const int gap = 14;
-        const int cell = (setup.getWidth() - gap * 2) / 3;
-        auto keyArea = setup.removeFromLeft(cell);
-        setup.removeFromLeft(gap);
-        auto scaleArea = setup.removeFromLeft(cell);
-        setup.removeFromLeft(gap);
-        auto styleArea = setup;
+        const int leftX = 38;
+        const int leftWidth = 242;
+        presetLabel.setBounds(leftX, 132, leftWidth, 20);
+        presetSelector.setBounds(leftX, 153, leftWidth, 32);
+        keyLabel.setBounds(leftX, 198, leftWidth, 20);
+        keySelector.setBounds(leftX, 219, leftWidth, 32);
+        scaleLabel.setBounds(leftX, 264, leftWidth, 20);
+        scaleSelector.setBounds(leftX, 285, leftWidth, 32);
+        styleLabel.setBounds(leftX, 330, leftWidth, 20);
+        styleSelector.setBounds(leftX, 351, leftWidth, 32);
 
-        keyLabel.setBounds(keyArea.removeFromTop(22));
-        keySelector.setBounds(keyArea.removeFromTop(38));
-        scaleLabel.setBounds(scaleArea.removeFromTop(22));
-        scaleSelector.setBounds(scaleArea.removeFromTop(38));
-        styleLabel.setBounds(styleArea.removeFromTop(22));
-        styleSelector.setBounds(styleArea.removeFromTop(38));
+        amountLabel.setBounds(leftX, 398, leftWidth, 20);
+        amountSlider.setBounds(leftX, 419, leftWidth, 92);
+        speedLabel.setBounds(leftX, 523, leftWidth, 20);
+        speedSlider.setBounds(leftX, 544, leftWidth, 92);
 
-        area.removeFromTop(12);
-        auto knobs = area.removeFromTop(188);
-        const int knobGap = 28;
-        const int knobWidth = (knobs.getWidth() - knobGap) / 2;
-        auto amountArea = knobs.removeFromLeft(knobWidth);
-        knobs.removeFromLeft(knobGap);
-        auto speedArea = knobs;
-
-        amountLabel.setBounds(amountArea.removeFromTop(24));
-        amountSlider.setBounds(amountArea);
-        speedLabel.setBounds(speedArea.removeFromTop(24));
-        speedSlider.setBounds(speedArea);
-
-        const int cardY = getHeight() - 164;
-        currentCaption.setBounds(42, cardY + 12, getWidth() / 2 - 50, 20);
-        targetCaption.setBounds(getWidth() / 2 + 8, cardY + 12,
-                                getWidth() / 2 - 50, 20);
-        currentValue.setBounds(42, cardY + 34, getWidth() / 2 - 50, 34);
-        targetValue.setBounds(getWidth() / 2 + 8, cardY + 34,
-                              getWidth() / 2 - 50, 34);
-        status.setBounds(28, getHeight() - 29, getWidth() - 56, 18);
+        const int rightX = 330;
+        const int rightWidth = getWidth() - 360;
+        currentCaption.setBounds(rightX, 130, rightWidth / 2, 20);
+        targetCaption.setBounds(rightX + rightWidth / 2, 130, rightWidth / 2, 20);
+        currentValue.setBounds(rightX, 150, rightWidth / 2, 40);
+        targetValue.setBounds(rightX + rightWidth / 2, 150, rightWidth / 2, 40);
+        centsValue.setBounds(rightX, 192, rightWidth, 22);
+        status.setBounds(34, getHeight() - 29, getWidth() - 68, 18);
     }
 
 private:
+    static void drawCard(juce::Graphics& g, juce::Rectangle<float> area,
+                         const juce::String& heading, juce::Colour accent)
+    {
+        g.setColour(juce::Colour(0, 0, 0).withAlpha(0.45f));
+        g.fillRoundedRectangle(area.translated(0.0f, 3.0f), 10.0f);
+        g.setGradientFill(juce::ColourGradient(juce::Colour(29, 42, 57), area.getX(),
+                                               area.getY(), juce::Colour(12, 19, 28),
+                                               area.getX(), area.getBottom(), false));
+        g.fillRoundedRectangle(area, 10.0f);
+        g.setColour(juce::Colour(72, 96, 119));
+        g.drawRoundedRectangle(area, 10.0f, 1.0f);
+        g.setColour(accent);
+        g.fillRoundedRectangle(area.getX() + 12.0f, area.getY() + 10.0f, 3.0f, 18.0f, 1.5f);
+        g.setColour(juce::Colour(200, 218, 235));
+        g.setFont(juce::FontOptions(11.0f, juce::Font::bold));
+        g.drawText(heading, area.getX() + 22.0f, area.getY() + 8.0f,
+                   area.getWidth() - 38.0f, 22.0f, juce::Justification::centredLeft);
+    }
+
+    void drawPitchGraph(juce::Graphics& g)
+    {
+        const juce::Rectangle<float> graph(328.0f, 224.0f,
+                                           (float)getWidth() - 346.0f, 226.0f);
+        g.setColour(juce::Colour(7, 13, 20));
+        g.fillRoundedRectangle(graph, 7.0f);
+        g.setColour(juce::Colour(48, 69, 88));
+        g.drawRoundedRectangle(graph, 7.0f, 1.0f);
+
+        const float plotTop = graph.getY() + 16.0f;
+        const float plotBottom = graph.getBottom() - 18.0f;
+        const float plotLeft = graph.getX() + 38.0f;
+        const float plotRight = graph.getRight() - 12.0f;
+        for (int midi = 36; midi <= 84; midi += 12)
+        {
+            const float y = plotBottom - (float)(midi - 36) / 48.0f * (plotBottom - plotTop);
+            g.setColour(juce::Colour(49, 67, 84).withAlpha(0.7f));
+            g.drawHorizontalLine((int)y, plotLeft, plotRight);
+            g.setColour(juce::Colour(119, 143, 164));
+            g.setFont(9.0f);
+            g.drawText(noteName(midi), (int)graph.getX() + 5, (int)y - 7, 29, 14,
+                       juce::Justification::centredLeft);
+        }
+        for (int i = 1; i < 8; ++i)
+        {
+            const float x = plotLeft + (plotRight - plotLeft) * (float)i / 8.0f;
+            g.setColour(juce::Colour(34, 51, 67).withAlpha(0.65f));
+            g.drawVerticalLine((int)x, plotTop, plotBottom);
+        }
+
+        juce::Path detectedPath;
+        juce::Path targetPath;
+        bool detectedStarted = false;
+        bool targetStarted = false;
+        const int count = (int)detectedHistory.size();
+        for (int i = 0; i < count; ++i)
+        {
+            const int index = (historyWritePosition + i) % count;
+            const float x = plotLeft + (plotRight - plotLeft) * (float)i / (float)(count - 1);
+            const int detected = detectedHistory[(size_t)index];
+            const int target = targetHistory[(size_t)index];
+            if (detected >= 36 && detected <= 84)
+            {
+                const float y = plotBottom - (float)(detected - 36) / 48.0f * (plotBottom - plotTop);
+                if (!detectedStarted) { detectedPath.startNewSubPath(x, y); detectedStarted = true; }
+                else detectedPath.lineTo(x, y);
+            }
+            else detectedStarted = false;
+
+            if (target >= 36 && target <= 84)
+            {
+                const float y = plotBottom - (float)(target - 36) / 48.0f * (plotBottom - plotTop);
+                if (!targetStarted) { targetPath.startNewSubPath(x, y); targetStarted = true; }
+                else targetPath.lineTo(x, y);
+            }
+            else targetStarted = false;
+        }
+        g.setColour(juce::Colour(47, 190, 238).withAlpha(0.28f));
+        g.strokePath(detectedPath, juce::PathStrokeType(5.0f));
+        g.setColour(juce::Colour(54, 211, 246));
+        g.strokePath(detectedPath, juce::PathStrokeType(1.8f));
+        g.setColour(juce::Colour(74, 230, 178));
+        g.strokePath(targetPath, juce::PathStrokeType(1.5f));
+    }
+
+    void drawPiano(juce::Graphics& g)
+    {
+        const juce::Rectangle<float> keyboard(328.0f, 466.0f,
+                                              (float)getWidth() - 346.0f, 112.0f);
+        g.setColour(juce::Colour(7, 13, 20));
+        g.fillRoundedRectangle(keyboard, 7.0f);
+        g.setColour(juce::Colour(48, 69, 88));
+        g.drawRoundedRectangle(keyboard, 7.0f, 1.0f);
+
+        const float x0 = keyboard.getX() + 12.0f;
+        const float y0 = keyboard.getY() + 24.0f;
+        const float keyHeight = 68.0f;
+        const float keyWidth = (keyboard.getWidth() - 24.0f) / 14.0f;
+        const int firstMidi = 48;
+        int whiteIndex = 0;
+        for (int midi = firstMidi; midi < firstMidi + 24; ++midi)
+        {
+            const int pitchClass = midi % 12;
+            const bool black = pitchClass == 1 || pitchClass == 3 || pitchClass == 6
+                            || pitchClass == 8 || pitchClass == 10;
+            if (!black)
+            {
+                const float x = x0 + (float)whiteIndex * keyWidth;
+                const bool detected = midi == detectedMidiParameter.load();
+                const bool target = midi == targetMidiParameter.load();
+                g.setColour(target ? juce::Colour(63, 205, 158)
+                           : detected ? juce::Colour(45, 171, 218)
+                           : juce::Colour(205, 218, 229));
+                g.fillRoundedRectangle(x, y0, keyWidth - 1.0f, keyHeight, 2.0f);
+                g.setColour(juce::Colour(51, 70, 88));
+                g.drawRoundedRectangle(x, y0, keyWidth - 1.0f, keyHeight, 2.0f, 0.8f);
+                if (pitchClass == 0 || pitchClass == 4 || pitchClass == 7)
+                {
+                    g.setColour(juce::Colour(31, 48, 63));
+                    g.setFont(9.0f);
+                    g.drawText(noteName(midi), (int)x, (int)(y0 + keyHeight - 15.0f),
+                               (int)keyWidth - 1, 12, juce::Justification::centred);
+                }
+                ++whiteIndex;
+            }
+        }
+
+        whiteIndex = 0;
+        for (int midi = firstMidi; midi < firstMidi + 24; ++midi)
+        {
+            const int pitchClass = midi % 12;
+            const bool black = pitchClass == 1 || pitchClass == 3 || pitchClass == 6
+                            || pitchClass == 8 || pitchClass == 10;
+            if (black)
+            {
+                const float x = x0 + (float)whiteIndex * keyWidth - keyWidth * 0.31f;
+                const bool detected = midi == detectedMidiParameter.load();
+                const bool target = midi == targetMidiParameter.load();
+                g.setColour(target ? juce::Colour(45, 174, 136)
+                           : detected ? juce::Colour(25, 132, 177)
+                           : juce::Colour(24, 34, 46));
+                g.fillRoundedRectangle(x, y0, keyWidth * 0.62f, keyHeight * 0.62f, 2.0f);
+                g.setColour(juce::Colour(82, 104, 126));
+                g.drawRoundedRectangle(x, y0, keyWidth * 0.62f, keyHeight * 0.62f, 2.0f, 0.8f);
+            }
+            else
+                ++whiteIndex;
+        }
+    }
+
     static void setupLabel(juce::Label& label, const juce::String& text)
     {
         label.setText(text, juce::dontSendNotification);
-        label.setFont(juce::FontOptions(11.5f, juce::Font::bold));
+        label.setFont(juce::FontOptions(11.0f, juce::Font::bold));
         label.setColour(juce::Label::textColourId, juce::Colour(181, 199, 216));
         label.setJustificationType(juce::Justification::centredLeft);
     }
@@ -403,7 +574,7 @@ private:
                           double initial, const juce::String& suffix)
     {
         slider.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
-        slider.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 90, 22);
+        slider.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 84, 20);
         slider.setRange(minimum, maximum, 1.0);
         slider.setValue(initial, juce::dontSendNotification);
         slider.setTextValueSuffix(juce::String(" ") + suffix);
@@ -434,8 +605,8 @@ private:
     void updateStatus()
     {
         status.setText(enabledParameter.load()
-            ? juce::String::fromUTF8("Đang hiệu chỉnh cao độ theo Key/Scale đã chọn. Hãy dùng tín hiệu micro đơn, sạch.")
-            : juce::String::fromUTF8("AutoTune đang tắt; bộ dò cao độ vẫn theo dõi để hiển thị nốt."),
+            ? juce::String::fromUTF8("Đang hiệu chỉnh theo Key/Scale đã chọn. Biểu đồ lấy dữ liệu từ bộ dò cao độ hiện tại.")
+            : juce::String::fromUTF8("AutoTune đang tắt; phần theo dõi cao độ vẫn hoạt động."),
             juce::dontSendNotification);
     }
 
@@ -443,8 +614,15 @@ private:
     {
         const int detected = detectedMidiParameter.load();
         const int target = targetMidiParameter.load();
+        detectedHistory[(size_t)historyWritePosition] = detected;
+        targetHistory[(size_t)historyWritePosition] = target;
+        historyWritePosition = (historyWritePosition + 1) % (int)detectedHistory.size();
+
         currentValue.setText(noteName(detected), juce::dontSendNotification);
         targetValue.setText(noteName(target), juce::dontSendNotification);
+        const float cents = deviationCentsParameter.load();
+        centsValue.setText(juce::String(cents, 1) + " cent",
+                           juce::dontSendNotification);
         updateStatus();
         repaint();
     }
@@ -459,10 +637,14 @@ private:
     std::atomic<bool>& enabledParameter;
     std::atomic<int>& styleParameter;
 
-    juce::Label title, subtitle, keyLabel, scaleLabel, styleLabel;
+    std::array<int, 80> detectedHistory {};
+    std::array<int, 80> targetHistory {};
+    int historyWritePosition { 0 };
+
+    juce::Label title, subtitle, presetLabel, keyLabel, scaleLabel, styleLabel;
     juce::Label amountLabel, speedLabel, currentCaption, targetCaption;
-    juce::Label currentValue, targetValue, status;
-    juce::ComboBox keySelector, scaleSelector, styleSelector;
+    juce::Label currentValue, targetValue, centsValue, status;
+    juce::ComboBox presetSelector, keySelector, scaleSelector, styleSelector;
     juce::Slider amountSlider, speedSlider;
     juce::ToggleButton enableToggle { "AUTOTUNE OFF" };
 };
