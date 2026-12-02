@@ -3132,6 +3132,7 @@ void MainComponent::prepareToPlay(int samplesPerBlockExpected, double sampleRate
     vocalLevelEnvelope = 0.0f;
     vocalLevelGain = 1.0f;
     vocalLimiterGain = 1.0f;
+    monitorLimiterGain = 1.0f;
     for (auto& filter : eqFilters)
         filter.reset();
     lastAppliedEqGainDb.fill(999.0f);
@@ -3780,7 +3781,7 @@ void MainComponent::getNextAudioBlock(const juce::AudioSourceChannelInfo& info)
         }
 
         sample *= vocalLevelGain;
-        left[i] = sample * masterGain;
+        left[i] = sample;
     }
 
     for (int i = 0; i < info.numSamples; ++i)
@@ -3791,7 +3792,7 @@ void MainComponent::getNextAudioBlock(const juce::AudioSourceChannelInfo& info)
     if (reverbActive)
         reverb.processMono(left, info.numSamples);
 
-    // Final sample-peak limiter after all processing, Reverb and Master Volume.
+    // Independent Main Mix and Monitor Mix output limiting after shared DSP/Reverb.
     const bool limiterActive = useGainStage && vocalLimiterEnabled.load();
     const float limiterCeilingDb = juce::jlimit(-6.0f, -0.1f,
                                                 vocalLimiterCeilingDb.load());
@@ -3801,29 +3802,50 @@ void MainComponent::getNextAudioBlock(const juce::AudioSourceChannelInfo& info)
     const float limiterReleaseCoefficient = std::exp(
         -1.0f / ((float)currentSampleRate * limiterReleaseSeconds));
 
-    for (int i = 0; i < info.numSamples; ++i)
+    const float mainMixGain = masterVolumeLinear.load(std::memory_order_relaxed);
+    const float monitorMixGain = monitorOutputSource.outputGain.load(std::memory_order_relaxed);
+
+    // Split the shared processed vocal into two independent mixes. Each output
+    // has its own peak-control state so changing one fader cannot change the other.
+    for (int offset = 0; offset < info.numSamples; offset += (int)monitorScratch.size())
     {
-        const float sample = left[i];
-        const float magnitude = std::abs(sample);
-        const float targetGain = limiterActive && magnitude > limiterCeiling
-            ? limiterCeiling / juce::jmax(magnitude, 1.0e-9f)
-            : 1.0f;
+        const int chunk = juce::jmin((int)monitorScratch.size(), info.numSamples - offset);
+        for (int i = 0; i < chunk; ++i)
+        {
+            const float processedSample = left[offset + i];
 
-        if (targetGain < vocalLimiterGain)
-            vocalLimiterGain = targetGain;
-        else
-            vocalLimiterGain = limiterReleaseCoefficient * vocalLimiterGain
-                             + (1.0f - limiterReleaseCoefficient);
+            const float mainSample = processedSample * mainMixGain;
+            const float mainMagnitude = std::abs(mainSample);
+            const float mainTargetGain = limiterActive && mainMagnitude > limiterCeiling
+                ? limiterCeiling / juce::jmax(mainMagnitude, 1.0e-9f)
+                : 1.0f;
+            if (mainTargetGain < vocalLimiterGain)
+                vocalLimiterGain = mainTargetGain;
+            else
+                vocalLimiterGain = limiterReleaseCoefficient * vocalLimiterGain
+                                 + (1.0f - limiterReleaseCoefficient);
+            left[offset + i] = mainSample * vocalLimiterGain;
 
-        left[i] = sample * vocalLimiterGain;
+            const float monitorSample = processedSample * monitorMixGain;
+            const float monitorMagnitude = std::abs(monitorSample);
+            const float monitorTargetGain = limiterActive && monitorMagnitude > limiterCeiling
+                ? limiterCeiling / juce::jmax(monitorMagnitude, 1.0e-9f)
+                : 1.0f;
+            if (monitorTargetGain < monitorLimiterGain)
+                monitorLimiterGain = monitorTargetGain;
+            else
+                monitorLimiterGain = limiterReleaseCoefficient * monitorLimiterGain
+                                   + (1.0f - limiterReleaseCoefficient);
+            monitorScratch[(size_t)i] = monitorSample * monitorLimiterGain;
+        }
+
+        if (monitorEnabled.load(std::memory_order_acquire))
+            monitorOutputSource.push(monitorScratch.data(), chunk);
     }
 
     compressorGainReductionDb.store(compressorActive ? blockGainReductionDb : 0.0f);
 
-    if (monitorEnabled.load(std::memory_order_acquire))
-        monitorOutputSource.push(buffer.getReadPointer(0, info.startSample), info.numSamples);
-
-    // Duplicate the mono microphone signal to every enabled output channel.
+    // Duplicate the mono Main Mix signal to every enabled output channel.
     for (int ch = 1; ch < channels; ++ch)
         buffer.copyFrom(ch, info.startSample, buffer, 0, info.startSample, info.numSamples);
 }
