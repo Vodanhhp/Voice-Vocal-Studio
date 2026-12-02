@@ -2980,15 +2980,17 @@ void MainComponent::resized()
         monitorToggle.setBounds(a.getX() + 3, a.getBottom() - 24, a.getWidth() - 6, 18);
     }
 
-    // Parametric EQ: large response graph with five evenly sized controls.
+    // Parametric EQ: give the seven rotary controls more vertical room so
+    // the lower half of the panel is used cleanly instead of leaving a large gap.
     {
         auto a = panels[1].reduced(10);
-        const int top = a.getY() + (int)(a.getHeight() * 0.61f);
+        const int top = a.getY() + (int)(a.getHeight() * 0.57f);
         const int count = (int)groups[1].size();
         const int slot = a.getWidth() / juce::jmax(1, count);
-        const int availableHeight = juce::jmax(30, a.getBottom() - top - 2);
-        const int knobSize = juce::jlimit(40, 52,
-            juce::jmin(slot - 6, availableHeight - 38));
+        const int availableHeight = juce::jmax(30, a.getBottom() - top - 3);
+        const int knobSize = juce::jlimit(54, 74,
+            juce::jmin(slot - 6, availableHeight - 24));
+        const int sliderHeight = juce::jmax(knobSize + 20, availableHeight - 18);
         for (int i = 0; i < count; ++i)
         {
             auto& c = *groups[1][(size_t)i];
@@ -2996,7 +2998,7 @@ void MainComponent::resized()
             c.label.setFont(juce::FontOptions(9.5f, juce::Font::bold));
             c.label.setBounds(x, top, slot, 19);
             c.slider.setBounds(x + (slot - knobSize) / 2, top + 18,
-                               knobSize, knobSize + 20);
+                               knobSize, sliderHeight);
         }
     }
 
