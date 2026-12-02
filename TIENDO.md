@@ -566,3 +566,14 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - Chưa build hoặc nghe thử trên máy Windows. Cần Pull và Rebuild Solution; kiểm tra giọng nam trầm, nốt cao, âm ngân, phụ âm và CPU trước khi quyết định bước thay lõi pitch-shifting.
 
 - Bổ sung giai đoạn làm đầy đủ cửa sổ 2048 mẫu trước lần ước lượng đầu tiên, tránh kết quả F0 giả do nửa cửa sổ ban đầu còn bằng 0.
+
+
+## 02/12/2026 – Thay cửa sổ Pitch Correction bằng giao diện AutoTune chuyên dụng
+- Thay toàn bộ cửa sổ Pitch Correction cũ bằng cửa sổ **AUTOTUNE – Hiệu chỉnh cao độ giọng hát trực tiếp**, kích thước khởi tạo 760 × 620 px.
+- Bố cục mới gồm công tắc AutoTune ON/OFF; chọn Key; chọn Scale (Major, Natural Minor, Chromatic); chọn Natural Tune/Hard Tune; hai núm Mức hiệu chỉnh và Tốc độ bắt nốt.
+- Bổ sung khu vực hiển thị nốt đang hát, nốt đích và thước sai lệch cao độ theo cent, cập nhật liên tục từ dữ liệu detector hiện có.
+- Việt hóa các nhãn chính và làm lại nền/panel theo tông studio tối, cyan/teal.
+- Giữ nguyên các atomic parameter và kết nối DSP hiện có; không thay thuật toán dò YIN, pitch shifter, audio callback, preset hoặc routing trong đợt giao diện này.
+- **Giới hạn kỹ thuật:** giao diện mới không đồng nghĩa lõi dịch cao độ đã đạt chất lượng AutoTune thương mại. Bộ dịch hiện vẫn là delay-line thử nghiệm với phạm vi hiệu chỉnh nhỏ; cần thay lõi pitch-shifting ở giai đoạn tiếp theo và nghe thử thực tế.
+- Đã sao lưu trước khi sửa tại `Backups/AutoTuneUI_20261202/` gồm `MainComponent.cpp`, `MainComponent.h`, `TIENDO.md`.
+- Đã cập nhật trực tiếp trên nhánh `main`. Chưa build/runtime test trên Windows; cần Pull, Rebuild Solution và kiểm tra giao diện, thao tác ON/OFF, Key/Scale, hai chế độ Tune và hiển thị nốt.
