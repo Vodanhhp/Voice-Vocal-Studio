@@ -687,3 +687,13 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - Không thay đổi thuật toán YIN, pitch shifter, tham số, callback âm thanh hoặc routing.
 - Đã sao lưu nguyên trạng trước khi sửa tại `Backups/AutoTuneVietnameseFont_20261202/`.
 - Chưa build/runtime test trên Windows; cần Pull và Rebuild Solution để xác nhận hiển thị tiếng Việt.
+
+
+## 02/12/2026 – Làm rõ cấu trúc Virtual Mixer và ngăn Monitor tự chọn loa mặc định
+- Sao lưu nguyên trạng ba tệp tại `Backups/VirtualMixerClarity_20261202/` trước khi chỉnh sửa.
+- Cửa sổ Cài đặt âm thanh được sắp xếp lại theo sơ đồ 2 Input / 2 Output: INPUT 1 – Micro; INPUT 2 – Nhạc nền; OUTPUT 1 – Main Output; OUTPUT 2 – Monitor Output; Monitor Mix có fader riêng.
+- INPUT 2 hiện được ghi rõ là **chưa triển khai**, không tạo lựa chọn giả hoặc hiển thị như một đầu vào đã hoạt động. Main Output hiển thị thiết bị đang chọn và tiếp tục được chọn tại danh sách OUTPUT 1 trên cửa sổ chính.
+- Monitor Output không còn chủ động mở thiết bị phát mặc định của Windows khi khởi động. Trạng thái ban đầu không có thiết bị Monitor; người dùng phải chọn thiết bị ở khu vực OUTPUT 2 trong Cài đặt âm thanh.
+- Khi bật Monitor mà chưa chọn/không còn thiết bị Monitor đang mở, công tắc tự trở về TẮT và báo rõ cần chọn thiết bị. Khi tắt Monitor, Main Output tiếp tục hoạt động.
+- Chỉ thay đổi giao diện, trạng thái khởi tạo và kiểm tra điều kiện bật Monitor; không bổ sung capture nhạc nền, không thay thuật toán Vocal DSP hoặc Main Mix.
+- Chưa build/runtime test trên Windows. Cần kiểm tra: khởi động không phát ra Soundbar ngoài ý muốn; chọn tai nghe ở OUTPUT 2 rồi bật Monitor; đổi OUTPUT 1 không làm đổi OUTPUT 2; tắt Monitor nhưng Main Output vẫn phát.
