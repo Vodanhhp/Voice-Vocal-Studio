@@ -677,6 +677,7 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - Bổ sung một Monitor Output độc lập thông qua AudioDeviceManager và AudioSourcePlayer riêng; tín hiệu sau toàn bộ chuỗi Vocal DSP được đưa qua FIFO SPSC không khóa sang thiết bị Monitor.
 - Main Output tiếp tục chạy trên AudioAppComponent/deviceManager hiện tại; công tắc Monitor chỉ bật/tắt việc cấp tín hiệu cho Monitor Output, không còn xóa buffer hoặc dừng DSP/Main Output.
 - Thêm lựa chọn thiết bị Monitor Output và thanh Monitor Mix riêng trong Cài đặt âm thanh; Master Volume hiện tại vẫn điều khiển Main Mix.
+- Main Mix (Master Volume) và Monitor Mix được tách gain sau chuỗi DSP chung; mỗi đường có trạng thái giới hạn đỉnh riêng. Thay đổi fader Main không còn kéo âm lượng Monitor theo và ngược lại.
 - Monitor Output mặc định tắt để tránh phát trùng hai đường khi hai manager mở cùng thiết bị mặc định; người dùng chọn thiết bị nghe riêng trong Cài đặt rồi bật Monitor.
 - **Chưa hoàn tất:** Input 2/nguồn nhạc nền và bộ trộn nhạc vào cả Main Mix + Monitor Mix chưa triển khai trong giai đoạn này. Chưa build/runtime test trên Windows; cần kiểm tra mở đồng thời hai thiết bị, FIFO, và tương thích driver (đặc biệt ASIO/exclusive mode).
 
