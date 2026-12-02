@@ -3112,7 +3112,11 @@ void MainComponent::resized()
 
     const int footerHeight = juce::jlimit(62, 70, h / 10);
     const int footerTop = h - footerHeight;
-    const int moduleRowTop = footerTop - 24;
+    // Centre the module shortcut row in the full gap between the panels and footer.
+    const int panelBottom = panels[4].getBottom();
+    const int moduleRowHeight = 24;
+    const int moduleRowTop = panelBottom
+        + ((footerTop - panelBottom) - moduleRowHeight) / 2;
     const int moduleMargin = 10;
     const int moduleGap = 5;
     const int moduleSlotWidth = (w - moduleMargin * 2 - moduleGap * 7) / 8;
@@ -3129,24 +3133,24 @@ void MainComponent::resized()
                                     moduleRowTop + 2, moduleButtonWidth, 20);
     }
 
-    const int footerY = footerTop + 6;
+    const int footerControlY = footerTop + (footerHeight - 26) / 2;
     const int leftX = 18;
-    presetSelector.setBounds(leftX + 2, footerY + 1, 138, 26);
-    savePresetButton.setBounds(leftX + 144, footerY + 1, 84, 26);
-    managePresetButton.setBounds(leftX + 236, footerY + 1, 92, 26);
-    aboutButton.setBounds(leftX + 332, footerY + 1, 82, 26);
+    presetSelector.setBounds(leftX + 2, footerControlY, 138, 26);
+    savePresetButton.setBounds(leftX + 144, footerControlY, 84, 26);
+    managePresetButton.setBounds(leftX + 236, footerControlY, 92, 26);
+    aboutButton.setBounds(leftX + 332, footerControlY, 82, 26);
 
     const int centreX = (int)(w * 0.46f);
-    processButton.setBounds(centreX - 110, footerY + 1, 82, 26);
-    bypassButton.setBounds(centreX - 20, footerY + 1, 74, 26);
-    resetButton.setBounds(centreX + 62, footerY + 1, 68, 26);
-    settingsButton.setBounds(centreX + 138, footerY + 1, 78, 26);
+    processButton.setBounds(centreX - 110, footerControlY, 82, 26);
+    bypassButton.setBounds(centreX - 20, footerControlY, 74, 26);
+    resetButton.setBounds(centreX + 62, footerControlY, 68, 26);
+    settingsButton.setBounds(centreX + 138, footerControlY, 78, 26);
 
     const int masterX = (int)(w * 0.72f);
     masterVolumeLabel.setBounds(masterX, footerTop + 4, 150, 18);
-    masterVolumeSlider.setBounds(masterX, footerY + 3,
+    masterVolumeSlider.setBounds(masterX, footerControlY,
                                  juce::jmax(90, w - masterX - 92), 25);
-    masterValueLabel.setBounds(w - 86, footerY, 76, 30);
+    masterValueLabel.setBounds(w - 86, footerControlY - 2, 76, 30);
     statusLabel.setBounds(18, footerTop + 48, w - 36, 16);
 }
 void MainComponent::prepareToPlay(int samplesPerBlockExpected, double sampleRate)
