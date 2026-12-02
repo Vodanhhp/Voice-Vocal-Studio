@@ -325,6 +325,7 @@ private:
     void showAbout();
     void refreshAudioOutputDevices();
     void selectAudioOutputDevice();
+    void showReverbAdvanced();
     void showPitchCorrectionModule();
     void showVocalLevelingModule();
     void showVocalLimiterModule();
@@ -343,6 +344,7 @@ private:
     juce::Label deviceLabel;
     juce::ComboBox deviceSelector;
     juce::ComboBox reverbTypeSelector;
+    juce::TextButton reverbAdvancedButton { juce::String::fromUTF8("NÂNG CAO") };
     juce::ToggleButton echoEnabledToggle { juce::String::fromUTF8("ECHO: TẮT") };
     juce::Label echoMixLabel, echoDelayLabel, echoFeedbackLabel;
     juce::Slider echoMixSlider, echoDelaySlider, echoFeedbackSlider;
@@ -427,10 +429,14 @@ private:
     std::atomic<float> reverbRoomPercent { 50.0f };
     std::atomic<float> reverbTimeSeconds { 1.8f };
     std::atomic<int> reverbStyle { 0 }; // 0 Room, 1 Hall, 2 Plate, 3 Studio
+    std::atomic<float> reverbDampingPercent { 48.0f };
+    std::atomic<float> reverbWidthPercent { 88.0f };
     juce::Reverb reverb;
     float lastReverbMixPercent { -1.0f };
     float lastReverbRoomPercent { -1.0f };
     float lastReverbTimeSeconds { -1.0f };
+    float lastReverbDampingPercent { -1.0f };
+    float lastReverbWidthPercent { -1.0f };
     int lastReverbStyle { -1 };
     bool reverbWasActive { false };
 
