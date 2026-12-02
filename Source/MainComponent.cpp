@@ -3909,6 +3909,11 @@ namespace
               input2MuteParameter(input2Mute), input2PeakParameter(input2Peak),
               input2Meter(input2MeterLevel)
         {
+            viewport.setViewedComponent(&content, false);
+            viewport.setScrollBarsShown(true, true);
+            viewport.setScrollBarThickness(10);
+            addAndMakeVisible(viewport);
+
             info.setText(juce::String::fromUTF8(
                 "INPUT 1 và INPUT 2 thu độc lập. INPUT 2 có thể chọn Mic 2, Stereo Mix, "
                 "Virtual Audio hoặc thiết bị thu khác. OUTPUT 1 là Main; OUTPUT 2 là Monitor."),
@@ -3916,7 +3921,7 @@ namespace
             info.setFont(juce::FontOptions(13.0f));
             info.setColour(juce::Label::textColourId, juce::Colour(190, 205, 220));
             info.setJustificationType(juce::Justification::centredLeft);
-            addAndMakeVisible(info);
+            content.addAndMakeVisible(info);
 
             inputHeading.setText(juce::String::fromUTF8("INPUT 1 - MICRO (THIẾT BỊ THU)"), juce::dontSendNotification);
             input2Heading.setText(juce::String::fromUTF8("INPUT 2 - NGÕ VÀO ĐỘC LẬP"), juce::dontSendNotification);
@@ -3937,23 +3942,23 @@ namespace
             {
                 label->setFont(juce::FontOptions(12.0f, juce::Font::bold));
                 label->setColour(juce::Label::textColourId, juce::Colour(94, 196, 235));
-                addAndMakeVisible(*label);
+                content.addAndMakeVisible(*label);
             }
 
             input2Info.setFont(juce::FontOptions(12.0f));
             input2Info.setColour(juce::Label::textColourId, juce::Colour(174, 184, 197));
             input2Info.setJustificationType(juce::Justification::centredLeft);
             input2Info.setMinimumHorizontalScale(0.85f);
-            addAndMakeVisible(input2Info);
+            content.addAndMakeVisible(input2Info);
 
             mainOutputInfo.setFont(juce::FontOptions(12.0f));
             mainOutputInfo.setColour(juce::Label::textColourId, juce::Colour(220, 230, 240));
             mainOutputInfo.setJustificationType(juce::Justification::centredLeft);
-            addAndMakeVisible(mainOutputInfo);
+            content.addAndMakeVisible(mainOutputInfo);
 
-            addAndMakeVisible(mainSelector);
-            addAndMakeVisible(input2Selector);
-            addAndMakeVisible(monitorSelector);
+            content.addAndMakeVisible(mainSelector);
+            content.addAndMakeVisible(input2Selector);
+            content.addAndMakeVisible(monitorSelector);
 
             input2GainSlider.setSliderStyle(juce::Slider::LinearHorizontal);
             input2GainSlider.setTextBoxStyle(juce::Slider::TextBoxRight, false, 68, 22);
@@ -3971,7 +3976,7 @@ namespace
                 input2GainParameter.store(juce::Decibels::decibelsToGain(
                     (float)input2GainSlider.getValue()));
             };
-            addAndMakeVisible(input2GainSlider);
+            content.addAndMakeVisible(input2GainSlider);
 
             input2MuteButton.setButtonText(juce::String::fromUTF8("INPUT 2: MUTE"));
             input2MuteButton.setClickingTogglesState(true);
@@ -3982,11 +3987,11 @@ namespace
             };
             input2MuteButton.setColour(juce::ToggleButton::textColourId, juce::Colour(226, 239, 250));
             input2MuteButton.setColour(juce::ToggleButton::tickColourId, juce::Colour(46, 220, 113));
-            addAndMakeVisible(input2MuteButton);
+            content.addAndMakeVisible(input2MuteButton);
 
             input2Meter.setColour(juce::ProgressBar::backgroundColourId, juce::Colour(10, 17, 25));
             input2Meter.setColour(juce::ProgressBar::foregroundColourId, juce::Colour(46, 220, 113));
-            addAndMakeVisible(input2Meter);
+            content.addAndMakeVisible(input2Meter);
             startTimerHz(20);
 
             monitorMixSlider.setSliderStyle(juce::Slider::LinearHorizontal);
@@ -4005,23 +4010,25 @@ namespace
                 monitorGainParameter.store(juce::Decibels::decibelsToGain(
                     (float)monitorMixSlider.getValue()));
             };
-            addAndMakeVisible(monitorMixSlider);
-            setSize(860, 1000);
+            content.addAndMakeVisible(monitorMixSlider);
+            content.setSize(610, 820);
+            setSize(650, 680);
         }
 
         void resized() override
         {
-            auto area = getLocalBounds().reduced(16);
+            viewport.setBounds(getLocalBounds().reduced(8));
+            auto area = content.getLocalBounds().reduced(12);
             info.setBounds(area.removeFromTop(46));
             area.removeFromTop(5);
 
             inputHeading.setBounds(area.removeFromTop(20));
-            mainSelector.setBounds(area.removeFromTop(220));
+            mainSelector.setBounds(area.removeFromTop(145));
             area.removeFromTop(5);
 
             input2Heading.setBounds(area.removeFromTop(20));
             input2Info.setBounds(area.removeFromTop(28));
-            input2Selector.setBounds(area.removeFromTop(180));
+            input2Selector.setBounds(area.removeFromTop(135));
             auto input2Controls = area.removeFromTop(34);
             input2MuteButton.setBounds(input2Controls.removeFromLeft(145));
             input2GainSlider.setBounds(input2Controls);
@@ -4033,7 +4040,7 @@ namespace
             area.removeFromTop(5);
 
             monitorHeading.setBounds(area.removeFromTop(20));
-            monitorSelector.setBounds(area.removeFromTop(220));
+            monitorSelector.setBounds(area.removeFromTop(145));
             area.removeFromTop(5);
 
             mixHeading.setBounds(area.removeFromTop(20));
@@ -4048,6 +4055,8 @@ namespace
             input2Meter.repaint();
         }
 
+        juce::Component content;
+        juce::Viewport viewport;
         juce::Label info, inputHeading, input2Heading, input2Info;
         juce::Label mainOutputHeading, mainOutputInfo, monitorHeading, mixHeading;
         juce::AudioDeviceSelectorComponent mainSelector, input2Selector, monitorSelector;
