@@ -284,7 +284,7 @@ public:
           styleParameter(style)
     {
         title.setText("AUTOTUNE STUDIO", juce::dontSendNotification);
-        juce::Font titleFont(juce::FontOptions(27.0f, juce::Font::bold));
+        juce::Font titleFont(juce::FontOptions(22.0f, juce::Font::bold));
         titleFont.setTypefaceName("Segoe UI");
         title.setFont(titleFont);
         title.setColour(juce::Label::textColourId, juce::Colour(238, 246, 255));
@@ -393,7 +393,7 @@ public:
             speedParameter.store((float)speedSlider.getValue());
         };
 
-        juce::Font currentFont(juce::FontOptions(28.0f, juce::Font::bold));
+        juce::Font currentFont(juce::FontOptions(23.0f, juce::Font::bold));
         currentFont.setTypefaceName("Segoe UI");
         currentValue.setFont(currentFont);
         currentValue.setColour(juce::Label::textColourId, juce::Colour(48, 218, 255));
@@ -401,7 +401,7 @@ public:
         currentValue.setText("--", juce::dontSendNotification);
         addAndMakeVisible(currentValue);
 
-        juce::Font targetFont(juce::FontOptions(28.0f, juce::Font::bold));
+        juce::Font targetFont(juce::FontOptions(23.0f, juce::Font::bold));
         targetFont.setTypefaceName("Segoe UI");
         targetValue.setFont(targetFont);
         targetValue.setColour(juce::Label::textColourId, juce::Colour(78, 232, 181));
@@ -427,7 +427,7 @@ public:
 
         detectedHistory.fill(-1);
         targetHistory.fill(-1);
-        setSize(920, 720);
+        setSize(780, 620);
         startTimerHz(15);
     }
 
@@ -484,34 +484,34 @@ public:
 
     void resized() override
     {
-        title.setBounds(38, 23, 360, 36);
-        subtitle.setBounds(40, 60, 520, 20);
-        enableToggle.setBounds(getWidth() - 235, 35, 190, 34);
+        title.setBounds(30, 16, 330, 30);
+        subtitle.setBounds(32, 47, 460, 18);
+        enableToggle.setBounds(getWidth() - 205, 25, 175, 28);
 
-        const int leftX = 38;
-        const int leftWidth = 242;
-        presetLabel.setBounds(leftX, 132, leftWidth, 20);
-        presetSelector.setBounds(leftX, 153, leftWidth, 32);
-        keyLabel.setBounds(leftX, 198, leftWidth, 20);
-        keySelector.setBounds(leftX, 219, leftWidth, 32);
-        scaleLabel.setBounds(leftX, 264, leftWidth, 20);
-        scaleSelector.setBounds(leftX, 285, leftWidth, 32);
-        styleLabel.setBounds(leftX, 330, leftWidth, 20);
-        styleSelector.setBounds(leftX, 351, leftWidth, 32);
+        const int leftX = 28;
+        const int leftWidth = 248;
+        presetLabel.setBounds(leftX, 112, leftWidth, 17);
+        presetSelector.setBounds(leftX, 130, leftWidth, 27);
+        keyLabel.setBounds(leftX, 164, leftWidth, 17);
+        keySelector.setBounds(leftX, 182, leftWidth, 27);
+        scaleLabel.setBounds(leftX, 216, leftWidth, 17);
+        scaleSelector.setBounds(leftX, 234, leftWidth, 27);
+        styleLabel.setBounds(leftX, 268, leftWidth, 17);
+        styleSelector.setBounds(leftX, 286, leftWidth, 27);
 
-        amountLabel.setBounds(leftX, 398, leftWidth, 20);
-        amountSlider.setBounds(leftX, 419, leftWidth, 92);
-        speedLabel.setBounds(leftX, 523, leftWidth, 20);
-        speedSlider.setBounds(leftX, 544, leftWidth, 92);
+        amountLabel.setBounds(leftX, 326, leftWidth, 17);
+        amountSlider.setBounds(leftX, 344, leftWidth, 78);
+        speedLabel.setBounds(leftX, 432, leftWidth, 17);
+        speedSlider.setBounds(leftX, 450, leftWidth, 78);
 
-        const int rightX = 330;
-        const int rightWidth = getWidth() - 360;
-        currentCaption.setBounds(rightX, 130, rightWidth / 2, 20);
-        targetCaption.setBounds(rightX + rightWidth / 2, 130, rightWidth / 2, 20);
-        currentValue.setBounds(rightX, 150, rightWidth / 2, 40);
-        targetValue.setBounds(rightX + rightWidth / 2, 150, rightWidth / 2, 40);
-        centsValue.setBounds(rightX, 192, rightWidth, 22);
-        status.setBounds(34, getHeight() - 29, getWidth() - 68, 18);
+        const int rightX = 320;
+        const int rightWidth = getWidth() - 348;
+        currentCaption.setBounds(rightX, 116, rightWidth / 2, 18);
+        targetCaption.setBounds(rightX + rightWidth / 2, 116, rightWidth / 2, 18);
+        currentValue.setBounds(rightX, 134, rightWidth / 2, 34);
+        targetValue.setBounds(rightX + rightWidth / 2, 134, rightWidth / 2, 34);
+        centsValue.setBounds(rightX, 170, rightWidth, 20);
+        status.setBounds(28, getHeight() - 25, getWidth() - 56, 16);
     }
 
 private:
@@ -678,7 +678,7 @@ private:
                           double initial, const juce::String& suffix)
     {
         slider.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
-        slider.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 84, 20);
+        slider.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 66, 17);
         slider.setRange(minimum, maximum, 1.0);
         slider.setValue(initial, juce::dontSendNotification);
         slider.setTextValueSuffix(juce::String(" ") + suffix);
@@ -764,13 +764,13 @@ public:
           boostParameter(maxBoostDb), cutParameter(maxCutDb)
     {
         title.setText("VOCAL LEVELING", juce::dontSendNotification);
-        title.setFont(juce::FontOptions(25.0f, juce::Font::bold));
+        title.setFont(juce::FontOptions(20.0f, juce::Font::bold));
         title.setColour(juce::Label::textColourId, juce::Colour(235, 243, 252));
         addAndMakeVisible(title);
 
         description.setText("Smooth vocal level control with limited gain riding.",
                             juce::dontSendNotification);
-        description.setFont(juce::FontOptions(14.0f));
+        description.setFont(juce::FontOptions(11.0f));
         description.setColour(juce::Label::textColourId, juce::Colour(153, 169, 187));
         addAndMakeVisible(description);
 
@@ -800,10 +800,10 @@ public:
 
         note.setText("Low-level pauses are protected to avoid lifting room noise.",
                      juce::dontSendNotification);
-        note.setFont(juce::FontOptions(12.0f));
+        note.setFont(juce::FontOptions(10.0f));
         note.setColour(juce::Label::textColourId, juce::Colour(153, 169, 187));
         addAndMakeVisible(note);
-        setSize(620, 470);
+        setSize(500, 380);
     }
 
     void paint(juce::Graphics& g) override
@@ -818,21 +818,21 @@ public:
 
     void resized() override
     {
-        auto area = getLocalBounds().reduced(28);
-        title.setBounds(area.removeFromTop(42));
-        description.setBounds(area.removeFromTop(34));
-        area.removeFromTop(18);
-        targetLabel.setBounds(area.removeFromTop(22));
-        targetSlider.setBounds(area.removeFromTop(44));
-        area.removeFromTop(10);
-        boostLabel.setBounds(area.removeFromTop(22));
-        boostSlider.setBounds(area.removeFromTop(44));
-        area.removeFromTop(10);
-        cutLabel.setBounds(area.removeFromTop(22));
-        cutSlider.setBounds(area.removeFromTop(44));
-        area.removeFromTop(16);
-        enableToggle.setBounds(area.removeFromTop(34));
-        note.setBounds(area.removeFromTop(34));
+        auto area = getLocalBounds().reduced(18);
+        title.setBounds(area.removeFromTop(30));
+        description.setBounds(area.removeFromTop(26));
+        area.removeFromTop(5);
+        targetLabel.setBounds(area.removeFromTop(18));
+        targetSlider.setBounds(area.removeFromTop(26));
+        area.removeFromTop(4);
+        boostLabel.setBounds(area.removeFromTop(18));
+        boostSlider.setBounds(area.removeFromTop(26));
+        area.removeFromTop(4);
+        cutLabel.setBounds(area.removeFromTop(18));
+        cutSlider.setBounds(area.removeFromTop(26));
+        area.removeFromTop(5);
+        enableToggle.setBounds(area.removeFromTop(26));
+        note.setBounds(area.removeFromTop(26));
     }
 
 private:
@@ -842,12 +842,12 @@ private:
                          std::function<void(double)> onChange)
     {
         label.setText(caption, juce::dontSendNotification);
-        label.setFont(juce::FontOptions(12.0f, juce::Font::bold));
+        label.setFont(juce::FontOptions(10.5f, juce::Font::bold));
         label.setColour(juce::Label::textColourId, juce::Colour(210, 222, 235));
         addAndMakeVisible(label);
 
         slider.setSliderStyle(juce::Slider::LinearHorizontal);
-        slider.setTextBoxStyle(juce::Slider::TextBoxRight, false, 72, 26);
+        slider.setTextBoxStyle(juce::Slider::TextBoxRight, false, 58, 20);
         slider.setRange(minimum, maximum, 0.5);
         slider.setValue(initial, juce::dontSendNotification);
         slider.setTextValueSuffix(suffix);
@@ -880,13 +880,13 @@ public:
         : enabledParameter(enabled), warmthParameter(warmth), bodyParameter(body)
     {
         title.setText("WARMTH & BODY", juce::dontSendNotification);
-        title.setFont(juce::FontOptions(25.0f, juce::Font::bold));
+        title.setFont(juce::FontOptions(20.0f, juce::Font::bold));
         title.setColour(juce::Label::textColourId, juce::Colour(235, 243, 252));
         addAndMakeVisible(title);
 
         description.setText("Add controlled warmth and vocal body without excessive low-end buildup.",
                             juce::dontSendNotification);
-        description.setFont(juce::FontOptions(14.0f));
+        description.setFont(juce::FontOptions(11.0f));
         description.setColour(juce::Label::textColourId, juce::Colour(153, 169, 187));
         addAndMakeVisible(description);
 
@@ -908,10 +908,10 @@ public:
 
         note.setText("Start near 50%. Higher values add low-frequency weight; reduce if the voice sounds boomy.",
                      juce::dontSendNotification);
-        note.setFont(juce::FontOptions(12.0f));
+        note.setFont(juce::FontOptions(10.0f));
         note.setColour(juce::Label::textColourId, juce::Colour(153, 169, 187));
         addAndMakeVisible(note);
-        setSize(620, 390);
+        setSize(500, 325);
     }
 
     void paint(juce::Graphics& g) override
@@ -926,18 +926,18 @@ public:
 
     void resized() override
     {
-        auto area = getLocalBounds().reduced(28);
-        title.setBounds(area.removeFromTop(42));
-        description.setBounds(area.removeFromTop(42));
-        area.removeFromTop(14);
-        warmthLabel.setBounds(area.removeFromTop(22));
-        warmthSlider.setBounds(area.removeFromTop(44));
-        area.removeFromTop(12);
-        bodyLabel.setBounds(area.removeFromTop(22));
-        bodySlider.setBounds(area.removeFromTop(44));
-        area.removeFromTop(14);
-        enableToggle.setBounds(area.removeFromTop(34));
-        note.setBounds(area.removeFromTop(42));
+        auto area = getLocalBounds().reduced(18);
+        title.setBounds(area.removeFromTop(30));
+        description.setBounds(area.removeFromTop(30));
+        area.removeFromTop(5);
+        warmthLabel.setBounds(area.removeFromTop(18));
+        warmthSlider.setBounds(area.removeFromTop(26));
+        area.removeFromTop(4);
+        bodyLabel.setBounds(area.removeFromTop(18));
+        bodySlider.setBounds(area.removeFromTop(26));
+        area.removeFromTop(5);
+        enableToggle.setBounds(area.removeFromTop(26));
+        note.setBounds(area.removeFromTop(30));
     }
 
 private:
@@ -946,12 +946,12 @@ private:
                          std::function<void(double)> onChange)
     {
         label.setText(caption, juce::dontSendNotification);
-        label.setFont(juce::FontOptions(12.0f, juce::Font::bold));
+        label.setFont(juce::FontOptions(10.5f, juce::Font::bold));
         label.setColour(juce::Label::textColourId, juce::Colour(210, 222, 235));
         addAndMakeVisible(label);
 
         slider.setSliderStyle(juce::Slider::LinearHorizontal);
-        slider.setTextBoxStyle(juce::Slider::TextBoxRight, false, 72, 26);
+        slider.setTextBoxStyle(juce::Slider::TextBoxRight, false, 58, 20);
         slider.setRange(0.0, 100.0, 1.0);
         slider.setValue(initial, juce::dontSendNotification);
         slider.setTextValueSuffix(" %");
@@ -989,13 +989,13 @@ public:
         : enabledParameter(enabled), clarityParameter(clarity), airParameter(air)
     {
         title.setText("VOCAL CLARITY", juce::dontSendNotification);
-        title.setFont(juce::FontOptions(25.0f, juce::Font::bold));
+        title.setFont(juce::FontOptions(20.0f, juce::Font::bold));
         title.setColour(juce::Label::textColourId, juce::Colour(235, 243, 252));
         addAndMakeVisible(title);
 
         description.setText("Bring vocal words forward with controlled presence and air.",
                             juce::dontSendNotification);
-        description.setFont(juce::FontOptions(14.0f));
+        description.setFont(juce::FontOptions(11.0f));
         description.setColour(juce::Label::textColourId, juce::Colour(153, 169, 187));
         addAndMakeVisible(description);
 
@@ -1017,10 +1017,10 @@ public:
 
         note.setText("Start near 50%. Increase gently; too much presence or air can make S sounds sharp.",
                      juce::dontSendNotification);
-        note.setFont(juce::FontOptions(12.0f));
+        note.setFont(juce::FontOptions(10.0f));
         note.setColour(juce::Label::textColourId, juce::Colour(153, 169, 187));
         addAndMakeVisible(note);
-        setSize(620, 390);
+        setSize(500, 325);
     }
 
     void paint(juce::Graphics& g) override
@@ -1035,18 +1035,18 @@ public:
 
     void resized() override
     {
-        auto area = getLocalBounds().reduced(28);
-        title.setBounds(area.removeFromTop(42));
-        description.setBounds(area.removeFromTop(42));
-        area.removeFromTop(14);
-        clarityLabel.setBounds(area.removeFromTop(22));
-        claritySlider.setBounds(area.removeFromTop(44));
-        area.removeFromTop(12);
-        airLabel.setBounds(area.removeFromTop(22));
-        airSlider.setBounds(area.removeFromTop(44));
-        area.removeFromTop(14);
-        enableToggle.setBounds(area.removeFromTop(34));
-        note.setBounds(area.removeFromTop(42));
+        auto area = getLocalBounds().reduced(18);
+        title.setBounds(area.removeFromTop(30));
+        description.setBounds(area.removeFromTop(30));
+        area.removeFromTop(5);
+        clarityLabel.setBounds(area.removeFromTop(18));
+        claritySlider.setBounds(area.removeFromTop(26));
+        area.removeFromTop(4);
+        airLabel.setBounds(area.removeFromTop(18));
+        airSlider.setBounds(area.removeFromTop(26));
+        area.removeFromTop(5);
+        enableToggle.setBounds(area.removeFromTop(26));
+        note.setBounds(area.removeFromTop(30));
     }
 
 private:
@@ -1055,12 +1055,12 @@ private:
                          std::function<void(double)> onChange)
     {
         label.setText(caption, juce::dontSendNotification);
-        label.setFont(juce::FontOptions(12.0f, juce::Font::bold));
+        label.setFont(juce::FontOptions(10.5f, juce::Font::bold));
         label.setColour(juce::Label::textColourId, juce::Colour(210, 222, 235));
         addAndMakeVisible(label);
 
         slider.setSliderStyle(juce::Slider::LinearHorizontal);
-        slider.setTextBoxStyle(juce::Slider::TextBoxRight, false, 72, 26);
+        slider.setTextBoxStyle(juce::Slider::TextBoxRight, false, 58, 20);
         slider.setRange(0.0, 100.0, 1.0);
         slider.setValue(initial, juce::dontSendNotification);
         slider.setTextValueSuffix(" %");
@@ -1098,13 +1098,13 @@ public:
           reductionParameter(reduction)
     {
         title.setText("BREATH CONTROL", juce::dontSendNotification);
-        title.setFont(juce::FontOptions(25.0f, juce::Font::bold));
+        title.setFont(juce::FontOptions(20.0f, juce::Font::bold));
         title.setColour(juce::Label::textColourId, juce::Colour(235, 243, 252));
         addAndMakeVisible(title);
 
         description.setText("Reduce distracting breath noise while keeping natural vocal detail.",
                             juce::dontSendNotification);
-        description.setFont(juce::FontOptions(14.0f));
+        description.setFont(juce::FontOptions(11.0f));
         description.setColour(juce::Label::textColourId, juce::Colour(153, 169, 187));
         addAndMakeVisible(description);
 
@@ -1128,10 +1128,10 @@ public:
 
         note.setText("Start with low reduction. Excessive settings may soften quiet consonants and vocal air.",
                      juce::dontSendNotification);
-        note.setFont(juce::FontOptions(12.0f));
+        note.setFont(juce::FontOptions(10.0f));
         note.setColour(juce::Label::textColourId, juce::Colour(153, 169, 187));
         addAndMakeVisible(note);
-        setSize(620, 390);
+        setSize(500, 325);
     }
 
     void paint(juce::Graphics& g) override
@@ -1146,18 +1146,18 @@ public:
 
     void resized() override
     {
-        auto area = getLocalBounds().reduced(28);
-        title.setBounds(area.removeFromTop(42));
-        description.setBounds(area.removeFromTop(42));
-        area.removeFromTop(14);
-        sensitivityLabel.setBounds(area.removeFromTop(22));
-        sensitivitySlider.setBounds(area.removeFromTop(44));
-        area.removeFromTop(12);
-        reductionLabel.setBounds(area.removeFromTop(22));
-        reductionSlider.setBounds(area.removeFromTop(44));
-        area.removeFromTop(14);
-        enableToggle.setBounds(area.removeFromTop(34));
-        note.setBounds(area.removeFromTop(42));
+        auto area = getLocalBounds().reduced(18);
+        title.setBounds(area.removeFromTop(30));
+        description.setBounds(area.removeFromTop(30));
+        area.removeFromTop(5);
+        sensitivityLabel.setBounds(area.removeFromTop(18));
+        sensitivitySlider.setBounds(area.removeFromTop(26));
+        area.removeFromTop(4);
+        reductionLabel.setBounds(area.removeFromTop(18));
+        reductionSlider.setBounds(area.removeFromTop(26));
+        area.removeFromTop(5);
+        enableToggle.setBounds(area.removeFromTop(26));
+        note.setBounds(area.removeFromTop(30));
     }
 
 private:
@@ -1166,12 +1166,12 @@ private:
                          std::function<void(double)> onChange)
     {
         label.setText(caption, juce::dontSendNotification);
-        label.setFont(juce::FontOptions(12.0f, juce::Font::bold));
+        label.setFont(juce::FontOptions(10.5f, juce::Font::bold));
         label.setColour(juce::Label::textColourId, juce::Colour(210, 222, 235));
         addAndMakeVisible(label);
 
         slider.setSliderStyle(juce::Slider::LinearHorizontal);
-        slider.setTextBoxStyle(juce::Slider::TextBoxRight, false, 72, 26);
+        slider.setTextBoxStyle(juce::Slider::TextBoxRight, false, 58, 20);
         slider.setRange(0.0, 100.0, 1.0);
         slider.setValue(initial, juce::dontSendNotification);
         slider.setTextValueSuffix(" %");
@@ -1210,13 +1210,13 @@ public:
         : enabledParameter(enabled), amountParameter(amount), mixParameter(mix)
     {
         title.setText("VOCAL EXCITER", juce::dontSendNotification);
-        title.setFont(juce::FontOptions(25.0f, juce::Font::bold));
+        title.setFont(juce::FontOptions(20.0f, juce::Font::bold));
         title.setColour(juce::Label::textColourId, juce::Colour(235, 243, 252));
         addAndMakeVisible(title);
 
         description.setText("Add controlled upper harmonics for a brighter, more lively vocal.",
                             juce::dontSendNotification);
-        description.setFont(juce::FontOptions(14.0f));
+        description.setFont(juce::FontOptions(11.0f));
         description.setColour(juce::Label::textColourId, juce::Colour(153, 169, 187));
         addAndMakeVisible(description);
 
@@ -1240,10 +1240,10 @@ public:
 
         note.setText("Use a low amount first. Too much exciter can make S sounds and hiss harsh.",
                      juce::dontSendNotification);
-        note.setFont(juce::FontOptions(12.0f));
+        note.setFont(juce::FontOptions(10.0f));
         note.setColour(juce::Label::textColourId, juce::Colour(153, 169, 187));
         addAndMakeVisible(note);
-        setSize(620, 390);
+        setSize(500, 325);
     }
 
     void paint(juce::Graphics& g) override
@@ -1258,18 +1258,18 @@ public:
 
     void resized() override
     {
-        auto area = getLocalBounds().reduced(28);
-        title.setBounds(area.removeFromTop(42));
-        description.setBounds(area.removeFromTop(42));
-        area.removeFromTop(14);
-        amountLabel.setBounds(area.removeFromTop(22));
-        amountSlider.setBounds(area.removeFromTop(44));
-        area.removeFromTop(12);
-        mixLabel.setBounds(area.removeFromTop(22));
-        mixSlider.setBounds(area.removeFromTop(44));
-        area.removeFromTop(14);
-        enableToggle.setBounds(area.removeFromTop(34));
-        note.setBounds(area.removeFromTop(42));
+        auto area = getLocalBounds().reduced(18);
+        title.setBounds(area.removeFromTop(30));
+        description.setBounds(area.removeFromTop(30));
+        area.removeFromTop(5);
+        amountLabel.setBounds(area.removeFromTop(18));
+        amountSlider.setBounds(area.removeFromTop(26));
+        area.removeFromTop(4);
+        mixLabel.setBounds(area.removeFromTop(18));
+        mixSlider.setBounds(area.removeFromTop(26));
+        area.removeFromTop(5);
+        enableToggle.setBounds(area.removeFromTop(26));
+        note.setBounds(area.removeFromTop(30));
     }
 
 private:
@@ -1278,12 +1278,12 @@ private:
                          std::function<void(double)> onChange)
     {
         label.setText(caption, juce::dontSendNotification);
-        label.setFont(juce::FontOptions(12.0f, juce::Font::bold));
+        label.setFont(juce::FontOptions(10.5f, juce::Font::bold));
         label.setColour(juce::Label::textColourId, juce::Colour(210, 222, 235));
         addAndMakeVisible(label);
 
         slider.setSliderStyle(juce::Slider::LinearHorizontal);
-        slider.setTextBoxStyle(juce::Slider::TextBoxRight, false, 72, 26);
+        slider.setTextBoxStyle(juce::Slider::TextBoxRight, false, 58, 20);
         slider.setRange(0.0, 100.0, 1.0);
         slider.setValue(initial, juce::dontSendNotification);
         slider.setTextValueSuffix(" %");
@@ -1324,13 +1324,13 @@ public:
           intensityParameter(intensity)
     {
         title.setText("VOCAL SMOOTH", juce::dontSendNotification);
-        title.setFont(juce::FontOptions(25.0f, juce::Font::bold));
+        title.setFont(juce::FontOptions(20.0f, juce::Font::bold));
         title.setColour(juce::Label::textColourId, juce::Colour(235, 243, 252));
         addAndMakeVisible(title);
 
         description.setText("Gently control harsh upper-mid vocal resonances while keeping detail.",
                             juce::dontSendNotification);
-        description.setFont(juce::FontOptions(14.0f));
+        description.setFont(juce::FontOptions(11.0f));
         description.setColour(juce::Label::textColourId, juce::Colour(153, 169, 187));
         addAndMakeVisible(description);
 
@@ -1354,10 +1354,10 @@ public:
 
         note.setText("Start with low intensity. Excessive reduction can make vocals sound dull.",
                      juce::dontSendNotification);
-        note.setFont(juce::FontOptions(12.0f));
+        note.setFont(juce::FontOptions(10.0f));
         note.setColour(juce::Label::textColourId, juce::Colour(153, 169, 187));
         addAndMakeVisible(note);
-        setSize(620, 390);
+        setSize(500, 325);
     }
 
     void paint(juce::Graphics& g) override
@@ -1372,18 +1372,18 @@ public:
 
     void resized() override
     {
-        auto area = getLocalBounds().reduced(28);
-        title.setBounds(area.removeFromTop(42));
-        description.setBounds(area.removeFromTop(42));
-        area.removeFromTop(14);
-        sensitivityLabel.setBounds(area.removeFromTop(22));
-        sensitivitySlider.setBounds(area.removeFromTop(44));
-        area.removeFromTop(12);
-        intensityLabel.setBounds(area.removeFromTop(22));
-        intensitySlider.setBounds(area.removeFromTop(44));
-        area.removeFromTop(14);
-        enableToggle.setBounds(area.removeFromTop(34));
-        note.setBounds(area.removeFromTop(42));
+        auto area = getLocalBounds().reduced(18);
+        title.setBounds(area.removeFromTop(30));
+        description.setBounds(area.removeFromTop(30));
+        area.removeFromTop(5);
+        sensitivityLabel.setBounds(area.removeFromTop(18));
+        sensitivitySlider.setBounds(area.removeFromTop(26));
+        area.removeFromTop(4);
+        intensityLabel.setBounds(area.removeFromTop(18));
+        intensitySlider.setBounds(area.removeFromTop(26));
+        area.removeFromTop(5);
+        enableToggle.setBounds(area.removeFromTop(26));
+        note.setBounds(area.removeFromTop(30));
     }
 
 private:
@@ -1392,12 +1392,12 @@ private:
                          std::function<void(double)> onChange)
     {
         label.setText(caption, juce::dontSendNotification);
-        label.setFont(juce::FontOptions(12.0f, juce::Font::bold));
+        label.setFont(juce::FontOptions(10.5f, juce::Font::bold));
         label.setColour(juce::Label::textColourId, juce::Colour(210, 222, 235));
         addAndMakeVisible(label);
 
         slider.setSliderStyle(juce::Slider::LinearHorizontal);
-        slider.setTextBoxStyle(juce::Slider::TextBoxRight, false, 72, 26);
+        slider.setTextBoxStyle(juce::Slider::TextBoxRight, false, 58, 20);
         slider.setRange(0.0, 100.0, 1.0);
         slider.setValue(initial, juce::dontSendNotification);
         slider.setTextValueSuffix(" %");
@@ -1436,13 +1436,13 @@ public:
           releaseParameter(release)
     {
         title.setText("VOCAL LIMITER", juce::dontSendNotification);
-        title.setFont(juce::FontOptions(25.0f, juce::Font::bold));
+        title.setFont(juce::FontOptions(20.0f, juce::Font::bold));
         title.setColour(juce::Label::textColourId, juce::Colour(235, 243, 252));
         addAndMakeVisible(title);
 
         description.setText("Control sudden vocal peaks and help prevent output clipping.",
                             juce::dontSendNotification);
-        description.setFont(juce::FontOptions(14.0f));
+        description.setFont(juce::FontOptions(11.0f));
         description.setColour(juce::Label::textColourId, juce::Colour(153, 169, 187));
         addAndMakeVisible(description);
 
@@ -1466,10 +1466,10 @@ public:
 
         note.setText("Start at -1.0 dBFS and 80 ms. Sample-peak limiter; no look-ahead.",
                      juce::dontSendNotification);
-        note.setFont(juce::FontOptions(12.0f));
+        note.setFont(juce::FontOptions(10.0f));
         note.setColour(juce::Label::textColourId, juce::Colour(153, 169, 187));
         addAndMakeVisible(note);
-        setSize(620, 390);
+        setSize(500, 325);
     }
 
     void paint(juce::Graphics& g) override
@@ -1484,18 +1484,18 @@ public:
 
     void resized() override
     {
-        auto area = getLocalBounds().reduced(28);
-        title.setBounds(area.removeFromTop(42));
-        description.setBounds(area.removeFromTop(42));
-        area.removeFromTop(14);
-        ceilingLabel.setBounds(area.removeFromTop(22));
-        ceilingSlider.setBounds(area.removeFromTop(44));
-        area.removeFromTop(12);
-        releaseLabel.setBounds(area.removeFromTop(22));
-        releaseSlider.setBounds(area.removeFromTop(44));
-        area.removeFromTop(14);
-        enableToggle.setBounds(area.removeFromTop(34));
-        note.setBounds(area.removeFromTop(48));
+        auto area = getLocalBounds().reduced(18);
+        title.setBounds(area.removeFromTop(30));
+        description.setBounds(area.removeFromTop(30));
+        area.removeFromTop(5);
+        ceilingLabel.setBounds(area.removeFromTop(18));
+        ceilingSlider.setBounds(area.removeFromTop(26));
+        area.removeFromTop(4);
+        releaseLabel.setBounds(area.removeFromTop(18));
+        releaseSlider.setBounds(area.removeFromTop(26));
+        area.removeFromTop(5);
+        enableToggle.setBounds(area.removeFromTop(26));
+        note.setBounds(area.removeFromTop(26));
     }
 
 private:
@@ -1506,12 +1506,12 @@ private:
                          std::function<void(double)> onChange)
     {
         label.setText(caption, juce::dontSendNotification);
-        label.setFont(juce::FontOptions(12.0f, juce::Font::bold));
+        label.setFont(juce::FontOptions(10.5f, juce::Font::bold));
         label.setColour(juce::Label::textColourId, juce::Colour(210, 222, 235));
         addAndMakeVisible(label);
 
         slider.setSliderStyle(juce::Slider::LinearHorizontal);
-        slider.setTextBoxStyle(juce::Slider::TextBoxRight, false, 82, 26);
+        slider.setTextBoxStyle(juce::Slider::TextBoxRight, false, 58, 20);
         slider.setRange(minimum, maximum, interval);
         slider.setValue(initial, juce::dontSendNotification);
         slider.setTextValueSuffix(suffix);
