@@ -347,6 +347,8 @@ private:
     juce::TextButton reverbAdvancedButton { juce::String::fromUTF8("NÂNG CAO") };
     juce::ToggleButton echoEnabledToggle { juce::String::fromUTF8("ECHO: TẮT") };
     juce::Label echoMixLabel, echoDelayLabel, echoFeedbackLabel;
+    // Declared before the sliders so the LookAndFeel outlives all three controls.
+    StudioKnobLookAndFeel echoKnobLookAndFeel;
     juce::Slider echoMixSlider, echoDelaySlider, echoFeedbackSlider;
     juce::Label connectionLabel;
     juce::String lastAudioDeviceName;
