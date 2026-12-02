@@ -2957,7 +2957,7 @@ void MainComponent::resized()
         }
         auto area = panels[(size_t)i].reduced(8);
         groupToggles[(size_t)i].setVisible(true);
-        groupToggles[(size_t)i].setBounds(area.getRight() - 42, area.getY() + 4, 38, 18);
+        groupToggles[(size_t)i].setBounds(area.getRight() - 42, panels[(size_t)i].getY() + 6, 38, 18);
     }
 
     // Input / Output: matched rotary sizes, labels, and a reserved meter lane.
