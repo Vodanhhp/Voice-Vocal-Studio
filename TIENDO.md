@@ -669,3 +669,11 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - Chỉ thay nội dung nhãn giao diện; không thay đổi miền giá trị, đơn vị, callback hoặc DSP Echo.
 - Đã sao lưu ba tệp trước khi sửa tại `Backups/EchoLabelsVietnamese_20261202/`.
 - Chưa build/runtime test trên Windows; cần Pull và Rebuild Solution để kiểm tra dấu tiếng Việt và độ vừa nhãn trong panel Echo.
+
+
+## 02/12/2026 – Sửa lỗi hiển thị tiếng Việt trong cửa sổ AutoTune
+- Chuẩn hóa các chuỗi tiếng Việt của AutoTune bằng `juce::String::fromUTF8`, gồm nhãn, lựa chọn preset và thang âm; tránh phụ thuộc code page mặc định của MSVC/Windows.
+- Chọn font Segoe UI cho các nhãn, tiêu đề và trạng thái trong cửa sổ AutoTune để hiển thị dấu tiếng Việt ổn định.
+- Không thay đổi thuật toán YIN, pitch shifter, tham số, callback âm thanh hoặc routing.
+- Đã sao lưu nguyên trạng trước khi sửa tại `Backups/AutoTuneVietnameseFont_20261202/`.
+- Chưa build/runtime test trên Windows; cần Pull và Rebuild Solution để xác nhận hiển thị tiếng Việt.
