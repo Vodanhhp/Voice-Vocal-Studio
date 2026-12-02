@@ -491,6 +491,7 @@ private:
     std::array<float, 2048> pitchAnalysisBuffer {};
     int pitchAnalysisWritePosition { 0 };
     int pitchAnalysisSamplesSinceUpdate { 0 };
+    int pitchAnalysisSamplesWritten { 0 };
     int pitchInvalidSamples { 0 };
 
     std::atomic<float> inputGainLinear { 1.0f };
