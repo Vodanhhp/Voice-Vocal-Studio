@@ -2755,8 +2755,8 @@ void MainComponent::paint(juce::Graphics& g)
     // EQ response graph, with five editable-band markers as a visual guide.
     auto eq = panels[1].reduced(14);
     auto graph = juce::Rectangle<float>((float)eq.getX() + 8.0f,
-        (float)eq.getY() + 52.0f, (float)eq.getWidth() - 16.0f,
-        (float)eq.getHeight() * 0.36f);
+        (float)eq.getY() + 40.0f, (float)eq.getWidth() - 16.0f,
+        (float)eq.getHeight() * 0.42f);
     g.setGradientFill(juce::ColourGradient(
         juce::Colour(8, 19, 31), graph.getX(), graph.getY(),
         juce::Colour(3, 8, 15), graph.getRight(), graph.getBottom(), false));
@@ -2980,17 +2980,16 @@ void MainComponent::resized()
         monitorToggle.setBounds(a.getX() + 3, a.getBottom() - 24, a.getWidth() - 6, 18);
     }
 
-    // Parametric EQ: give the seven rotary controls more vertical room so
-    // the lower half of the panel is used cleanly instead of leaving a large gap.
+    // Parametric EQ: keep the rotary controls at the same visual scale as
+    // the controls in the lower panels, while keeping their spacing compact.
     {
         auto a = panels[1].reduced(10);
         const int top = a.getY() + (int)(a.getHeight() * 0.57f);
         const int count = (int)groups[1].size();
         const int slot = a.getWidth() / juce::jmax(1, count);
         const int availableHeight = juce::jmax(30, a.getBottom() - top - 3);
-        const int knobSize = juce::jlimit(54, 74,
-            juce::jmin(slot - 6, availableHeight - 24));
-        const int sliderHeight = juce::jmax(knobSize + 20, availableHeight - 18);
+        const int knobSize = juce::jlimit(34, 58,
+            juce::jmin(slot - 8, availableHeight - 24));
         for (int i = 0; i < count; ++i)
         {
             auto& c = *groups[1][(size_t)i];
@@ -2998,7 +2997,7 @@ void MainComponent::resized()
             c.label.setFont(juce::FontOptions(9.5f, juce::Font::bold));
             c.label.setBounds(x, top, slot, 19);
             c.slider.setBounds(x + (slot - knobSize) / 2, top + 18,
-                               knobSize, sliderHeight);
+                               knobSize, knobSize + 20);
         }
     }
 
