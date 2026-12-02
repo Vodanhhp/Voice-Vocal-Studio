@@ -608,3 +608,10 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - Xóa đoạn xử lý DSP Tone Control còn sót trong audio callback (toneActive / toneFilters) sau khi module Tone Control đã được ngừng sử dụng.
 - Giữ nguyên EQ 7 băng tần và toàn bộ đường xử lý Reverb/Echo; không thay đổi các tham số hoặc routing khác.
 - Đây là sửa lỗi định danh không còn khai báo; chưa xác nhận build trên máy Windows. Cần Pull và Rebuild Solution để kiểm tra.
+
+## 02/12/2026 – Thu gọn tiêu đề, công tắc và bố cục Reverb/Echo
+- Thu chiều cao dải tiêu đề của các panel, giảm cỡ chữ và thu nhỏ điểm nhấn để dành thêm diện tích cho vùng điều khiển.
+- Thu nhỏ các công tắc ON/OFF của nhóm xử lý và công tắc theo dõi âm thanh; giữ nguyên trạng thái, callback và logic bật/tắt.
+- Sắp xếp lại panel Reverb/Echo: thanh chọn kiểu vang, nút Nâng cao và công tắc Echo nằm trên cùng một hàng; ba điều khiển Reverb và ba điều khiển Echo được tách thành hai hàng riêng có khoảng cách rõ ràng.
+- Chỉ thay đổi giao diện và kích thước bố trí; không thay đổi thuật toán DSP, tham số, preset hoặc audio routing.
+- Chưa xác nhận build/runtime trên Windows; cần Pull và Rebuild Solution để kiểm tra hiển thị thực tế.
