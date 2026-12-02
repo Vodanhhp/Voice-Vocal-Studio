@@ -344,14 +344,13 @@ private:
             output.clear(info.startSample, info.numSamples);
             int start1 = 0, size1 = 0, start2 = 0, size2 = 0;
             fifo.prepareToRead(info.numSamples, start1, size1, start2, size2);
-            const float gain = outputGain.load(std::memory_order_relaxed);
             for (int channel = 0; channel < output.getNumChannels(); ++channel)
             {
                 auto* destination = output.getWritePointer(channel, info.startSample);
                 for (int i = 0; i < size1; ++i)
-                    destination[i] = samples[(size_t)(start1 + i)] * gain;
+                    destination[i] = samples[(size_t)(start1 + i)];
                 for (int i = 0; i < size2; ++i)
-                    destination[size1 + i] = samples[(size_t)(start2 + i)] * gain;
+                    destination[size1 + i] = samples[(size_t)(start2 + i)];
             }
             fifo.finishedRead(size1 + size2);
         }
@@ -571,6 +570,8 @@ private:
     std::atomic<float> vocalLimiterCeilingDb { -1.0f };
     std::atomic<float> vocalLimiterReleaseMs { 80.0f };
     float vocalLimiterGain { 1.0f };
+    float monitorLimiterGain { 1.0f };
+    std::array<float, 8192> monitorScratch {};
     std::atomic<bool> warmthBodyEnabled { false };
     std::atomic<float> warmthAmount { 50.0f };
     std::atomic<float> bodyAmount { 50.0f };
