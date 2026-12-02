@@ -615,3 +615,12 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - Sắp xếp lại panel Reverb/Echo: thanh chọn kiểu vang, nút Nâng cao và công tắc Echo nằm trên cùng một hàng; ba điều khiển Reverb và ba điều khiển Echo được tách thành hai hàng riêng có khoảng cách rõ ràng.
 - Chỉ thay đổi giao diện và kích thước bố trí; không thay đổi thuật toán DSP, tham số, preset hoặc audio routing.
 - Chưa xác nhận build/runtime trên Windows; cần Pull và Rebuild Solution để kiểm tra hiển thị thực tế.
+
+
+## 02/12/2026 – Tách Echo và Reverb thành bốn panel, mở rộng chiều cao giao diện
+- Sao lưu nguyên trạng trước khi sửa tại `Backups/FourPanels_20261202/` gồm `MainComponent.cpp`, `MainComponent.h` và `TIENDO.md`.
+- Chia hàng panel dưới thành bốn khoang độc lập theo thứ tự: Cải thiện giọng hát, Cổng chặn tiếng ồn, Echo, Reverb.
+- Chuyển công tắc Echo và ba điều khiển Mix / Delay / Feedback sang khoang Echo riêng; khoang Reverb chỉ còn bộ chọn Room/Hall/Plate/Vocal Studio, nút Nâng cao và ba điều khiển Mix / Room / Time.
+- Tăng chiều cao cửa sổ chính từ 1180 × 800 lên 1180 × 850 px và tăng tỷ lệ hàng panel dưới lên 45% (giới hạn 270–310 px), đồng thời tính lại bốn chiều rộng panel và khoảng cách để không chồng lấn.
+- Giữ nguyên các tham số, callback, DSP Echo/Reverb, Compressor, De-Esser, EQ, preset và audio routing. Đây là thay đổi bố cục/kích thước giao diện.
+- Chưa build/runtime test trên Windows. Cần Fetch/Pull, Rebuild Solution và kiểm tra đặc biệt khoang De-Esser không còn tràn/chồng lấn, bốn panel dưới hiển thị đủ tiêu đề và núm điều khiển.
