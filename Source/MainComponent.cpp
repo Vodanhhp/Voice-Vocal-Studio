@@ -2523,7 +2523,8 @@ MainComponent::PanelBounds MainComponent::calculatePanelBounds() const
 
     // Four dedicated lower panels need more vertical room. The slightly
     // taller main window preserves space for the Compressor / De-Esser stack.
-    const int bottomRowHeight = juce::jlimit(285, 300, contentHeight * 42 / 100);
+    // The four lower panels are intentionally reduced to roughly half their previous height.
+    const int bottomRowHeight = 150;
     const int mainRowHeight = contentHeight - bottomRowHeight - gap;
     const int leftWidth = (w - margin * 2 - gap * 2) * 19 / 100;
     // Give the right-hand dynamics column more room; trim the EQ slightly.
@@ -2997,8 +2998,8 @@ void MainComponent::resized()
         const int labelY = a.getY() + 34;
         const int controlTop = labelY + 13;
         const int available = juce::jmax(32, a.getBottom() - controlTop - 4);
-        const int knobSize = juce::jlimit(34, 52,
-            juce::jmin(slotW - 8, available - 20));
+        const int knobSize = juce::jlimit(30, 36,
+            juce::jmin(slotW - 8, available - 30));
         for (int i = 0; i < 3; ++i)
         {
             const int x = a.getX() + i * slotW;
@@ -3024,7 +3025,7 @@ void MainComponent::resized()
         const int labelY = a.getY() + 58;
         const int controlTop = labelY + 13;
         const int available = juce::jmax(32, a.getBottom() - controlTop - 4);
-        const int knobSize = juce::jlimit(34, 52,
+        const int knobSize = juce::jlimit(30, 34,
             juce::jmin(slotW - 8, available - 20));
         for (int i = 0; i < 3; ++i)
         {
