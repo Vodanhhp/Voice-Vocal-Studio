@@ -294,12 +294,13 @@ public:
                                  std::atomic<int>& targetMidi,
                                  std::atomic<float>& deviationCents,
                                  std::atomic<bool>& enabled,
-                                 std::atomic<int>& style)
+                                 std::atomic<int>& style,
+                                 std::atomic<int>& quickPreset)
         : songKeyParameter(songKey), scaleParameter(scale),
           amountParameter(amount), speedParameter(speed),
           detectedMidiParameter(detectedMidi), targetMidiParameter(targetMidi),
           deviationCentsParameter(deviationCents), enabledParameter(enabled),
-          styleParameter(style)
+          styleParameter(style), quickPresetParameter(quickPreset)
     {
         title.setText("AUTOTUNE STUDIO", juce::dontSendNotification);
         juce::Font titleFont(juce::FontOptions(22.0f, juce::Font::bold));
@@ -342,10 +343,11 @@ public:
         presetSelector.addItem(juce::String::fromUTF8("Tự nhiên"), 1);
         presetSelector.addItem(juce::String::fromUTF8("Mượt nhẹ"), 2);
         presetSelector.addItem("Hard Tune", 3);
-        presetSelector.setSelectedId(1, juce::dontSendNotification);
+        presetSelector.setSelectedId(quickPresetParameter.load(), juce::dontSendNotification);
         presetSelector.onChange = [this]
         {
             const int selected = presetSelector.getSelectedId();
+            quickPresetParameter.store(selected);
             if (selected == 1)
             {
                 amountParameter.store(65.0f);
@@ -758,6 +760,7 @@ private:
     std::atomic<float>& deviationCentsParameter;
     std::atomic<bool>& enabledParameter;
     std::atomic<int>& styleParameter;
+    std::atomic<int>& quickPresetParameter;
 
     std::array<int, 80> detectedHistory {};
     std::array<int, 80> targetHistory {};
@@ -2650,6 +2653,7 @@ void MainComponent::savePresetToFile(const juce::File& file)
     preset->setAttribute("pitchSongKey", pitchSongKey.load());
     preset->setAttribute("pitchScale", pitchScale.load());
     preset->setAttribute("pitchStyle", pitchStyle.load());
+    preset->setAttribute("pitchQuickPreset", pitchQuickPreset.load());
     preset->setAttribute("pitchAmount", pitchCorrectionAmount.load());
     preset->setAttribute("pitchSpeed", pitchCorrectionSpeed.load());
     preset->setAttribute("pitchEnabled", pitchCorrectionEnabled.load());
@@ -2785,6 +2789,7 @@ bool MainComponent::loadPresetFromFile(const juce::File& file)
     setInt("pitchSongKey", pitchSongKey);
     setInt("pitchScale", pitchScale);
     setInt("pitchStyle", pitchStyle);
+    setInt("pitchQuickPreset", pitchQuickPreset);
     setFloat("pitchAmount", pitchCorrectionAmount);
     setFloat("pitchSpeed", pitchCorrectionSpeed);
     setBool("pitchEnabled", pitchCorrectionEnabled);
@@ -4612,7 +4617,7 @@ void MainComponent::showPitchCorrectionModule()
     options.content.setOwned(new PitchCorrectionModuleContent(
         pitchSongKey, pitchScale, pitchCorrectionAmount, pitchCorrectionSpeed,
         pitchDetectedMidi, pitchTargetMidi, pitchDeviationCents,
-        pitchCorrectionEnabled, pitchStyle));
+        pitchCorrectionEnabled, pitchStyle, pitchQuickPreset));
     options.dialogTitle = "AutoTune - Hieu chinh cao do";
     options.dialogBackgroundColour = juce::Colour(13, 19, 28);
     options.escapeKeyTriggersCloseButton = true;
