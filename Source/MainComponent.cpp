@@ -4011,7 +4011,7 @@ namespace
                     (float)monitorMixSlider.getValue()));
             };
             content.addAndMakeVisible(monitorMixSlider);
-            content.setSize(610, 820);
+            content.setSize(610, 770);
             setSize(650, 680);
         }
 
