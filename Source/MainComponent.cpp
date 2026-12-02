@@ -2503,13 +2503,21 @@ void MainComponent::refreshUserPresets()
     userPresetFiles.clear();
     const auto directory = getUserPresetDirectory();
     directory.createDirectory();
-    auto files = directory.findChildFiles(juce::File::findFiles, false, "*.vvpreset");
-    files.sort();
-    if (!files.isEmpty())
+    const auto files = directory.findChildFiles(juce::File::findFiles, false, "*.vvpreset");
+    std::vector<juce::File> sortedFiles;
+    for (const auto& file : files)
+        sortedFiles.push_back(file);
+    std::sort(sortedFiles.begin(), sortedFiles.end(),
+        [](const juce::File& a, const juce::File& b)
+        {
+            return a.getFileName().compareIgnoreCase(b.getFileName()) < 0;
+        });
+
+    if (!sortedFiles.empty())
     {
         presetSelector.addSeparator();
         presetSelector.addSectionHeading(juce::String::fromUTF8("CẤU HÌNH NGƯỜI DÙNG"));
-        for (const auto& file : files)
+        for (const auto& file : sortedFiles)
         {
             userPresetFiles.push_back(file);
             presetSelector.addItem(file.getFileNameWithoutExtension(),
