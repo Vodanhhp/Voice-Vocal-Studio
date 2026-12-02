@@ -473,6 +473,9 @@ private:
     void applyBuiltInPreset(int presetId);
     void savePresetToFile(const juce::File& file);
     bool loadPresetFromFile(const juce::File& file);
+    juce::File getUserPresetDirectory() const;
+    void refreshUserPresets();
+    void showPresetManager();
 
     juce::Label titleLabel;
     juce::Label subtitleLabel;
@@ -518,6 +521,7 @@ private:
     juce::TextButton managePresetButton { juce::String::fromUTF8("QUẢN LÝ...") };
     juce::ComboBox presetSelector;
     std::unique_ptr<juce::FileChooser> presetFileChooser;
+    std::vector<juce::File> userPresetFiles;
     juce::Slider masterVolumeSlider;
     juce::Label masterVolumeLabel;
     juce::Label masterValueLabel;
