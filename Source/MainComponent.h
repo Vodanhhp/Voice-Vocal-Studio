@@ -356,6 +356,98 @@ private:
         }
     };
 
+
+    struct Input2CaptureCallback final : juce::AudioIODeviceCallback
+    {
+        static constexpr uint64_t capacity = 65536;
+        static constexpr uint64_t mask = capacity - 1;
+        std::array<float, capacity> samples {};
+        std::atomic<uint64_t> writeIndex { 0 }, readIndex { 0 };
+        std::atomic<double> sourceSampleRate { 44100.0 };
+        std::atomic<float> peak { 0.0f };
+        double fractionalRead = 0.0;
+
+        void audioDeviceAboutToStart(juce::AudioIODevice* device) override
+        {
+            writeIndex.store(0, std::memory_order_relaxed);
+            readIndex.store(0, std::memory_order_relaxed);
+            fractionalRead = 0.0;
+            if (device != nullptr)
+                sourceSampleRate.store(device->getCurrentSampleRate(), std::memory_order_relaxed);
+        }
+
+        void audioDeviceIOCallbackWithContext(const float* const* inputData,
+            int numInputChannels, float* const* outputData, int numOutputChannels,
+            int numSamples, const juce::AudioIODeviceCallbackContext&) override
+        {
+            juce::ignoreUnused(outputData, numOutputChannels);
+            if (inputData == nullptr || numInputChannels <= 0 || numSamples <= 0)
+                return;
+
+            auto write = writeIndex.load(std::memory_order_relaxed);
+            const auto read = readIndex.load(std::memory_order_acquire);
+            float blockPeak = 0.0f;
+            for (int i = 0; i < numSamples; ++i)
+            {
+                float sample = 0.0f;
+                int validChannels = 0;
+                for (int ch = 0; ch < numInputChannels; ++ch)
+                {
+                    if (inputData[ch] != nullptr)
+                    {
+                        sample += inputData[ch][i];
+                        ++validChannels;
+                    }
+                }
+                if (validChannels > 0)
+                    sample /= (float)validChannels;
+                blockPeak = juce::jmax(blockPeak, std::abs(sample));
+
+                if (write - read < capacity - 1)
+                    samples[(size_t)(write++ & mask)] = sample;
+            }
+            writeIndex.store(write, std::memory_order_release);
+            peak.store(blockPeak, std::memory_order_relaxed);
+        }
+
+        void audioDeviceStopped() override {}
+
+        void popResampled(float* destination, int numSamples, double targetRate) noexcept
+        {
+            if (destination == nullptr || numSamples <= 0)
+                return;
+            const double sourceRate = sourceSampleRate.load(std::memory_order_relaxed);
+            const double step = juce::jlimit(0.25, 4.0,
+                sourceRate / juce::jmax(8000.0, targetRate));
+            auto read = readIndex.load(std::memory_order_relaxed);
+            const auto write = writeIndex.load(std::memory_order_acquire);
+
+            for (int i = 0; i < numSamples; ++i)
+            {
+                const auto available = write - read;
+                if (available >= 2)
+                {
+                    const float a = samples[(size_t)(read & mask)];
+                    const float b = samples[(size_t)((read + 1) & mask)];
+                    destination[i] = a + (b - a) * (float)fractionalRead;
+                    fractionalRead += step;
+                    const auto advance = (uint64_t)fractionalRead;
+                    if (advance > 0)
+                    {
+                        read += juce::jmin<uint64_t>(advance, available - 1);
+                        fractionalRead -= (double)advance;
+                    }
+                }
+                else
+                {
+                    destination[i] = 0.0f;
+                    fractionalRead = 0.0;
+                }
+            }
+            readIndex.store(read, std::memory_order_release);
+        }
+    };
+
     using PanelBounds = std::array<juce::Rectangle<int>, 8>;
 
     ParameterControl* addParameter(const juce::String& name, double minimum,
@@ -615,11 +707,18 @@ private:
     MonitorOutputSource monitorOutputSource;
     juce::AudioSourcePlayer monitorOutputPlayer;
     juce::AudioDeviceManager monitorDeviceManager;
+    Input2CaptureCallback input2Capture;
+    juce::AudioDeviceManager input2DeviceManager;
+    std::atomic<float> input2GainLinear { 1.0f };
+    std::atomic<bool> input2Muted { false };
+    std::array<float, 8192> input2Scratch {};
+
 
     std::atomic<float> inputGainLinear { 1.0f };
     std::atomic<float> outputGainLinear { 1.0f };
     std::atomic<float> masterVolumeLinear { 1.0f };
-    std::atomic<float> inputPeak { 0.0f };
+    std::atomic<float> inputPeak { 0.0f }; 
+    std::atomic<float> input2Peak { 0.0f };
     std::atomic<bool> processingEnabled { false };
     std::atomic<bool> monitorEnabled { false };
     std::atomic<bool> bypassEnabled { false };
