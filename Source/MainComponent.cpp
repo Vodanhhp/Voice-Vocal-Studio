@@ -2037,8 +2037,19 @@ MainComponent::MainComponent()
     presetSelector.setSelectedId(1);
     presetSelector.onChange = [this]
     {
-        applyBuiltInPreset(presetSelector.getSelectedId());
+        const int selectedId = presetSelector.getSelectedId();
+        if (selectedId >= 1000)
+        {
+            const auto index = (size_t)(selectedId - 1000);
+            if (index < userPresetFiles.size())
+                loadPresetFromFile(userPresetFiles[index]);
+        }
+        else
+        {
+            applyBuiltInPreset(selectedId);
+        }
     };
+    refreshUserPresets();
     applyBuiltInPreset(1);
     presetSelector.setColour(juce::ComboBox::backgroundColourId, juce::Colour(11, 17, 25));
     presetSelector.setColour(juce::ComboBox::textColourId, bright);
@@ -2145,13 +2156,11 @@ MainComponent::MainComponent()
     };
     savePresetButton.onClick = [this]
     {
-        const auto directory = juce::File::getSpecialLocation(
-            juce::File::userApplicationDataDirectory)
-            .getChildFile("VoiceVocalStudio").getChildFile("Presets");
+        const auto directory = getUserPresetDirectory();
         directory.createDirectory();
         presetFileChooser = std::make_unique<juce::FileChooser>(
-            juce::String::fromUTF8("Lưu cấu hình giọng hát"), directory.getChildFile("CauHinhMoi.vvpreset"),
-            "*.vvpreset");
+            juce::String::fromUTF8("Lưu cấu hình người dùng"),
+            directory.getChildFile("CauHinhMoi.vvpreset"), "*.vvpreset");
         juce::Component::SafePointer<MainComponent> safeThis(this);
         presetFileChooser->launchAsync(juce::FileBrowserComponent::saveMode
                                        | juce::FileBrowserComponent::canSelectFiles,
@@ -2167,26 +2176,7 @@ MainComponent::MainComponent()
                 safeThis->savePresetToFile(file);
             });
     };
-    managePresetButton.onClick = [this]
-    {
-        const auto directory = juce::File::getSpecialLocation(
-            juce::File::userApplicationDataDirectory)
-            .getChildFile("VoiceVocalStudio").getChildFile("Presets");
-        directory.createDirectory();
-        presetFileChooser = std::make_unique<juce::FileChooser>(
-            juce::String::fromUTF8("Mở cấu hình đã lưu"), directory, "*.vvpreset");
-        juce::Component::SafePointer<MainComponent> safeThis(this);
-        presetFileChooser->launchAsync(juce::FileBrowserComponent::openMode
-                                       | juce::FileBrowserComponent::canSelectFiles,
-            [safeThis](const juce::FileChooser& chooser)
-            {
-                if (safeThis == nullptr)
-                    return;
-                const auto file = chooser.getResult();
-                if (file != juce::File())
-                    safeThis->loadPresetFromFile(file);
-            });
-    };
+    managePresetButton.onClick = [this] { showPresetManager(); };
     settingsButton.onClick = [this]
     {
         showAudioSettings();
@@ -2487,13 +2477,152 @@ void MainComponent::applyBuiltInPreset(int presetId)
                         juce::dontSendNotification);
 }
 
+juce::File MainComponent::getUserPresetDirectory() const
+{
+    return juce::File::getSpecialLocation(juce::File::userApplicationDataDirectory)
+        .getChildFile("VoiceVocalStudio").getChildFile("Presets");
+}
+
+void MainComponent::refreshUserPresets()
+{
+    const int previousId = presetSelector.getSelectedId();
+    presetSelector.clear(juce::dontSendNotification);
+
+    static const char* builtInNames[] {
+        "Giọng nam ấm áp", "Giọng nam dày", "Karaoke nhạc nhẹ", "Giọng mượt mà",
+        "Giọng sáng rõ", "Giọng trầm ấm", "Giọng sân khấu", "Giọng truyền cảm",
+        "Karaoke tự nhiên", "MC nam trầm", "MC nữ trung âm", "Nữ cao sáng",
+        "Nữ thanh thoát", "Nữ trữ tình", "Nữ trầm ấm", "Nữ Pop hiện đại",
+        "Nữ Bolero trữ tình", "Nữ sân khấu", "Nữ Acoustic tự nhiên"
+    };
+    for (int i = 0; i < 19; ++i)
+        presetSelector.addItem(juce::String::fromUTF8(builtInNames[i]), i + 1);
+
+    userPresetFiles.clear();
+    const auto directory = getUserPresetDirectory();
+    directory.createDirectory();
+    auto files = directory.findChildFiles(juce::File::findFiles, false, "*.vvpreset");
+    files.sort();
+    if (!files.isEmpty())
+    {
+        presetSelector.addSeparator();
+        presetSelector.addSectionHeading(juce::String::fromUTF8("CẤU HÌNH NGƯỜI DÙNG"));
+        for (const auto& file : files)
+        {
+            userPresetFiles.push_back(file);
+            presetSelector.addItem(file.getFileNameWithoutExtension(),
+                                   999 + (int)userPresetFiles.size());
+        }
+    }
+
+    if (previousId >= 1 && previousId <= 19)
+        presetSelector.setSelectedId(previousId, juce::dontSendNotification);
+    else
+        presetSelector.setSelectedId(1, juce::dontSendNotification);
+}
+
+void MainComponent::showPresetManager()
+{
+    refreshUserPresets();
+    if (userPresetFiles.empty())
+    {
+        juce::AlertWindow::showMessageBoxAsync(
+            juce::MessageBoxIconType::InfoIcon,
+            juce::String::fromUTF8("CẤU HÌNH NGƯỜI DÙNG"),
+            juce::String::fromUTF8("Chưa có cấu hình người dùng nào được lưu."),
+            juce::String::fromUTF8("ĐÓNG"), this);
+        return;
+    }
+
+    juce::PopupMenu menu;
+    for (size_t i = 0; i < userPresetFiles.size(); ++i)
+    {
+        const auto file = userPresetFiles[i];
+        juce::PopupMenu actions;
+        const int baseId = 2000 + (int)i * 3;
+        actions.addItem(baseId, juce::String::fromUTF8("Nạp cấu hình"));
+        actions.addItem(baseId + 1, juce::String::fromUTF8("Đổi tên"));
+        actions.addItem(baseId + 2, juce::String::fromUTF8("Xóa cấu hình"));
+        menu.addSubMenu(file.getFileNameWithoutExtension(), actions);
+    }
+
+    juce::Component::SafePointer<MainComponent> safeThis(this);
+    const auto files = userPresetFiles;
+    juce::PopupMenu::Options options;
+    options = options.withTargetComponent(&managePresetButton);
+    menu.showMenuAsync(options, [safeThis, files](int result)
+    {
+        if (safeThis == nullptr || result < 2000)
+            return;
+        const int index = (result - 2000) / 3;
+        const int action = (result - 2000) % 3;
+        if (index < 0 || index >= (int)files.size())
+            return;
+
+        const auto file = files[(size_t)index];
+        if (action == 0)
+        {
+            safeThis->loadPresetFromFile(file);
+        }
+        else if (action == 1)
+        {
+            auto* alert = new juce::AlertWindow(
+                juce::String::fromUTF8("ĐỔI TÊN CẤU HÌNH"),
+                juce::String::fromUTF8("Nhập tên mới cho cấu hình:"),
+                juce::MessageBoxIconType::NoIcon);
+            alert->addTextEditor("presetName", file.getFileNameWithoutExtension());
+            alert->addButton(juce::String::fromUTF8("LƯU"), 1);
+            alert->addButton(juce::String::fromUTF8("HỦY"), 0);
+            alert->enterModalState(true,
+                juce::ModalCallbackFunction::create([safeThis, file, alert](int button)
+                {
+                    if (safeThis != nullptr && button == 1)
+                    {
+                        auto newName = alert->getTextEditorContents("presetName").trim();
+                        newName = newName.replaceCharacters("\\/:*?\"<>|", "_________");
+                        if (newName.isNotEmpty())
+                        {
+                            auto newFile = file.getParentDirectory()
+                                .getChildFile(newName).withFileExtension("vvpreset");
+                            if (newFile != file && !newFile.existsAsFile()
+                                && file.moveFileTo(newFile))
+                            {
+                                safeThis->refreshUserPresets();
+                                safeThis->statusLabel.setText(
+                                    juce::String::fromUTF8("Đã đổi tên cấu hình: ") + newName,
+                                    juce::dontSendNotification);
+                            }
+                            else if (newFile.existsAsFile() && newFile != file)
+                            {
+                                safeThis->statusLabel.setText(
+                                    juce::String::fromUTF8("Tên này đã được sử dụng."),
+                                    juce::dontSendNotification);
+                            }
+                        }
+                    }
+                }), true);
+        }
+        else
+        {
+            if (file.deleteFile())
+            {
+                safeThis->refreshUserPresets();
+                safeThis->statusLabel.setText(
+                    juce::String::fromUTF8("Đã xóa cấu hình người dùng."),
+                    juce::dontSendNotification);
+            }
+        }
+    });
+}
+
 void MainComponent::savePresetToFile(const juce::File& file)
 {
     auto preset = std::make_unique<juce::XmlElement>("VOICE_VOCAL_PRESET");
-    preset->setAttribute("version", 1);
+    preset->setAttribute("version", 2);
     preset->setAttribute("masterVolumeDb", masterVolumeSlider.getValue());
 
-    for (size_t group = 0; group < groups.size(); ++group)
+    // Group 0 is Input/Output: device and gain setup is deliberately not part of presets.
+    for (size_t group = 1; group < groups.size(); ++group)
     {
         preset->setAttribute("group" + juce::String((int)group) + "Enabled",
                              groupToggles[group].getToggleState());
@@ -2505,11 +2634,74 @@ void MainComponent::savePresetToFile(const juce::File& file)
         }
     }
 
+    // Main vocal processing and effect controls.
+    preset->setAttribute("echoEnabled", echoEnabled.load());
+    preset->setAttribute("echoMix", echoMixPercent.load());
+    preset->setAttribute("echoDelay", echoDelayMs.load());
+    preset->setAttribute("echoFeedback", echoFeedbackPercent.load());
+    preset->setAttribute("reverbStyle", reverbStyle.load());
+    preset->setAttribute("reverbMix", reverbMixPercent.load());
+    preset->setAttribute("reverbRoom", reverbRoomPercent.load());
+    preset->setAttribute("reverbTime", reverbTimeSeconds.load());
+    preset->setAttribute("reverbDamping", reverbDampingPercent.load());
+    preset->setAttribute("reverbWidth", reverbWidthPercent.load());
+    preset->setAttribute("reverbModeId", reverbTypeSelector.getSelectedId());
+
+    // AutoTune: musical key, scale, correction style, amount, speed and ON/OFF.
+    preset->setAttribute("pitchSongKey", pitchSongKey.load());
+    preset->setAttribute("pitchScale", pitchScale.load());
+    preset->setAttribute("pitchStyle", pitchStyle.load());
+    preset->setAttribute("pitchAmount", pitchCorrectionAmount.load());
+    preset->setAttribute("pitchSpeed", pitchCorrectionSpeed.load());
+    preset->setAttribute("pitchEnabled", pitchCorrectionEnabled.load());
+
+    preset->setAttribute("vocalLevelingEnabled", vocalLevelingEnabled.load());
+    preset->setAttribute("vocalLevelTarget", vocalLevelTargetDb.load());
+    preset->setAttribute("vocalLevelBoost", vocalLevelMaxBoostDb.load());
+    preset->setAttribute("vocalLevelCut", vocalLevelMaxCutDb.load());
+
+    preset->setAttribute("vocalLimiterEnabled", vocalLimiterEnabled.load());
+    preset->setAttribute("vocalLimiterCeiling", vocalLimiterCeilingDb.load());
+    preset->setAttribute("vocalLimiterRelease", vocalLimiterReleaseMs.load());
+
+    preset->setAttribute("vocalSmoothEnabled", vocalSmoothEnabled.load());
+    preset->setAttribute("vocalSmoothSensitivity", vocalSmoothSensitivity.load());
+    preset->setAttribute("vocalSmoothIntensity", vocalSmoothIntensity.load());
+
+    preset->setAttribute("warmthBodyEnabled", warmthBodyEnabled.load());
+    preset->setAttribute("warmthAmount", warmthAmount.load());
+    preset->setAttribute("bodyAmount", bodyAmount.load());
+
+    preset->setAttribute("vocalClarityEnabled", vocalClarityEnabled.load());
+    preset->setAttribute("clarityAmount", clarityAmount.load());
+    preset->setAttribute("clarityAir", clarityAir.load());
+
+    preset->setAttribute("breathControlEnabled", breathControlEnabled.load());
+    preset->setAttribute("breathSensitivity", breathSensitivity.load());
+    preset->setAttribute("breathReduction", breathReduction.load());
+
+    preset->setAttribute("vocalExciterEnabled", vocalExciterEnabled.load());
+    preset->setAttribute("vocalExciterAmount", vocalExciterAmount.load());
+    preset->setAttribute("vocalExciterMix", vocalExciterMix.load());
+
+    // Global processing state; audio devices, Input 2 and Monitor routing are excluded.
+    preset->setAttribute("processingEnabled", processingEnabled.load());
+    preset->setAttribute("bypassEnabled", bypassEnabled.load());
+
     if (preset->writeTo(file))
-        statusLabel.setText(juce::String::fromUTF8("Đã lưu cấu hình: ") + file.getFileNameWithoutExtension(),
+    {
+        refreshUserPresets();
+        const int customId = 999 + (int)userPresetFiles.size();
+        presetSelector.setSelectedId(customId, juce::dontSendNotification);
+        statusLabel.setText(juce::String::fromUTF8("Đã lưu cấu hình người dùng: ")
+                            + file.getFileNameWithoutExtension(),
                             juce::dontSendNotification);
+    }
     else
-        statusLabel.setText(juce::String::fromUTF8("Không thể lưu tệp cấu hình"), juce::dontSendNotification);
+    {
+        statusLabel.setText(juce::String::fromUTF8("Không thể lưu tệp cấu hình"),
+                            juce::dontSendNotification);
+    }
 }
 
 bool MainComponent::loadPresetFromFile(const juce::File& file)
@@ -2517,17 +2709,26 @@ bool MainComponent::loadPresetFromFile(const juce::File& file)
     auto xml = juce::XmlDocument::parse(file);
     if (xml == nullptr || !xml->hasTagName("VOICE_VOCAL_PRESET"))
     {
-        statusLabel.setText(juce::String::fromUTF8("Tệp cấu hình không hợp lệ"), juce::dontSendNotification);
+        statusLabel.setText(juce::String::fromUTF8("Tệp cấu hình không hợp lệ"),
+                            juce::dontSendNotification);
         return false;
     }
 
-    for (size_t group = 0; group < groups.size(); ++group)
+    // Close any open processing-module window so the next opening reflects restored values.
+    closeActiveModuleDialog();
+
+    // Keep the live Input/Output gain controls and all audio-device selections untouched.
+    for (size_t group = 1; group < groups.size(); ++group)
     {
         const auto enabledKey = "group" + juce::String((int)group) + "Enabled";
-        const bool enabled = xml->getBoolAttribute(enabledKey, true);
-        groupToggles[group].setToggleState(enabled, juce::dontSendNotification);
-        groupEnabled[group].store(enabled);
-        groupToggles[group].setButtonText(enabled ? juce::String::fromUTF8("BẬT") : juce::String::fromUTF8("TẮT"));
+        if (xml->hasAttribute(enabledKey))
+        {
+            const bool enabled = xml->getBoolAttribute(enabledKey, true);
+            groupToggles[group].setToggleState(enabled, juce::dontSendNotification);
+            groupEnabled[group].store(enabled);
+            groupToggles[group].setButtonText(enabled
+                ? juce::String::fromUTF8("BẬT") : juce::String::fromUTF8("TẮT"));
+        }
 
         for (size_t parameter = 0; parameter < groups[group].size(); ++parameter)
         {
@@ -2539,9 +2740,88 @@ bool MainComponent::loadPresetFromFile(const juce::File& file)
         }
     }
 
-    masterVolumeSlider.setValue(xml->getDoubleAttribute("masterVolumeDb", 0.0),
-                                juce::sendNotification);
-    statusLabel.setText(juce::String::fromUTF8("Đã nạp cấu hình: ") + file.getFileNameWithoutExtension(),
+    auto setFloat = [&xml](const juce::String& key, std::atomic<float>& parameter)
+    {
+        if (xml->hasAttribute(key))
+            parameter.store((float)xml->getDoubleAttribute(key));
+    };
+    auto setBool = [&xml](const juce::String& key, std::atomic<bool>& parameter)
+    {
+        if (xml->hasAttribute(key))
+            parameter.store(xml->getBoolAttribute(key));
+    };
+    auto setInt = [&xml](const juce::String& key, std::atomic<int>& parameter)
+    {
+        if (xml->hasAttribute(key))
+            parameter.store(xml->getIntAttribute(key));
+    };
+
+    setBool("echoEnabled", echoEnabled);
+    setFloat("echoMix", echoMixPercent);
+    setFloat("echoDelay", echoDelayMs);
+    setFloat("echoFeedback", echoFeedbackPercent);
+    echoEnabledToggle.setToggleState(echoEnabled.load(), juce::dontSendNotification);
+    echoEnabledToggle.setButtonText(echoEnabled.load()
+        ? juce::String::fromUTF8("BẬT") : juce::String::fromUTF8("TẮT"));
+    echoMixSlider.setValue(echoMixPercent.load(), juce::dontSendNotification);
+    echoDelaySlider.setValue(echoDelayMs.load(), juce::dontSendNotification);
+    echoFeedbackSlider.setValue(echoFeedbackPercent.load(), juce::dontSendNotification);
+
+    setInt("reverbStyle", reverbStyle);
+    setFloat("reverbMix", reverbMixPercent);
+    setFloat("reverbRoom", reverbRoomPercent);
+    setFloat("reverbTime", reverbTimeSeconds);
+    setFloat("reverbDamping", reverbDampingPercent);
+    setFloat("reverbWidth", reverbWidthPercent);
+    if (xml->hasAttribute("reverbModeId"))
+        reverbTypeSelector.setSelectedId(xml->getIntAttribute("reverbModeId"),
+                                         juce::dontSendNotification);
+
+    setInt("pitchSongKey", pitchSongKey);
+    setInt("pitchScale", pitchScale);
+    setInt("pitchStyle", pitchStyle);
+    setFloat("pitchAmount", pitchCorrectionAmount);
+    setFloat("pitchSpeed", pitchCorrectionSpeed);
+    setBool("pitchEnabled", pitchCorrectionEnabled);
+
+    setBool("vocalLevelingEnabled", vocalLevelingEnabled);
+    setFloat("vocalLevelTarget", vocalLevelTargetDb);
+    setFloat("vocalLevelBoost", vocalLevelMaxBoostDb);
+    setFloat("vocalLevelCut", vocalLevelMaxCutDb);
+    setBool("vocalLimiterEnabled", vocalLimiterEnabled);
+    setFloat("vocalLimiterCeiling", vocalLimiterCeilingDb);
+    setFloat("vocalLimiterRelease", vocalLimiterReleaseMs);
+    setBool("vocalSmoothEnabled", vocalSmoothEnabled);
+    setFloat("vocalSmoothSensitivity", vocalSmoothSensitivity);
+    setFloat("vocalSmoothIntensity", vocalSmoothIntensity);
+    setBool("warmthBodyEnabled", warmthBodyEnabled);
+    setFloat("warmthAmount", warmthAmount);
+    setFloat("bodyAmount", bodyAmount);
+    setBool("vocalClarityEnabled", vocalClarityEnabled);
+    setFloat("clarityAmount", clarityAmount);
+    setFloat("clarityAir", clarityAir);
+    setBool("breathControlEnabled", breathControlEnabled);
+    setFloat("breathSensitivity", breathSensitivity);
+    setFloat("breathReduction", breathReduction);
+    setBool("vocalExciterEnabled", vocalExciterEnabled);
+    setFloat("vocalExciterAmount", vocalExciterAmount);
+    setFloat("vocalExciterMix", vocalExciterMix);
+
+    if (xml->hasAttribute("masterVolumeDb"))
+        masterVolumeSlider.setValue(xml->getDoubleAttribute("masterVolumeDb"),
+                                    juce::sendNotification);
+    if (xml->hasAttribute("processingEnabled"))
+    {
+        processingEnabled.store(xml->getBoolAttribute("processingEnabled"));
+        processButton.setButtonText(processingEnabled.load()
+            ? juce::String::fromUTF8("DỪNG XỬ LÝ")
+            : juce::String::fromUTF8("BẬT XỬ LÝ"));
+    }
+    if (xml->hasAttribute("bypassEnabled"))
+        bypassEnabled.store(xml->getBoolAttribute("bypassEnabled"));
+
+    statusLabel.setText(juce::String::fromUTF8("Đã nạp cấu hình: ")
+                        + file.getFileNameWithoutExtension(),
                         juce::dontSendNotification);
     return true;
 }
