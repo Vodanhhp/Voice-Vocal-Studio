@@ -652,3 +652,12 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - Không thay đổi phạm vi giá trị, suffix, callback, DSP, preset hoặc routing của Echo.
 - Đã sao lưu trước khi sửa tại `Backups/EchoKnobStyle_20261202/`.
 - Chưa build/runtime test trên Windows.
+
+
+## 02/12/2026 – Đồng bộ kiểu vẽ núm xoay Echo với núm Studio
+- Khắc phục điểm còn thiếu ở lần đồng bộ trước: Echo mới chỉ giống kích thước/bố cục, nhưng chưa gắn `StudioKnobLookAndFeel`, nên JUCE vẫn vẽ núm theo kiểu mặc định.
+- Gắn cả ba núm Echo Mix, Delay và Feedback vào đúng `StudioKnobLookAndFeel` đang dùng cho Cải thiện giọng hát và Cổng chặn tiếng ồn; đồng bộ góc xoay, vạch chỉ thị, vòng cung giá trị, viền kim loại và phần hiển thị số.
+- Đồng bộ nhãn 11 px đậm, màu sáng, căn giữa; hộp giá trị 76 × 20 px. Giữ nguyên miền giá trị, đơn vị, callback và DSP Echo.
+- Đặt vòng đời LookAndFeel dài hơn vòng đời các slider để tránh con trỏ giao diện treo khi hủy component.
+- Đã sao lưu trước khi sửa tại `Backups/EchoRotaryLookAndFeel_20261202/`.
+- Chưa build/runtime test trên Windows.
