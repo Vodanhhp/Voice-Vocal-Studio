@@ -284,13 +284,17 @@ public:
           styleParameter(style)
     {
         title.setText("AUTOTUNE STUDIO", juce::dontSendNotification);
-        title.setFont(juce::FontOptions(27.0f, juce::Font::bold));
+        juce::Font titleFont(juce::FontOptions(27.0f, juce::Font::bold));
+        titleFont.setTypefaceName("Segoe UI");
+        title.setFont(titleFont);
         title.setColour(juce::Label::textColourId, juce::Colour(238, 246, 255));
         addAndMakeVisible(title);
 
         subtitle.setText(juce::String::fromUTF8("THEO DÕI VÀ HIỆU CHỈNH CAO ĐỘ GIỌNG HÁT TRỰC TIẾP"),
                          juce::dontSendNotification);
-        subtitle.setFont(juce::FontOptions(11.5f, juce::Font::bold));
+        juce::Font subtitleFont(juce::FontOptions(11.5f, juce::Font::bold));
+        subtitleFont.setTypefaceName("Segoe UI");
+        subtitle.setFont(subtitleFont);
         subtitle.setColour(juce::Label::textColourId, juce::Colour(94, 196, 235));
         addAndMakeVisible(subtitle);
 
@@ -308,17 +312,17 @@ public:
         addAndMakeVisible(enableToggle);
         updateEnableText();
 
-        setupLabel(presetLabel, "GỢI Ý NHANH");
-        setupLabel(keyLabel, "TÔNG / KEY");
-        setupLabel(scaleLabel, "THANG ÂM");
-        setupLabel(styleLabel, "KIỂU CHỈNH");
-        setupLabel(amountLabel, "MỨC HIỆU CHỈNH");
-        setupLabel(speedLabel, "TỐC ĐỘ BẮT NỐT");
-        setupLabel(currentCaption, "GIỌNG ĐANG HÁT");
-        setupLabel(targetCaption, "NỐT MỤC TIÊU");
+        setupLabel(presetLabel, juce::String::fromUTF8("GỢI Ý NHANH"));
+        setupLabel(keyLabel, juce::String::fromUTF8("TÔNG / KEY"));
+        setupLabel(scaleLabel, juce::String::fromUTF8("THANG ÂM"));
+        setupLabel(styleLabel, juce::String::fromUTF8("KIỂU CHỈNH"));
+        setupLabel(amountLabel, juce::String::fromUTF8("MỨC HIỆU CHỈNH"));
+        setupLabel(speedLabel, juce::String::fromUTF8("TỐC ĐỘ BẮT NỐT"));
+        setupLabel(currentCaption, juce::String::fromUTF8("GIỌNG ĐANG HÁT"));
+        setupLabel(targetCaption, juce::String::fromUTF8("NỐT MỤC TIÊU"));
 
-        presetSelector.addItem("Tự nhiên", 1);
-        presetSelector.addItem("Mượt nhẹ", 2);
+        presetSelector.addItem(juce::String::fromUTF8("Tự nhiên"), 1);
+        presetSelector.addItem(juce::String::fromUTF8("Mượt nhẹ"), 2);
         presetSelector.addItem("Hard Tune", 3);
         presetSelector.setSelectedId(1, juce::dontSendNotification);
         presetSelector.onChange = [this]
@@ -359,8 +363,8 @@ public:
         };
         addAndMakeVisible(keySelector);
 
-        scaleSelector.addItem("Trưởng / Major", 1);
-        scaleSelector.addItem("Thứ tự nhiên / Minor", 2);
+        scaleSelector.addItem(juce::String::fromUTF8("Trưởng / Major"), 1);
+        scaleSelector.addItem(juce::String::fromUTF8("Thứ tự nhiên / Minor"), 2);
         scaleSelector.addItem("Chromatic", 3);
         scaleSelector.setSelectedId(scaleParameter.load(), juce::dontSendNotification);
         scaleSelector.onChange = [this]
@@ -389,25 +393,33 @@ public:
             speedParameter.store((float)speedSlider.getValue());
         };
 
-        currentValue.setFont(juce::FontOptions(28.0f, juce::Font::bold));
+        juce::Font currentFont(juce::FontOptions(28.0f, juce::Font::bold));
+        currentFont.setTypefaceName("Segoe UI");
+        currentValue.setFont(currentFont);
         currentValue.setColour(juce::Label::textColourId, juce::Colour(48, 218, 255));
         currentValue.setJustificationType(juce::Justification::centred);
         currentValue.setText("--", juce::dontSendNotification);
         addAndMakeVisible(currentValue);
 
-        targetValue.setFont(juce::FontOptions(28.0f, juce::Font::bold));
+        juce::Font targetFont(juce::FontOptions(28.0f, juce::Font::bold));
+        targetFont.setTypefaceName("Segoe UI");
+        targetValue.setFont(targetFont);
         targetValue.setColour(juce::Label::textColourId, juce::Colour(78, 232, 181));
         targetValue.setJustificationType(juce::Justification::centred);
         targetValue.setText("--", juce::dontSendNotification);
         addAndMakeVisible(targetValue);
 
-        centsValue.setFont(juce::FontOptions(15.0f, juce::Font::bold));
+        juce::Font centsFont(juce::FontOptions(15.0f, juce::Font::bold));
+        centsFont.setTypefaceName("Segoe UI");
+        centsValue.setFont(centsFont);
         centsValue.setColour(juce::Label::textColourId, juce::Colour(220, 235, 248));
         centsValue.setJustificationType(juce::Justification::centredRight);
         centsValue.setText("-- cent", juce::dontSendNotification);
         addAndMakeVisible(centsValue);
 
-        status.setFont(juce::FontOptions(11.5f));
+        juce::Font statusFont(juce::FontOptions(11.5f));
+        statusFont.setTypefaceName("Segoe UI");
+        status.setFont(statusFont);
         status.setColour(juce::Label::textColourId, juce::Colour(167, 184, 202));
         status.setJustificationType(juce::Justification::centredLeft);
         addAndMakeVisible(status);
@@ -655,7 +667,9 @@ private:
     static void setupLabel(juce::Label& label, const juce::String& text)
     {
         label.setText(text, juce::dontSendNotification);
-        label.setFont(juce::FontOptions(11.0f, juce::Font::bold));
+        juce::Font labelFont(juce::FontOptions(11.0f, juce::Font::bold));
+        labelFont.setTypefaceName("Segoe UI");
+        label.setFont(labelFont);
         label.setColour(juce::Label::textColourId, juce::Colour(181, 199, 216));
         label.setJustificationType(juce::Justification::centredLeft);
     }
