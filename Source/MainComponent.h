@@ -343,6 +343,9 @@ private:
     juce::Label deviceLabel;
     juce::ComboBox deviceSelector;
     juce::ComboBox reverbTypeSelector;
+    juce::ToggleButton echoEnabledToggle { juce::String::fromUTF8("ECHO: TẮT") };
+    juce::Label echoMixLabel, echoDelayLabel, echoFeedbackLabel;
+    juce::Slider echoMixSlider, echoDelaySlider, echoFeedbackSlider;
     juce::Label connectionLabel;
     juce::String lastAudioDeviceName;
     juce::StringArray lastAudioOutputNames;
@@ -430,6 +433,69 @@ private:
     float lastReverbTimeSeconds { -1.0f };
     int lastReverbStyle { -1 };
     bool reverbWasActive { false };
+
+    struct EchoProcessor
+    {
+        static constexpr int bufferSize = 192000; // 4 seconds at 48 kHz
+        std::array<float, bufferSize> delayLine {};
+        int writePosition { 0 };
+        float wetGain { 0.0f };
+        float currentDelaySamples { 12000.0f };
+        float feedbackState { 0.0f };
+
+        void reset() noexcept
+        {
+            delayLine.fill(0.0f);
+            writePosition = 0;
+            wetGain = 0.0f;
+            currentDelaySamples = 12000.0f;
+            feedbackState = 0.0f;
+        }
+
+        float process(float input, float mixPercent, float delayMs,
+                      float feedbackPercent, float sampleRate,
+                      bool enabled) noexcept
+        {
+            const float safeRate = juce::jmax(8000.0f, sampleRate);
+            const float targetDelay = juce::jlimit(0.070f, 0.650f, delayMs * 0.001f)
+                                    * safeRate;
+            currentDelaySamples += (targetDelay - currentDelaySamples) * 0.0015f;
+
+            float readPosition = (float)writePosition - currentDelaySamples;
+            while (readPosition < 0.0f)
+                readPosition += (float)bufferSize;
+            while (readPosition >= (float)bufferSize)
+                readPosition -= (float)bufferSize;
+
+            const int indexA = (int)readPosition;
+            const int indexB = (indexA + 1) % bufferSize;
+            const float fraction = readPosition - (float)indexA;
+            const float delayed = delayLine[(size_t)indexA]
+                + (delayLine[(size_t)indexB] - delayLine[(size_t)indexA]) * fraction;
+
+            const float targetWet = enabled
+                ? std::pow(juce::jlimit(0.0f, 100.0f, mixPercent) / 100.0f, 0.78f) * 0.72f
+                : 0.0f;
+            const float wetCoefficient = std::exp(-1.0f / (safeRate * 0.012f));
+            wetGain = wetCoefficient * wetGain + (1.0f - wetCoefficient) * targetWet;
+
+            const float feedback = enabled
+                ? juce::jlimit(0.0f, 75.0f, feedbackPercent) * 0.01f
+                : 0.0f;
+            const float writeSample = input + delayed * feedback;
+            delayLine[(size_t)writePosition] = juce::jlimit(-2.0f, 2.0f, writeSample);
+            writePosition = (writePosition + 1) % bufferSize;
+
+            // Parallel wet path: the original dry vocal is never attenuated.
+            return input + delayed * wetGain;
+        }
+    };
+
+    std::atomic<float> echoMixPercent { 22.0f };
+    std::atomic<float> echoDelayMs { 280.0f };
+    std::atomic<float> echoFeedbackPercent { 28.0f };
+    std::atomic<bool> echoEnabled { false };
+    EchoProcessor echoProcessor;
 
     double currentSampleRate { 44100.0 };
 
