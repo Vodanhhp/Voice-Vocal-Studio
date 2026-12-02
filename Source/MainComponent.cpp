@@ -1806,7 +1806,7 @@ MainComponent::MainComponent()
     subtitleLabel.setColour(juce::Label::textColourId, muted);
     addAndMakeVisible(subtitleLabel);
 
-    deviceLabel.setText(juce::String::fromUTF8("THIẾT BỊ PHÁT ÂM THANH"), juce::dontSendNotification);
+    deviceLabel.setText("MAIN OUTPUT", juce::dontSendNotification);
     deviceLabel.setFont(juce::FontOptions(10.0f, juce::Font::bold));
     deviceLabel.setColour(juce::Label::textColourId, muted);
     addAndMakeVisible(deviceLabel);
@@ -1965,7 +1965,7 @@ MainComponent::MainComponent()
         echoFeedbackPercent.store((float)echoFeedbackSlider.getValue());
     };
 
-    masterVolumeLabel.setText(juce::String::fromUTF8("ÂM LƯỢNG TỔNG"), juce::dontSendNotification);
+    masterVolumeLabel.setText("MAIN MIX", juce::dontSendNotification);
     masterVolumeLabel.setFont(juce::FontOptions(13.0f, juce::Font::bold));
     masterVolumeLabel.setColour(juce::Label::textColourId, bright);
     addAndMakeVisible(masterVolumeLabel);
@@ -3315,7 +3315,6 @@ void MainComponent::getNextAudioBlock(const juce::AudioSourceChannelInfo& info)
     const float channelGain = useGainStage
         ? inputGainLinear.load() * outputGainLinear.load()
         : 1.0f;
-    const float masterGain = masterVolumeLinear.load();
     const bool pitchCorrectionActive = useGainStage && pitchCorrectionEnabled.load();
     const int currentPitchTarget = pitchTargetMidi.load();
     const float correctionAmount = juce::jlimit(0.0f, 100.0f,
