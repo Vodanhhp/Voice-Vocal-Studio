@@ -603,3 +603,8 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 
 - Bổ sung cửa sổ Reverb nâng cao với hai thông số thực sự tác động tới JUCE Reverb: Damping (độ hấp thụ âm cao/độ tối của đuôi vang) và Stereo Width (độ rộng không gian). Thông số được cập nhật vào Reverb khi thay đổi, kết hợp với đặc tính của kiểu Room/Hall/Plate/Studio.
 - Tăng chiều cao hàng dưới lên khoảng 40% vùng nội dung (giới hạn 210–260 px) để hai hàng núm Reverb/Echo đủ không gian, tránh núm quá nhỏ trong cửa sổ chính.
+
+## 02/12/2026 – Sửa lỗi biên dịch sau khi gỡ Tone Control
+- Xóa đoạn xử lý DSP Tone Control còn sót trong audio callback (toneActive / toneFilters) sau khi module Tone Control đã được ngừng sử dụng.
+- Giữ nguyên EQ 7 băng tần và toàn bộ đường xử lý Reverb/Echo; không thay đổi các tham số hoặc routing khác.
+- Đây là sửa lỗi định danh không còn khai báo; chưa xác nhận build trên máy Windows. Cần Pull và Rebuild Solution để kiểm tra.
