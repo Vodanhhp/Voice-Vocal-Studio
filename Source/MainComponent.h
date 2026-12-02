@@ -80,6 +80,10 @@ private:
         float phase { 0.0f };
         float currentRatio { 1.0f };
         float wetMix { 0.0f };
+        float cachedSampleRate { 0.0f };
+        float cachedSmoothingMs { -1.0f };
+        float ratioCoefficient { 0.0f };
+        float mixCoefficient { 0.0f };
 
         void reset() noexcept
         {
@@ -88,6 +92,10 @@ private:
             phase = 0.0f;
             currentRatio = 1.0f;
             wetMix = 0.0f;
+            cachedSampleRate = 0.0f;
+            cachedSmoothingMs = -1.0f;
+            ratioCoefficient = 0.0f;
+            mixCoefficient = 0.0f;
         }
 
         float readDelay(float delaySamples) const noexcept
@@ -113,9 +121,17 @@ private:
 
             const float safeRate = juce::jmax(8000.0f, sampleRate);
             targetRatio = juce::jlimit(0.943874f, 1.059463f, targetRatio);
-            const float smoothingSeconds = juce::jlimit(0.010f, 0.150f,
-                                                        smoothingMs * 0.001f);
-            const float ratioCoefficient = std::exp(-1.0f / (safeRate * smoothingSeconds));
+            if (std::abs(cachedSampleRate - safeRate) > 0.5f
+                || std::abs(cachedSmoothingMs - smoothingMs) > 0.01f)
+            {
+                const float smoothingSeconds = juce::jlimit(0.010f, 0.150f,
+                                                            smoothingMs * 0.001f);
+                ratioCoefficient = std::exp(-1.0f / (safeRate * smoothingSeconds));
+                mixCoefficient = std::exp(-1.0f / (safeRate * 0.010f));
+                cachedSampleRate = safeRate;
+                cachedSmoothingMs = smoothingMs;
+            }
+
             currentRatio = ratioCoefficient * currentRatio
                          + (1.0f - ratioCoefficient) * targetRatio;
 
@@ -149,12 +165,145 @@ private:
                 phase -= std::floor(phase);
 
             const float targetMix = enabled ? 1.0f : 0.0f;
-            const float mixCoefficient = std::exp(-1.0f / (safeRate * 0.010f));
             wetMix = mixCoefficient * wetMix + (1.0f - mixCoefficient) * targetMix;
             const float output = input * (1.0f - wetMix) + shifted * wetMix;
 
             writePosition = (writePosition + 1) % bufferSize;
             return output;
+        }
+    };
+
+    struct YinPitchDetector
+    {
+        static constexpr int analysisSize = 1024;
+        std::array<float, analysisSize> frame {};
+        std::array<float, analysisSize / 2 + 1> difference {};
+        std::array<float, analysisSize / 2 + 1> cumulativeMeanDifference {};
+
+        void reset() noexcept
+        {
+            frame.fill(0.0f);
+            difference.fill(0.0f);
+            cumulativeMeanDifference.fill(1.0f);
+        }
+
+        // YIN F0 estimation. The 2048-sample input window is averaged in pairs
+        // to reduce cost while retaining enough periods for low vocal notes.
+        float estimate(const std::array<float, 2048>& ring,
+                       int writePosition, float sampleRate,
+                       float& confidence) noexcept
+        {
+            confidence = 0.0f;
+            const float halfRate = sampleRate * 0.5f;
+            if (halfRate < 4000.0f)
+                return 0.0f;
+
+            float mean = 0.0f;
+            for (int i = 0; i < analysisSize; ++i)
+            {
+                const int source = (writePosition + i * 2) % 2048;
+                const int next = (source + 1) % 2048;
+                frame[(size_t)i] = 0.5f * (ring[(size_t)source] + ring[(size_t)next]);
+                mean += frame[(size_t)i];
+            }
+            mean /= (float)analysisSize;
+
+            float energy = 0.0f;
+            for (auto& sample : frame)
+            {
+                sample -= mean;
+                energy += sample * sample;
+            }
+
+            const float rms = std::sqrt(energy / (float)analysisSize);
+            if (rms < 0.0012f)
+                return 0.0f;
+
+            const int minTau = juce::jmax(2, (int)(halfRate / 1000.0f));
+            const int maxTau = juce::jmin(analysisSize / 2 - 1,
+                                          (int)(halfRate / 65.0f));
+            if (maxTau <= minTau + 2)
+                return 0.0f;
+
+            difference.fill(0.0f);
+            cumulativeMeanDifference.fill(1.0f);
+            double runningDifference = 0.0;
+
+            for (int tau = 1; tau <= maxTau; ++tau)
+            {
+                double sum = 0.0;
+                const int limit = analysisSize - tau;
+                for (int i = 0; i < limit; ++i)
+                {
+                    const float delta = frame[(size_t)i] - frame[(size_t)(i + tau)];
+                    sum += (double)delta * (double)delta;
+                }
+
+                difference[(size_t)tau] = (float)sum;
+                runningDifference += sum;
+                if (runningDifference > 1.0e-12)
+                    cumulativeMeanDifference[(size_t)tau]
+                        = (float)((double)sum * (double)tau / runningDifference);
+            }
+
+            int bestTau = 0;
+            constexpr float yinThreshold = 0.20f;
+            for (int tau = minTau; tau <= maxTau; ++tau)
+            {
+                if (cumulativeMeanDifference[(size_t)tau] < yinThreshold)
+                {
+                    bestTau = tau;
+                    while (bestTau < maxTau
+                           && cumulativeMeanDifference[(size_t)(bestTau + 1)]
+                              < cumulativeMeanDifference[(size_t)bestTau])
+                        ++bestTau;
+                    break;
+                }
+            }
+
+            // If no threshold crossing exists, use the global minimum only
+            // when it still indicates a reasonably periodic voiced signal.
+            if (bestTau == 0)
+            {
+                float lowest = 1.0f;
+                for (int tau = minTau; tau <= maxTau; ++tau)
+                {
+                    const float value = cumulativeMeanDifference[(size_t)tau];
+                    if (value < lowest)
+                    {
+                        lowest = value;
+                        bestTau = tau;
+                    }
+                }
+            }
+
+            if (bestTau <= 0)
+                return 0.0f;
+
+            const float minimumValue = cumulativeMeanDifference[(size_t)bestTau];
+            if (minimumValue > 0.32f)
+                return 0.0f;
+
+            float refinedTau = (float)bestTau;
+            if (bestTau > minTau && bestTau < maxTau)
+            {
+                const float left = cumulativeMeanDifference[(size_t)(bestTau - 1)];
+                const float centre = cumulativeMeanDifference[(size_t)bestTau];
+                const float right = cumulativeMeanDifference[(size_t)(bestTau + 1)];
+                const float denominator = left - 2.0f * centre + right;
+                if (std::abs(denominator) > 1.0e-9f)
+                {
+                    const float offset = 0.5f * (left - right) / denominator;
+                    refinedTau += juce::jlimit(-0.5f, 0.5f, offset);
+                }
+            }
+
+            const float frequency = halfRate / refinedTau;
+            if (frequency < 65.0f || frequency > 1000.0f)
+                return 0.0f;
+
+            confidence = juce::jlimit(0.0f, 1.0f, 1.0f - minimumValue);
+            return frequency;
         }
     };
 
@@ -338,9 +487,11 @@ private:
     float vocalLevelEnvelope { 0.0f };
     float vocalLevelGain { 1.0f };
     PitchShifter pitchShifter;
+    YinPitchDetector pitchDetector;
     std::array<float, 2048> pitchAnalysisBuffer {};
     int pitchAnalysisWritePosition { 0 };
     int pitchAnalysisSamplesSinceUpdate { 0 };
+    int pitchInvalidSamples { 0 };
 
     std::atomic<float> inputGainLinear { 1.0f };
     std::atomic<float> outputGainLinear { 1.0f };
