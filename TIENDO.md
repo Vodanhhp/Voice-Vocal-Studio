@@ -564,3 +564,5 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - Tối ưu PitchShifter bằng cách cache hệ số smoothing và wet-mix; không gọi `std::exp` lặp lại cho từng sample khi thông số không đổi.
 - **Giới hạn còn lại:** bộ dịch cao độ đầu ra hiện vẫn là delay-line shifter thử nghiệm, giới hạn khoảng ±1 semitone; chưa phải PSOLA/phase-vocoder hoặc AutoTune chất lượng thương mại. Đợt này cải thiện phát hiện F0 và giảm chi phí callback, không thể cam kết đã loại bỏ hoàn toàn tiếng rung/giật.
 - Chưa build hoặc nghe thử trên máy Windows. Cần Pull và Rebuild Solution; kiểm tra giọng nam trầm, nốt cao, âm ngân, phụ âm và CPU trước khi quyết định bước thay lõi pitch-shifting.
+
+- Bổ sung giai đoạn làm đầy đủ cửa sổ 2048 mẫu trước lần ước lượng đầu tiên, tránh kết quả F0 giả do nửa cửa sổ ban đầu còn bằng 0.
