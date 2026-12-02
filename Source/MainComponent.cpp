@@ -2622,6 +2622,8 @@ void MainComponent::prepareToPlay(int samplesPerBlockExpected, double sampleRate
     pitchAnalysisBuffer.fill(0.0f);
     pitchAnalysisWritePosition = 0;
     pitchAnalysisSamplesSinceUpdate = 0;
+    pitchInvalidSamples = 0;
+    pitchDetector.reset();
     pitchDetectedMidi.store(-1);
     pitchTargetMidi.store(-1);
     pitchDeviationCents.store(0.0f);
@@ -2710,87 +2712,70 @@ void MainComponent::getNextAudioBlock(const juce::AudioSourceChannelInfo& info)
         peak = juce::jmax(peak, std::abs(input[i]));
     inputPeak.store(peak);
 
-    // Lightweight monophonic pitch tracker. Analysis runs periodically on a
-    // fixed-size ring buffer; no allocation or locking occurs in the callback.
+    // YIN monophonic F0 tracking. Analysis uses a rolling 2048-sample window
+    // and updates every 1024 samples, with no allocation or locks in the callback.
     for (int i = 0; i < info.numSamples; ++i)
     {
         pitchAnalysisBuffer[(size_t)pitchAnalysisWritePosition] = input[i];
         pitchAnalysisWritePosition = (pitchAnalysisWritePosition + 1) % 2048;
         ++pitchAnalysisSamplesSinceUpdate;
-    }
 
-    if (pitchAnalysisSamplesSinceUpdate >= 1024)
-    {
-        pitchAnalysisSamplesSinceUpdate = 0;
-        const float analysisSampleRate = (float)currentSampleRate;
-        float mean = 0.0f;
-        for (int i = 0; i < 1024; ++i)
+        if (pitchAnalysisSamplesSinceUpdate >= 1024)
         {
-            const int index = (pitchAnalysisWritePosition + 1024 + i) % 2048;
-            mean += pitchAnalysisBuffer[(size_t)index];
-        }
-        mean *= (1.0f / 1024.0f);
+            pitchAnalysisSamplesSinceUpdate -= 1024;
+            float confidence = 0.0f;
+            const float frequency = pitchDetector.estimate(
+                pitchAnalysisBuffer, pitchAnalysisWritePosition,
+                (float)currentSampleRate, confidence);
 
-        float bestCorrelation = 0.0f;
-        int bestLag = 0;
-        const int minLag = juce::jmax(24, (int)(analysisSampleRate / 1000.0f));
-        const int maxLag = juce::jmin(700, (int)(analysisSampleRate / 65.0f));
-        for (int lag = minLag; lag <= maxLag; ++lag)
-        {
-            float cross = 0.0f, energyA = 0.0f, energyB = 0.0f;
-            for (int n = 0; n < 1024 - lag; n += 2)
+            if (frequency > 0.0f && confidence >= 0.68f)
             {
-                const float a = pitchAnalysisBuffer[(size_t)((pitchAnalysisWritePosition + 1024 + n) % 2048)] - mean;
-                const float b = pitchAnalysisBuffer[(size_t)((pitchAnalysisWritePosition + 1024 + n + lag) % 2048)] - mean;
-                cross += a * b;
-                energyA += a * a;
-                energyB += b * b;
-            }
-            const float denominator = std::sqrt(energyA * energyB) + 1.0e-12f;
-            const float correlation = cross / denominator;
-            if (correlation > bestCorrelation)
-            {
-                bestCorrelation = correlation;
-                bestLag = lag;
-            }
-        }
+                const int midi = juce::roundToInt(
+                    69.0f + 12.0f * std::log2(frequency / 440.0f));
+                const int root = pitchSongKey.load();
+                const int scale = pitchScale.load();
+                const int major[] { 0, 2, 4, 5, 7, 9, 11 };
+                const int minor[] { 0, 2, 3, 5, 7, 8, 10 };
+                int nearest = midi;
+                int bestDistance = 127;
 
-        if (bestLag > 0 && bestCorrelation > 0.72f)
-        {
-            const float frequency = analysisSampleRate / (float)bestLag;
-            const int midi = juce::roundToInt(69.0f + 12.0f * std::log2(frequency / 440.0f));
-            const int root = pitchSongKey.load();
-            const int scale = pitchScale.load();
-            const int major[] { 0, 2, 4, 5, 7, 9, 11 };
-            const int minor[] { 0, 2, 3, 5, 7, 8, 10 };
-            int nearest = midi;
-            int bestDistance = 127;
-            for (int candidate = midi - 6; candidate <= midi + 6; ++candidate)
-            {
-                const int pitchClass = (candidate % 12 + 12) % 12;
-                const int relative = (pitchClass - root + 12) % 12;
-                bool allowed = scale == 3;
-                if (scale == 1)
-                    for (int note : major) allowed = allowed || relative == note;
-                else if (scale == 2)
-                    for (int note : minor) allowed = allowed || relative == note;
-                if (allowed && std::abs(candidate - midi) < bestDistance)
+                for (int candidate = midi - 6; candidate <= midi + 6; ++candidate)
                 {
-                    bestDistance = std::abs(candidate - midi);
-                    nearest = candidate;
+                    const int pitchClass = (candidate % 12 + 12) % 12;
+                    const int relative = (pitchClass - root + 12) % 12;
+                    bool allowed = scale == 3;
+                    if (scale == 1)
+                        for (int note : major) allowed = allowed || relative == note;
+                    else if (scale == 2)
+                        for (int note : minor) allowed = allowed || relative == note;
+
+                    if (allowed && std::abs(candidate - midi) < bestDistance)
+                    {
+                        bestDistance = std::abs(candidate - midi);
+                        nearest = candidate;
+                    }
+                }
+
+                const float targetFrequency = 440.0f
+                    * std::pow(2.0f, (nearest - 69) / 12.0f);
+                const float cents = 1200.0f * std::log2(frequency / targetFrequency);
+                pitchDetectedMidi.store(midi);
+                pitchTargetMidi.store(nearest);
+                pitchDeviationCents.store(cents);
+                pitchInvalidSamples = 0;
+            }
+            else
+            {
+                // Briefly retain the last voiced target across tiny gaps between
+                // syllables; release it after sustained unvoiced/noisy input.
+                pitchInvalidSamples += 1024;
+                if (pitchInvalidSamples >= (int)(currentSampleRate * 0.035))
+                {
+                    pitchDetectedMidi.store(-1);
+                    pitchTargetMidi.store(-1);
+                    pitchDeviationCents.store(0.0f);
                 }
             }
-            const float targetFrequency = 440.0f * std::pow(2.0f, (nearest - 69) / 12.0f);
-            const float cents = 1200.0f * std::log2(frequency / targetFrequency);
-            pitchDetectedMidi.store(midi);
-            pitchTargetMidi.store(nearest);
-            pitchDeviationCents.store(cents);
-        }
-        else
-        {
-            pitchDetectedMidi.store(-1);
-            pitchTargetMidi.store(-1);
-            pitchDeviationCents.store(0.0f);
         }
     }
 
