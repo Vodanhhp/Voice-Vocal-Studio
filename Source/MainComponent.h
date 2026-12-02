@@ -711,7 +711,7 @@ private:
     Input2CaptureCallback input2Capture;
     juce::AudioDeviceManager input2DeviceManager;
     std::atomic<float> input2GainLinear { 1.0f };
-    std::atomic<bool> input2Muted { false };
+    std::atomic<bool> input2Muted { true };
     std::array<float, 8192> input2Scratch {};
 
 
