@@ -1,0 +1,250 @@
+VOICE VOCAL STUDIO
+HUONG DAN SU DUNG
+Phien ban huong dan: 1.0
+Tac gia phat trien: Tuan Luong
+
+============================================================
+1. GIOI THIEU
+============================================================
+
+Voice Vocal Studio la phan mem xu ly giong noi va giong hat theo thoi gian thuc tren Windows.
+
+Phan mem cung cap cac cong cu dieu chinh am sac, do dong deu, do am, do ro, giam sibiliance, gioi han muc am luong, Echo, Reverb va AutoTune. Ban co the su dung cho karaoke, hat truc tuyen, livestream, MC va thu am.
+
+Nguyen tac su dung: hay bat dau voi muc xu ly vua phai, nghe thu va dieu chinh dan. Khong nen tang tat ca cac hieu ung len muc cao nhat.
+
+============================================================
+2. CHUAN BI TRUOC KHI SU DUNG
+============================================================
+
+- May tinh Windows 10 hoac Windows 11.
+- Microphone va thiet bi am thanh hoat dong binh thuong.
+- Neu dung mixer/vang so, hay ket noi va kiem tra thiet bi truoc khi mo phan mem.
+- Dong cac ung dung dang chiem micro neu Windows khong cho phep mo thiet bi cung luc.
+- Nen dung tai nghe khi can nghe kiem am de han che am thanh tu loa quay tro lai microphone.
+
+Luu y: Voice Vocal Studio xu ly tin hieu theo thiet bi vao/ra duoc chon. Ten thiet bi co the khac nhau tuy may tinh, sound card va driver.
+
+============================================================
+3. KET NOI AM THANH LAN DAU
+============================================================
+
+Buoc 1 - Chon dau vao va dau ra chinh
+- Mo nut CAI DAT tren giao dien chinh.
+- Trong phan thiet bi am thanh chinh, chon microphone/dau vao ma ban muon xu ly.
+- Chon thiet bi dau ra chinh (Main Output) phu hop voi cach ket noi cua ban.
+- Neu dung ASIO, hay chon driver ASIO tuong ung neu thiet bi co ho tro. Neu khong, co the thu WASAPI hoac thiet bi Windows phu hop.
+- Ap dung/hoan tat cau hinh theo cua so cai dat.
+
+Buoc 2 - Kiem tra tin hieu
+- Noi vao micro va quan sat muc tin hieu neu giao dien co hien thi.
+- Dieu chinh Do loi dau vao (Input Gain) de tin hieu ro, khong bi qua tai/meo tieng.
+- Dieu chinh Main Mix o thanh dieu khien phia duoi de dat muc am luong dau ra phu hop.
+
+Buoc 3 - Chon dau ra cho ung dung khac
+- Neu muon gui tieng da xu ly sang phan mem livestream/ghi am, chon dau ra ao tuong ung, vi du VB-CABLE, lam Main Output neu ban da cai dat va cau hinh no.
+- Trong ung dung livestream/ghi am, chon dau vao la thiet bi nhan tuong ung cua VB-CABLE (thuong co ten CABLE Output/CABLE Input tuy danh sach Windows hien thi).
+- Ten thiet bi dau vao va dau ra ao co the khac nhau theo phien ban driver. Hay kiem tra bang thu am truoc khi phat truc tiep.
+
+============================================================
+4. CAC KHU VUC DIEU KHIEN CHINH
+============================================================
+
+A. INPUT / OUTPUT
+- Dieu chinh Do loi dau vao va Do loi dau ra.
+- Nut BAT/TAT cua nhom nay dung de bat hoac bo qua tang gain Input/Output.
+- Khi chua chac muc am luong, nen de gia tri gan mac dinh va tang/giam tu tu.
+
+B. BO LOC EQUALIZER (EQ)
+- Cac dai tan so giup dieu chinh mau am cua giong hat:
+  + TRAM: tang/giam do day va am tram.
+  + TRAM VUA / THAN: dieu chinh phan than va do day trung am.
+  + TRUNG: dieu chinh vung trung.
+  + HIEN DIEN: giup giong noi ro va tieng hat noi bat hon.
+  + CAO VUA / CAO: dieu chinh do sang va chi tiet.
+- Tang qua nhieu co the lam am thanh bi um, gay, choi hoac met tai.
+- Nen thay doi tung nut mot va nghe lai sau moi lan dieu chinh.
+
+C. COMPRESSOR
+- Giup kiem soat chenh lech am luong giua luc hat nho va luc hat to.
+- Nguong (Threshold): muc am luong bat dau tac dong.
+- Ty le nen (Ratio): muc do nen tin hieu.
+- Tan cong (Attack): toc do bat dau nen.
+- Nha (Release): thoi gian tha nen.
+- Nen bat dau voi muc vua phai; nen qua manh co the lam giong hat mat tu nhien.
+
+D. DE-ESSER
+- Ho tro giam cac am xit/gio, dac biet cac am S, X, CH.
+- Nguong va tan so can duoc dieu chinh theo giong va micro thuc te.
+- Neu giam qua manh, phat am co the mat do ro.
+
+E. CAC CONG CU VOCAL
+Cac nut mo cua so dieu khien rieng:
+- AUTOTUNE: chon goi y nhanh, tong/key, thang am, kieu chinh, muc hieu chinh va toc do bat not.
+- VOCAL LEVELING: ho tro lam deu muc am luong giong hat.
+- VOCAL LIMITER: han che dinh am luong vuot muc.
+- VOCAL SMOOTH: lam mem chat am.
+- WARMTH / BODY: dieu chinh do am va do day.
+- VOCAL CLARITY: dieu chinh do ro va do hien dien.
+- BREATH CONTROL: ho tro kiem soat tieng hoi.
+- VOCAL EXCITER: bo sung cam giac sang va chi tiet.
+
+Voi AutoTune:
+- Chon dung tong bai hat (Key) va thang am (Scale) de tranh chinh sai not.
+- Tu nhien hoac Muot nhe phu hop khi muon hieu ung nhe.
+- Hard Tune tao hieu ung ro hon.
+- Neu khong chac tong bai hat, hay tat AutoTune hoac chon Chromatic de thu truoc; ket qua van phu thuoc vao giai dieu va tin hieu micro.
+
+F. ECHO
+- Nut BAT/TAT dung de bat hoac tat Echo.
+- DO HIEN DIEN: muc am Echo tron vao tin hieu.
+- THOI GIAN TRE: khoang cach giua cac lan lap.
+- DO LAP: muc tin hieu duoc lap lai.
+- Neu da co Echo tu mixer/vang so ben ngoai va dang nghe vua du, hay de Echo trong phan mem o muc thap hoac tat de tranh bi lap Echo qua nhieu.
+
+G. REVERB
+- Chon mot trong cac kieu vang: ROOM, HALL, PLATE, CHAMBER, SPRING, STUDIO, VOCAL STUDIO, WARM HALL, LARGE HALL hoac BLEND.
+- Moi kieu co mau khong gian va cam giac khac nhau.
+- Nut CAI DAT NANG CAO cho phep dieu chinh HAP THU AM CAO va DO RONG KHONG GIAN STEREO.
+- Tang Reverb qua nhieu co the lam loi hat bi xa, nhoe va kho nghe ro loi.
+
+H. CAC NUT DIEU KHIEN TONG
+- PROCESS / BAT XU LY: bat hoac dung chuoi xu ly.
+- BYPASS: bo qua xu ly de so sanh voi tin hieu truc tiep.
+- RESET: dua cac gia tri dieu khien ve mac dinh.
+- MAIN MIX: dieu chinh muc am luong dau ra chinh.
+- MONITOR OUTPUT: bat/tat duong nghe kiem am rieng. Duong Main Output van hoat dong doc lap khi tat Monitor.
+
+============================================================
+5. INPUT 2 VA MONITOR OUTPUT
+============================================================
+
+INPUT 2:
+- INPUT 2 la mot nguon am thanh rieng, khong di qua chuoi xu ly vocal.
+- Mo CAI DAT va chon thiet bi dau vao rieng cho INPUT 2 neu muon su dung.
+- INPUT 2 mac dinh o trang thai MUTE de tranh am thanh ngoai y muon.
+- Chi bo MUTE sau khi da chon dung thiet bi va kiem tra muc tin hieu.
+- INPUT 2 co the dung de dua mot nguon am thanh khac vao ban tron Main Mix va Monitor Mix.
+
+Canh bao vong lap:
+- Khong chon mot nguon INPUT 2 dang thu lai chinh Main Output cua phan mem, tru khi ban da hieu ro cach dinh tuyen am thanh.
+- Stereo Mix hoac mot so thiet bi ao co the thu lai am thanh dau ra cua may tinh. Neu nghe tieng lap, tieng vang lap vo han hoac tieng re, hay MUTE INPUT 2 va kiem tra lai nguon.
+
+MONITOR OUTPUT:
+- Mo CAI DAT va chon thiet bi nghe rieng, vi du tai nghe USB hoac loa kiem am.
+- Sau khi chon thiet bi Monitor, bat MONITOR OUTPUT tren giao dien chinh neu muon nghe qua duong nay.
+- Tat MONITOR OUTPUT chi tat duong nghe Monitor; Main Output van tiep tuc hoat dong.
+- Neu chua chon thiet bi Monitor, nut Monitor co the khong bat duoc.
+
+============================================================
+6. SU DUNG CAC CAU HINH CO SAN
+============================================================
+
+Trong danh sach preset co cac cau hinh mau, vi du:
+- Giong nam am ap, Giong nam day, Giong muot ma, Giong sang ro.
+- Karaoke nhac nhe, Karaoke tu nhien, Giong san khau, Giong truyen cam.
+- MC nam tram va cac cau hinh danh cho giong nu: MC nu trung am, Nu cao sang, Nu thanh thoat, Nu tru tinh, Nu tram am, Nu Pop hien dai, Nu Bolero tru tinh, Nu san khau, Nu Acoustic tu nhien.
+
+Cach dung:
+1. Mo danh sach preset.
+2. Chon cau hinh gan voi chat giong va muc dich su dung.
+3. Hat thu mot doan quen thuoc.
+4. Dieu chinh them EQ, Compressor, Echo/Reverb va cac cong cu Vocal neu can.
+
+Preset la diem khoi dau de tham khao. Chat giong, micro, phong hat, mixer va nhac nen khac nhau nen khong co mot preset phu hop voi tat ca moi nguoi.
+
+============================================================
+7. LUU VA QUAN LY CAU HINH NGUOI DUNG
+============================================================
+
+Luu cau hinh:
+1. Dieu chinh cac thong so va trang thai xu ly theo y muon.
+2. Bam LUU CAI DAT.
+3. Chon ten va vi tri tep cau hinh, sau do luu.
+4. Tep cau hinh nguoi dung co duoi .vvpreset.
+
+Nap cau hinh:
+- Chon cau hinh trong muc CAU HINH NGUOI DUNG cua danh sach preset, hoac mo nut QUAN LY de nap.
+
+Doi ten / xoa:
+1. Bam QUAN LY.
+2. Mo menu cua cau hinh can thao tac.
+3. Chon Nap cau hinh, Doi ten hoac Xoa cau hinh.
+4. Xac nhan thao tac neu Windows hien hop thoai.
+
+Cac cau hinh nguoi dung duoc luu tren may tinh tai:
+%APPDATA%\VoiceVocalStudio\Presets
+
+Luu y:
+- Cau hinh luu cac thong so xu ly va trang thai cac nhom xu ly.
+- Cau hinh khong luu lua chon thiet bi am thanh, INPUT 2 va cau hinh dinh tuyen Monitor.
+- Neu chuyen sang may tinh khac, hay tu cau hinh lai thiet bi am thanh va chep cac tep .vvpreset neu muon dung lai preset ca nhan.
+
+============================================================
+8. QUY TRINH KHUYEN NGHI KHI BAT DAU HAT
+============================================================
+
+1. Ket noi micro va thiet bi dau ra.
+2. Mo CAI DAT, chon dung Input va Main Output.
+3. Chon mot preset gan voi chat giong.
+4. Hat thu va dieu chinh Input Gain de tranh qua tai.
+5. Dieu chinh EQ va Compressor nhe neu can.
+6. Them Echo/Reverb vua du; neu mixer ben ngoai da co vang, giam hieu ung trong phan mem.
+7. Bat AutoTune khi da biet dung tong bai hat va thang am.
+8. Dieu chinh MAIN MIX de dat muc am luong phu hop.
+9. Neu can nghe bang tai nghe rieng, chon Monitor Output va bat MONITOR.
+10. Thu am hoac phat thu qua ung dung dich truoc khi livestream/chinh thuc su dung.
+
+============================================================
+9. XU LY SU CO THUONG GAP
+============================================================
+
+Khong nghe thay micro:
+- Kiem tra day micro, nguon cap, mixer va nut mute phan cung.
+- Mo CAI DAT va chon lai dung thiet bi dau vao.
+- Kiem tra muc am luong dau vao trong Windows va tren thiet bi.
+
+Khong co am thanh Main Output:
+- Kiem tra thiet bi OUTPUT 1 - MAIN tren giao dien.
+- Mo CAI DAT va chon lai dau ra.
+- Kiem tra am luong Main Mix, am luong Windows va am luong cua loa/tai nghe.
+
+Khong nghe duoc Monitor:
+- Mo CAI DAT, chon thiet bi Monitor Output.
+- Sau do bat MONITOR OUTPUT.
+- Kiem tra tai nghe/loa va am luong cua thiet bi.
+
+Am thanh bi re, meo hoac qua to:
+- Giam Input Gain, muc EQ tang cuong va Main Mix.
+- Kiem tra muc am luong tren mixer/sound card.
+- Tranh de nhieu tang am luong cung o muc cao.
+
+Tieng Echo/Reverb bi lap qua nhieu:
+- Giam hoac tat Echo/Reverb trong phan mem neu mixer/vang so ben ngoai da xu ly.
+- Kiem tra INPUT 2 co dang thu lai Main Output hay khong; thu MUTE INPUT 2 de kiem tra.
+
+Ung dung livestream khong nhan tieng:
+- Chon dung thiet bi dau vao ao (vi du VB-CABLE) trong ung dung livestream.
+- Kiem tra Main Output cua Voice Vocal Studio dang gui toi dung thiet bi.
+- Thu am bang ung dung ghi am truoc khi phat truc tiep.
+
+============================================================
+10. LUU Y QUAN TRONG
+============================================================
+
+- Hay thu am va nghe lai truoc khi livestream hoac ghi am quan trong.
+- Khong de am luong dau vao/dau ra qua cao gay clipping.
+- Khong bat dong thoi nhieu duong thu co the tao vong lap.
+- Neu gap tieng re, tieng hut, tieng lap hoac am thanh bat thuong, hay tat INPUT 2 va MONITOR de kiem tra tung duong.
+- Hieu qua xu ly phu thuoc vao micro, sound card, driver, phong hat, cach dat micro va chat giong.
+- VB-CABLE la driver am thanh ao rieng; chi cai dat neu ban can dinh tuyen am thanh sang ung dung khac. Hay doc huong dan/ dieu khoan cua nha phat hanh driver.
+
+============================================================
+THONG TIN PHAN MEM
+============================================================
+
+Ten phan mem: Voice Vocal Studio
+Thong diep: Hat hay hon - Truyen cam hon.
+Tac gia phat trien: Tuan Luong
+
+Cam on ban da su dung Voice Vocal Studio!
