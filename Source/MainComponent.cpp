@@ -2622,6 +2622,7 @@ void MainComponent::prepareToPlay(int samplesPerBlockExpected, double sampleRate
     pitchAnalysisBuffer.fill(0.0f);
     pitchAnalysisWritePosition = 0;
     pitchAnalysisSamplesSinceUpdate = 0;
+    pitchAnalysisSamplesWritten = 0;
     pitchInvalidSamples = 0;
     pitchDetector.reset();
     pitchDetectedMidi.store(-1);
@@ -2719,10 +2720,14 @@ void MainComponent::getNextAudioBlock(const juce::AudioSourceChannelInfo& info)
         pitchAnalysisBuffer[(size_t)pitchAnalysisWritePosition] = input[i];
         pitchAnalysisWritePosition = (pitchAnalysisWritePosition + 1) % 2048;
         ++pitchAnalysisSamplesSinceUpdate;
+        pitchAnalysisSamplesWritten = juce::jmin(2048, pitchAnalysisSamplesWritten + 1);
 
         if (pitchAnalysisSamplesSinceUpdate >= 1024)
         {
             pitchAnalysisSamplesSinceUpdate -= 1024;
+            if (pitchAnalysisSamplesWritten < 2048)
+                continue;
+
             float confidence = 0.0f;
             const float frequency = pitchDetector.estimate(
                 pitchAnalysisBuffer, pitchAnalysisWritePosition,
