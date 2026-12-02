@@ -671,6 +671,15 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - Chưa build/runtime test trên Windows; cần Pull và Rebuild Solution để kiểm tra dấu tiếng Việt và độ vừa nhãn trong panel Echo.
 
 
+
+## 02/12/2026 – Giai đoạn 1: tách Main Output và Monitor Output
+- Sao lưu nguyên trạng `Source/MainComponent.h`, `Source/MainComponent.cpp` và `TIENDO.md` trước khi sửa tại `Backups/DualOutputStage1_20261202/`.
+- Bổ sung một Monitor Output độc lập thông qua AudioDeviceManager và AudioSourcePlayer riêng; tín hiệu sau toàn bộ chuỗi Vocal DSP được đưa qua FIFO SPSC không khóa sang thiết bị Monitor.
+- Main Output tiếp tục chạy trên AudioAppComponent/deviceManager hiện tại; công tắc Monitor chỉ bật/tắt việc cấp tín hiệu cho Monitor Output, không còn xóa buffer hoặc dừng DSP/Main Output.
+- Thêm lựa chọn thiết bị Monitor Output và thanh Monitor Mix riêng trong Cài đặt âm thanh; Master Volume hiện tại vẫn điều khiển Main Mix.
+- Monitor Output mặc định tắt để tránh phát trùng hai đường khi hai manager mở cùng thiết bị mặc định; người dùng chọn thiết bị nghe riêng trong Cài đặt rồi bật Monitor.
+- **Chưa hoàn tất:** Input 2/nguồn nhạc nền và bộ trộn nhạc vào cả Main Mix + Monitor Mix chưa triển khai trong giai đoạn này. Chưa build/runtime test trên Windows; cần kiểm tra mở đồng thời hai thiết bị, FIFO, và tương thích driver (đặc biệt ASIO/exclusive mode).
+
 ## 02/12/2026 – Sửa lỗi hiển thị tiếng Việt trong cửa sổ AutoTune
 - Chuẩn hóa các chuỗi tiếng Việt của AutoTune bằng `juce::String::fromUTF8`, gồm nhãn, lựa chọn preset và thang âm; tránh phụ thuộc code page mặc định của MSVC/Windows.
 - Chọn font Segoe UI cho các nhãn, tiêu đề và trạng thái trong cửa sổ AutoTune để hiển thị dấu tiếng Việt ổn định.
