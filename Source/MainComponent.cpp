@@ -3673,10 +3673,6 @@ void MainComponent::getNextAudioBlock(const juce::AudioSourceChannelInfo& info)
             sample += (saturatedBand - exciterBand) * vocalExciterMixGain;
         }
 
-        if (toneActive)
-            for (auto& filter : toneFilters)
-                sample = filter.process(sample);
-
         if (vocalSmoothActive)
         {
             const float detectorSample = vocalSmoothDetectorFilter.process(sample);
