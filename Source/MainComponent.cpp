@@ -1914,11 +1914,11 @@ MainComponent::MainComponent()
         addAndMakeVisible(slider);
     };
     configureEchoSlider(echoMixLabel, echoMixSlider,
-        juce::String::fromUTF8("ECHO MIX"), 0.0, 100.0, echoMixPercent.load(), "%");
+        juce::String::fromUTF8("ĐỘ HIỆN DIỆN"), 0.0, 100.0, echoMixPercent.load(), "%");
     configureEchoSlider(echoDelayLabel, echoDelaySlider,
-        juce::String::fromUTF8("DELAY"), 70.0, 650.0, echoDelayMs.load(), "ms");
+        juce::String::fromUTF8("THỜI GIAN TRỄ"), 70.0, 650.0, echoDelayMs.load(), "ms");
     configureEchoSlider(echoFeedbackLabel, echoFeedbackSlider,
-        juce::String::fromUTF8("FEEDBACK"), 0.0, 75.0, echoFeedbackPercent.load(), "%");
+        juce::String::fromUTF8("ĐỘ LẶP"), 0.0, 75.0, echoFeedbackPercent.load(), "%");
 
     styleToggle(echoEnabledToggle);
     echoEnabledToggle.setClickingTogglesState(true);
