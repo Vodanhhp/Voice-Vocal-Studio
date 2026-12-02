@@ -553,3 +553,14 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - Đây là phản hồi nghe thử tích cực ban đầu; chưa có đánh giá chi tiết riêng cho từng chế độ Natural Tune, Hard Tune, Room, Hall, Plate và Vocal Studio.
 - Giữ các giới hạn kỹ thuật đã ghi ở trên: pitch shifter hiện tại vẫn là thử nghiệm, giới hạn khoảng ±1 semitone; Reverb hiện dùng JUCE Reverb với các kiểu voicing, chưa có Pre-Delay/Early Reflections/Diffusion độc lập.
 - Việc tiếp theo khi tiếp tục: hỏi và ghi nhận cụ thể chế độ AutoTune/Reverb nào nghe tốt, điểm nào cần chỉnh; ưu tiên cải thiện chất lượng DSP thực tế, không thêm núm điều khiển chưa có xử lý tương ứng.
+
+
+## 02/12/2026 – Nâng nền tảng phát hiện cao độ AutoTune (giai đoạn 1)
+- Sao lưu trạng thái trước thay đổi tại `Backups/AutoTuneFoundation_20261202/` gồm `MainComponent.h`, `MainComponent.cpp` và `TIENDO.md`.
+- Thay bộ dò cao độ tương quan thô bằng bộ ước lượng F0 đơn âm dựa trên YIN: phân tích cửa sổ trượt 2048 mẫu, giảm mẫu theo cặp để tiết kiệm CPU, chuẩn hóa sai phân, nội suy đỉnh chu kỳ và kiểm tra độ tin cậy.
+- Mở rộng khả năng nhận diện giọng xuống vùng 65 Hz và giữ vùng trên tới 1000 Hz; bỏ qua đoạn không đủ tuần hoàn/thấp năng lượng thay vì cố ép ra nốt.
+- Cập nhật phân tích theo từng 1024 mẫu ngay trong vòng lặp để không bỏ qua các cửa sổ khi audio callback nhận block lớn; giữ toàn bộ bộ nhớ cố định, không cấp phát hoặc khóa trong callback.
+- Giữ mục tiêu nốt theo Key/Scale hiện có; giữ ngắn mục tiêu trước đó qua khoảng ngắt âm rất ngắn để tránh nhấp nháy nốt ở ranh giới âm tiết.
+- Tối ưu PitchShifter bằng cách cache hệ số smoothing và wet-mix; không gọi `std::exp` lặp lại cho từng sample khi thông số không đổi.
+- **Giới hạn còn lại:** bộ dịch cao độ đầu ra hiện vẫn là delay-line shifter thử nghiệm, giới hạn khoảng ±1 semitone; chưa phải PSOLA/phase-vocoder hoặc AutoTune chất lượng thương mại. Đợt này cải thiện phát hiện F0 và giảm chi phí callback, không thể cam kết đã loại bỏ hoàn toàn tiếng rung/giật.
+- Chưa build hoặc nghe thử trên máy Windows. Cần Pull và Rebuild Solution; kiểm tra giọng nam trầm, nốt cao, âm ngân, phụ âm và CPU trước khi quyết định bước thay lõi pitch-shifting.
