@@ -2029,6 +2029,11 @@ MainComponent::MainComponent()
     presetSelector.addItem(juce::String::fromUTF8("Nữ cao sáng"), 12);
     presetSelector.addItem(juce::String::fromUTF8("Nữ thanh thoát"), 13);
     presetSelector.addItem(juce::String::fromUTF8("Nữ trữ tình"), 14);
+    presetSelector.addItem(juce::String::fromUTF8("Nữ trầm ấm"), 15);
+    presetSelector.addItem(juce::String::fromUTF8("Nữ Pop hiện đại"), 16);
+    presetSelector.addItem(juce::String::fromUTF8("Nữ Bolero trữ tình"), 17);
+    presetSelector.addItem(juce::String::fromUTF8("Nữ sân khấu"), 18);
+    presetSelector.addItem(juce::String::fromUTF8("Nữ Acoustic tự nhiên"), 19);
     presetSelector.setSelectedId(1);
     presetSelector.onChange = [this]
     {
@@ -2248,7 +2253,7 @@ MainComponent::~MainComponent()
 
 void MainComponent::applyBuiltInPreset(int presetId)
 {
-    static const double presetValues[14][8][7] =
+    static const double presetValues[19][8][7] =
     {
         {
             { 0.0, 0.0 },
@@ -2389,19 +2394,77 @@ void MainComponent::applyBuiltInPreset(int presetId)
             { -54.0, 180.0, 300.0 },
             { 0.5, 0.5, 1.0 },
             { 24.0, 52.0, 1.8 }
+        },
+        // 15: Nữ trầm ấm
+        {
+            { 0.0, 0.0 },
+            { 1.5, 1.0, 0.5, 0.0, -0.5, 0.0, -0.5 },
+            { -25.0, 2.4, 12.0, 175.0 },
+            { -35.0, 5900.0 },
+            { 58.0, 66.0, 52.0 },
+            { -54.0, 190.0, 300.0 },
+            { 1.0, 0.0, -0.5 },
+            { 22.0, 50.0, 1.8 }
+        },
+        // 16: Nữ Pop hiện đại
+        {
+            { 0.0, 0.0 },
+            { 0.0, -0.5, -0.5, 0.5, 1.5, 2.0, 2.0 },
+            { -26.0, 2.8, 8.0, 135.0 },
+            { -34.0, 7200.0 },
+            { 70.0, 52.0, 72.0 },
+            { -52.0, 150.0, 250.0 },
+            { 0.0, 1.0, 2.0 },
+            { 20.0, 44.0, 1.5 }
+        },
+        // 17: Nữ Bolero trữ tình
+        {
+            { 0.0, 0.0 },
+            { 1.0, 1.0, 0.5, 0.0, 0.0, -0.5, -1.0 },
+            { -23.0, 2.2, 15.0, 210.0 },
+            { -37.0, 5600.0 },
+            { 56.0, 64.0, 50.0 },
+            { -56.0, 240.0, 360.0 },
+            { 1.0, 0.0, -0.5 },
+            { 28.0, 58.0, 2.1 }
+        },
+        // 18: Nữ sân khấu
+        {
+            { 0.0, 0.0 },
+            { 0.5, 0.0, -0.5, 0.5, 1.5, 2.0, 2.5 },
+            { -28.0, 3.2, 6.0, 125.0 },
+            { -36.0, 7600.0 },
+            { 72.0, 48.0, 76.0 },
+            { -50.0, 130.0, 230.0 },
+            { 0.0, 1.0, 2.5 },
+            { 30.0, 62.0, 2.3 }
+        },
+        // 19: Nữ Acoustic tự nhiên
+        {
+            { 0.0, 0.0 },
+            { 0.5, 0.5, 0.0, 0.0, 0.5, 1.0, 1.0 },
+            { -22.0, 2.0, 18.0, 220.0 },
+            { -38.0, 6200.0 },
+            { 62.0, 58.0, 64.0 },
+            { -58.0, 260.0, 400.0 },
+            { 0.5, 0.0, 1.0 },
+            { 18.0, 46.0, 1.6 }
         }
     };
     static const int parameterCounts[8] = { 2, 7, 4, 2, 3, 3, 3, 3 };
-    static const juce::String presetNames[14] =
+    static const juce::String presetNames[19] =
     {
         juce::String::fromUTF8("Giọng nam ấm áp"), juce::String::fromUTF8("Giọng nam dày"), juce::String::fromUTF8("Karaoke nhạc nhẹ"),
         juce::String::fromUTF8("Giọng mượt mà"), juce::String::fromUTF8("Giọng sáng rõ"), juce::String::fromUTF8("Giọng trầm ấm"),
         juce::String::fromUTF8("Giọng sân khấu"), juce::String::fromUTF8("Giọng truyền cảm"), juce::String::fromUTF8("Karaoke tự nhiên"),
         juce::String::fromUTF8("MC nam trầm"), juce::String::fromUTF8("MC nữ trung âm"), juce::String::fromUTF8("Nữ cao sáng"),
-        juce::String::fromUTF8("Nữ thanh thoát"), juce::String::fromUTF8("Nữ trữ tình")
+        juce::String::fromUTF8("Nữ thanh thoát"), juce::String::fromUTF8("Nữ trữ tình"),
+        juce::String::fromUTF8("Nữ trầm ấm"), juce::String::fromUTF8("Nữ Pop hiện đại"),
+        juce::String::fromUTF8("Nữ Bolero trữ tình"), juce::String::fromUTF8("Nữ sân khấu"),
+        juce::String::fromUTF8("Nữ Acoustic tự nhiên")
     };
 
-    if (presetId < 1 || presetId > 14)
+    if (presetId < 1 || presetId > 19)
         return;
 
     const int presetIndex = presetId - 1;
