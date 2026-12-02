@@ -803,7 +803,7 @@ public:
         note.setFont(juce::FontOptions(10.0f));
         note.setColour(juce::Label::textColourId, juce::Colour(153, 169, 187));
         addAndMakeVisible(note);
-        setSize(500, 380);
+        setSize(500, 330);
     }
 
     void paint(juce::Graphics& g) override
@@ -823,13 +823,13 @@ public:
         description.setBounds(area.removeFromTop(26));
         area.removeFromTop(5);
         targetLabel.setBounds(area.removeFromTop(18));
-        targetSlider.setBounds(area.removeFromTop(26));
+        targetSlider.setBounds(area.removeFromTop(34));
         area.removeFromTop(4);
         boostLabel.setBounds(area.removeFromTop(18));
-        boostSlider.setBounds(area.removeFromTop(26));
+        boostSlider.setBounds(area.removeFromTop(34));
         area.removeFromTop(4);
         cutLabel.setBounds(area.removeFromTop(18));
-        cutSlider.setBounds(area.removeFromTop(26));
+        cutSlider.setBounds(area.removeFromTop(34));
         area.removeFromTop(5);
         enableToggle.setBounds(area.removeFromTop(26));
         note.setBounds(area.removeFromTop(26));
@@ -911,7 +911,7 @@ public:
         note.setFont(juce::FontOptions(10.0f));
         note.setColour(juce::Label::textColourId, juce::Colour(153, 169, 187));
         addAndMakeVisible(note);
-        setSize(500, 325);
+        setSize(500, 280);
     }
 
     void paint(juce::Graphics& g) override
@@ -931,10 +931,10 @@ public:
         description.setBounds(area.removeFromTop(30));
         area.removeFromTop(5);
         warmthLabel.setBounds(area.removeFromTop(18));
-        warmthSlider.setBounds(area.removeFromTop(26));
+        warmthSlider.setBounds(area.removeFromTop(34));
         area.removeFromTop(4);
         bodyLabel.setBounds(area.removeFromTop(18));
-        bodySlider.setBounds(area.removeFromTop(26));
+        bodySlider.setBounds(area.removeFromTop(34));
         area.removeFromTop(5);
         enableToggle.setBounds(area.removeFromTop(26));
         note.setBounds(area.removeFromTop(30));
@@ -1020,7 +1020,7 @@ public:
         note.setFont(juce::FontOptions(10.0f));
         note.setColour(juce::Label::textColourId, juce::Colour(153, 169, 187));
         addAndMakeVisible(note);
-        setSize(500, 325);
+        setSize(500, 280);
     }
 
     void paint(juce::Graphics& g) override
@@ -1040,10 +1040,10 @@ public:
         description.setBounds(area.removeFromTop(30));
         area.removeFromTop(5);
         clarityLabel.setBounds(area.removeFromTop(18));
-        claritySlider.setBounds(area.removeFromTop(26));
+        claritySlider.setBounds(area.removeFromTop(34));
         area.removeFromTop(4);
         airLabel.setBounds(area.removeFromTop(18));
-        airSlider.setBounds(area.removeFromTop(26));
+        airSlider.setBounds(area.removeFromTop(34));
         area.removeFromTop(5);
         enableToggle.setBounds(area.removeFromTop(26));
         note.setBounds(area.removeFromTop(30));
@@ -1131,7 +1131,7 @@ public:
         note.setFont(juce::FontOptions(10.0f));
         note.setColour(juce::Label::textColourId, juce::Colour(153, 169, 187));
         addAndMakeVisible(note);
-        setSize(500, 325);
+        setSize(500, 280);
     }
 
     void paint(juce::Graphics& g) override
@@ -1151,10 +1151,10 @@ public:
         description.setBounds(area.removeFromTop(30));
         area.removeFromTop(5);
         sensitivityLabel.setBounds(area.removeFromTop(18));
-        sensitivitySlider.setBounds(area.removeFromTop(26));
+        sensitivitySlider.setBounds(area.removeFromTop(34));
         area.removeFromTop(4);
         reductionLabel.setBounds(area.removeFromTop(18));
-        reductionSlider.setBounds(area.removeFromTop(26));
+        reductionSlider.setBounds(area.removeFromTop(34));
         area.removeFromTop(5);
         enableToggle.setBounds(area.removeFromTop(26));
         note.setBounds(area.removeFromTop(30));
@@ -1243,7 +1243,7 @@ public:
         note.setFont(juce::FontOptions(10.0f));
         note.setColour(juce::Label::textColourId, juce::Colour(153, 169, 187));
         addAndMakeVisible(note);
-        setSize(500, 325);
+        setSize(500, 280);
     }
 
     void paint(juce::Graphics& g) override
@@ -1263,10 +1263,10 @@ public:
         description.setBounds(area.removeFromTop(30));
         area.removeFromTop(5);
         amountLabel.setBounds(area.removeFromTop(18));
-        amountSlider.setBounds(area.removeFromTop(26));
+        amountSlider.setBounds(area.removeFromTop(34));
         area.removeFromTop(4);
         mixLabel.setBounds(area.removeFromTop(18));
-        mixSlider.setBounds(area.removeFromTop(26));
+        mixSlider.setBounds(area.removeFromTop(34));
         area.removeFromTop(5);
         enableToggle.setBounds(area.removeFromTop(26));
         note.setBounds(area.removeFromTop(30));
@@ -1357,7 +1357,7 @@ public:
         note.setFont(juce::FontOptions(10.0f));
         note.setColour(juce::Label::textColourId, juce::Colour(153, 169, 187));
         addAndMakeVisible(note);
-        setSize(500, 325);
+        setSize(500, 280);
     }
 
     void paint(juce::Graphics& g) override
@@ -1377,10 +1377,10 @@ public:
         description.setBounds(area.removeFromTop(30));
         area.removeFromTop(5);
         sensitivityLabel.setBounds(area.removeFromTop(18));
-        sensitivitySlider.setBounds(area.removeFromTop(26));
+        sensitivitySlider.setBounds(area.removeFromTop(34));
         area.removeFromTop(4);
         intensityLabel.setBounds(area.removeFromTop(18));
-        intensitySlider.setBounds(area.removeFromTop(26));
+        intensitySlider.setBounds(area.removeFromTop(34));
         area.removeFromTop(5);
         enableToggle.setBounds(area.removeFromTop(26));
         note.setBounds(area.removeFromTop(30));
@@ -1469,7 +1469,7 @@ public:
         note.setFont(juce::FontOptions(10.0f));
         note.setColour(juce::Label::textColourId, juce::Colour(153, 169, 187));
         addAndMakeVisible(note);
-        setSize(500, 325);
+        setSize(500, 280);
     }
 
     void paint(juce::Graphics& g) override
@@ -1489,10 +1489,10 @@ public:
         description.setBounds(area.removeFromTop(30));
         area.removeFromTop(5);
         ceilingLabel.setBounds(area.removeFromTop(18));
-        ceilingSlider.setBounds(area.removeFromTop(26));
+        ceilingSlider.setBounds(area.removeFromTop(34));
         area.removeFromTop(4);
         releaseLabel.setBounds(area.removeFromTop(18));
-        releaseSlider.setBounds(area.removeFromTop(26));
+        releaseSlider.setBounds(area.removeFromTop(34));
         area.removeFromTop(5);
         enableToggle.setBounds(area.removeFromTop(26));
         note.setBounds(area.removeFromTop(26));
