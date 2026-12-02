@@ -565,7 +565,7 @@ private:
     std::atomic<float> reverbMixPercent { 20.0f };
     std::atomic<float> reverbRoomPercent { 50.0f };
     std::atomic<float> reverbTimeSeconds { 1.8f };
-    std::atomic<int> reverbStyle { 0 }; // 0 Room, 1 Hall, 2 Plate, 3 Studio
+    std::atomic<int> reverbStyle { 0 }; // Room, Hall, Plate, Chamber, Spring, Studio, Vocal Studio, Warm Hall, Large Hall, Blend
     std::atomic<float> reverbDampingPercent { 48.0f };
     std::atomic<float> reverbWidthPercent { 88.0f };
     juce::Reverb reverb;
