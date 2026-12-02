@@ -3918,7 +3918,7 @@ namespace
                 "INPUT 1 và INPUT 2 thu độc lập. INPUT 2 có thể chọn Mic 2, Stereo Mix, "
                 "Virtual Audio hoặc thiết bị thu khác. OUTPUT 1 là Main; OUTPUT 2 là Monitor."),
                 juce::dontSendNotification);
-            info.setFont(juce::FontOptions(13.0f));
+            info.setFont(juce::FontOptions(11.0f));
             info.setColour(juce::Label::textColourId, juce::Colour(190, 205, 220));
             info.setJustificationType(juce::Justification::centredLeft);
             content.addAndMakeVisible(info);
@@ -3940,18 +3940,18 @@ namespace
             for (auto* label : { &inputHeading, &input2Heading, &mainOutputHeading,
                                  &monitorHeading, &mixHeading })
             {
-                label->setFont(juce::FontOptions(12.0f, juce::Font::bold));
+                label->setFont(juce::FontOptions(10.5f, juce::Font::bold));
                 label->setColour(juce::Label::textColourId, juce::Colour(94, 196, 235));
                 content.addAndMakeVisible(*label);
             }
 
-            input2Info.setFont(juce::FontOptions(12.0f));
+            input2Info.setFont(juce::FontOptions(10.5f));
             input2Info.setColour(juce::Label::textColourId, juce::Colour(174, 184, 197));
             input2Info.setJustificationType(juce::Justification::centredLeft);
             input2Info.setMinimumHorizontalScale(0.85f);
             content.addAndMakeVisible(input2Info);
 
-            mainOutputInfo.setFont(juce::FontOptions(12.0f));
+            mainOutputInfo.setFont(juce::FontOptions(10.5f));
             mainOutputInfo.setColour(juce::Label::textColourId, juce::Colour(220, 230, 240));
             mainOutputInfo.setJustificationType(juce::Justification::centredLeft);
             content.addAndMakeVisible(mainOutputInfo);
@@ -3961,7 +3961,7 @@ namespace
             content.addAndMakeVisible(monitorSelector);
 
             input2GainSlider.setSliderStyle(juce::Slider::LinearHorizontal);
-            input2GainSlider.setTextBoxStyle(juce::Slider::TextBoxRight, false, 68, 22);
+            input2GainSlider.setTextBoxStyle(juce::Slider::TextBoxRight, false, 54, 18);
             input2GainSlider.setRange(-60.0, 12.0, 0.5);
             input2GainSlider.setValue(juce::Decibels::gainToDecibels(
                 input2GainParameter.load(), -60.0f), juce::dontSendNotification);
@@ -3995,7 +3995,7 @@ namespace
             startTimerHz(20);
 
             monitorMixSlider.setSliderStyle(juce::Slider::LinearHorizontal);
-            monitorMixSlider.setTextBoxStyle(juce::Slider::TextBoxRight, false, 68, 24);
+            monitorMixSlider.setTextBoxStyle(juce::Slider::TextBoxRight, false, 54, 18);
             monitorMixSlider.setRange(-60.0, 6.0, 0.5);
             monitorMixSlider.setValue(juce::Decibels::gainToDecibels(
                 monitorGainParameter.load(), -60.0f), juce::dontSendNotification);
@@ -4011,40 +4011,40 @@ namespace
                     (float)monitorMixSlider.getValue()));
             };
             content.addAndMakeVisible(monitorMixSlider);
-            content.setSize(610, 770);
-            setSize(650, 680);
+            content.setSize(500, 625);
+            setSize(540, 500);
         }
 
         void resized() override
         {
-            viewport.setBounds(getLocalBounds().reduced(8));
-            auto area = content.getLocalBounds().reduced(12);
-            info.setBounds(area.removeFromTop(46));
-            area.removeFromTop(5);
+            viewport.setBounds(getLocalBounds().reduced(6));
+            auto area = content.getLocalBounds().reduced(8);
+            info.setBounds(area.removeFromTop(34));
+            area.removeFromTop(2);
 
-            inputHeading.setBounds(area.removeFromTop(20));
-            mainSelector.setBounds(area.removeFromTop(145));
-            area.removeFromTop(5);
+            inputHeading.setBounds(area.removeFromTop(17));
+            mainSelector.setBounds(area.removeFromTop(105));
+            area.removeFromTop(2);
 
-            input2Heading.setBounds(area.removeFromTop(20));
-            input2Info.setBounds(area.removeFromTop(28));
-            input2Selector.setBounds(area.removeFromTop(135));
-            auto input2Controls = area.removeFromTop(34);
-            input2MuteButton.setBounds(input2Controls.removeFromLeft(145));
+            input2Heading.setBounds(area.removeFromTop(17));
+            input2Info.setBounds(area.removeFromTop(22));
+            input2Selector.setBounds(area.removeFromTop(100));
+            auto input2Controls = area.removeFromTop(28);
+            input2MuteButton.setBounds(input2Controls.removeFromLeft(118));
             input2GainSlider.setBounds(input2Controls);
-            input2Meter.setBounds(area.removeFromTop(22));
-            area.removeFromTop(5);
+            input2Meter.setBounds(area.removeFromTop(16));
+            area.removeFromTop(2);
 
-            mainOutputHeading.setBounds(area.removeFromTop(20));
-            mainOutputInfo.setBounds(area.removeFromTop(28));
-            area.removeFromTop(5);
+            mainOutputHeading.setBounds(area.removeFromTop(17));
+            mainOutputInfo.setBounds(area.removeFromTop(22));
+            area.removeFromTop(2);
 
-            monitorHeading.setBounds(area.removeFromTop(20));
-            monitorSelector.setBounds(area.removeFromTop(145));
-            area.removeFromTop(5);
+            monitorHeading.setBounds(area.removeFromTop(17));
+            monitorSelector.setBounds(area.removeFromTop(105));
+            area.removeFromTop(2);
 
-            mixHeading.setBounds(area.removeFromTop(20));
-            monitorMixSlider.setBounds(area.removeFromTop(34));
+            mixHeading.setBounds(area.removeFromTop(17));
+            monitorMixSlider.setBounds(area.removeFromTop(28));
         }
 
     private:
