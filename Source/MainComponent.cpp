@@ -2987,26 +2987,31 @@ void MainComponent::resized()
         control->slider.setVisible(false);
     }
 
-    // Echo has its own panel, switch and three dedicated controls.
+    // Echo uses the same label, knob sizing and three-column layout as Vocal Enhancement.
     {
-        auto a = panels[6].reduced(9);
+        auto a = panels[6].reduced(8);
         echoEnabledToggle.setBounds(a.getRight() - 42, a.getY() + 4, 38, 18);
 
         juce::Label* echoLabels[] { &echoMixLabel, &echoDelayLabel, &echoFeedbackLabel };
         juce::Slider* echoSliders[] { &echoMixSlider, &echoDelaySlider, &echoFeedbackSlider };
+        const int contentTop = a.getY() + 30;
+        const int contentBottom = a.getBottom() - 4;
+        const int contentHeight = juce::jmax(24, contentBottom - contentTop);
         const int slotW = a.getWidth() / 3;
-        const int labelY = a.getY() + 34;
-        const int controlTop = labelY + 13;
-        const int available = juce::jmax(32, a.getBottom() - controlTop - 4);
-        const int knobSize = juce::jlimit(30, 36,
-            juce::jmin(slotW - 8, available - 30));
+        const int slotH = contentHeight;
+        const int labelHeight = 15;
+        const int maxKnobByHeight = slotH - labelHeight - 20;
+        const int maxKnobByWidth = slotW - 8;
+        const int knobSize = juce::jlimit(34, 58,
+            juce::jmin(maxKnobByWidth, maxKnobByHeight));
+
         for (int i = 0; i < 3; ++i)
         {
             const int x = a.getX() + i * slotW;
-            echoLabels[i]->setFont(juce::FontOptions(9.0f, juce::Font::bold));
-            echoLabels[i]->setBounds(x, labelY, slotW, 13);
+            echoLabels[i]->setFont(juce::FontOptions(9.5f, juce::Font::bold));
+            echoLabels[i]->setBounds(x, contentTop, slotW, labelHeight);
             echoSliders[i]->setBounds(x + (slotW - knobSize) / 2,
-                                      controlTop, knobSize, knobSize + 20);
+                                      contentTop + labelHeight, knobSize, knobSize + 20);
         }
     }
 
