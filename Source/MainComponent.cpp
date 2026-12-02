@@ -1550,7 +1550,7 @@ public:
         title.setColour(juce::Label::textColourId, juce::Colour(235, 243, 252));
         addAndMakeVisible(title);
 
-        description.setText("This module has its own window. Audio processing and controls are not connected yet.",
+        description.setText(juce::String::fromUTF8("Mô-đun này có cửa sổ điều khiển riêng. Chức năng xử lý âm thanh và các nút điều khiển hiện chưa được kết nối."),
                             juce::dontSendNotification);
         description.setFont(juce::FontOptions(14.0f));
         description.setColour(juce::Label::textColourId, juce::Colour(153, 169, 187));
