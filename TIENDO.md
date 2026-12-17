@@ -697,3 +697,15 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - Khi bật Monitor mà chưa chọn/không còn thiết bị Monitor đang mở, công tắc tự trở về TẮT và báo rõ cần chọn thiết bị. Khi tắt Monitor, Main Output tiếp tục hoạt động.
 - Chỉ thay đổi giao diện, trạng thái khởi tạo và kiểm tra điều kiện bật Monitor; không bổ sung capture nhạc nền, không thay thuật toán Vocal DSP hoặc Main Mix.
 - Chưa build/runtime test trên Windows. Cần kiểm tra: khởi động không phát ra Soundbar ngoài ý muốn; chọn tai nghe ở OUTPUT 2 rồi bật Monitor; đổi OUTPUT 1 không làm đổi OUTPUT 2; tắt Monitor nhưng Main Output vẫn phát.
+
+
+## 17/12/2026 – Thiết kế lại giao diện cửa sổ chính theo phong cách thiết bị audio chuyên nghiệp
+- Sao lưu nguyên trạng `Source/MainComponent.h`, `Source/MainComponent.cpp` và `TIENDO.md` tại `Backups/ModernRedesign_20261217/`.
+- Làm mới bảng màu nền graphite/obsidian, bổ sung nền tối có ánh sáng sân khấu mờ (ambient glow) và vignette mềm.
+- Vẽ lại panel theo phong cách chassis kim loại xước: viền kim loại gradient, đường sáng cạnh trên, header ribbon có vạch nhấn phát sáng và đèn báo trạng thái có quầng sáng.
+- Vẽ lại núm xoay: bóng đổ nhiều lớp, bezel kim loại bạc, thang chia khắc, cung giá trị phát sáng, mặt núm xoay có lớp highlight và vòng khía đồng tâm.
+- Vẽ lại công tắc gạt dạng pill có glow khi bật, nút bấm có hiệu ứng bóng và viền sáng khi rê chuột.
+- Thêm LookAndFeel riêng cho hộp chọn (ComboBox) với nền gradient tối, viền phát sáng khi có focus và mũi tên cyan.
+- Vẽ lại header (logo micro trong huy hiệu bo góc) và footer (docking bay tối với viền sáng).
+- Không thay đổi DSP, tham số, preset, audio callback, bố cục hay routing.
+- Kết quả build và việc kiểm tra hiển thị thực tế trên Windows được ghi nhận riêng bên dưới.
