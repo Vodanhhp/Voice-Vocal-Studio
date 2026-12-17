@@ -4,16 +4,16 @@
 
 namespace
 {
-    const juce::Colour bgTop { 23, 30, 42 };
-    const juce::Colour bgBottom { 7, 10, 16 };
-    const juce::Colour panelTop { 31, 42, 57 };
-    const juce::Colour panelBottom { 13, 19, 28 };
-    const juce::Colour edge { 74, 94, 116 };
-    const juce::Colour bright { 235, 243, 252 };
-    const juce::Colour muted { 153, 169, 187 };
-    const juce::Colour blue { 28, 164, 255 };
-    const juce::Colour cyan { 50, 213, 255 };
-    const juce::Colour green { 46, 220, 113 };
+    const juce::Colour bgTop { 15, 21, 32 };
+    const juce::Colour bgBottom { 4, 7, 12 };
+    const juce::Colour panelTop { 38, 50, 66 };
+    const juce::Colour panelBottom { 11, 17, 26 };
+    const juce::Colour edge { 86, 110, 136 };
+    const juce::Colour bright { 240, 246, 253 };
+    const juce::Colour muted { 148, 166, 186 };
+    const juce::Colour blue { 36, 144, 255 };
+    const juce::Colour cyan { 62, 220, 255 };
+    const juce::Colour green { 54, 226, 148 };
 
     void drawPanel(juce::Graphics& g, juce::Rectangle<int> area,
                    const juce::String& title, juce::Colour accent = cyan)
@@ -22,51 +22,97 @@ namespace
         if (r.getWidth() < 24.0f || r.getHeight() < 44.0f)
             return;
 
-        // Deep graphite chassis with a restrained metallic edge.
-        g.setColour(juce::Colour(0, 0, 0).withAlpha(0.62f));
-        g.fillRoundedRectangle(r.translated(0.0f, 4.0f), 10.0f);
+        const float corner = 14.0f;
+
+        // Soft ambient drop shadow below the chassis.
+        for (int i = 0; i < 4; ++i)
+        {
+            g.setColour(juce::Colour(0, 0, 0).withAlpha(0.18f - 0.035f * (float)i));
+            g.fillRoundedRectangle(r.translated(0.0f, 3.0f + (float)i).expanded((float)i * 1.5f),
+                                   corner + (float)i);
+        }
+
+        // Brushed graphite chassis with a gentle diagonal sheen.
+        g.setGradientFill(juce::ColourGradient(
+            juce::Colour(38, 50, 66), r.getX(), r.getY(),
+            juce::Colour(10, 15, 23), r.getRight(), r.getBottom(), false));
+        g.fillRoundedRectangle(r, corner);
 
         g.setGradientFill(juce::ColourGradient(
-            juce::Colour(39, 50, 65), r.getX(), r.getY(),
-            juce::Colour(12, 18, 27), r.getX() + 18.0f, r.getBottom(), false));
-        g.fillRoundedRectangle(r, 10.0f);
+            juce::Colours::white.withAlpha(0.06f), r.getX(), r.getY(),
+            juce::Colours::white.withAlpha(0.0f),
+            r.getX() + r.getWidth() * 0.35f, r.getY() + r.getHeight() * 0.60f, false));
+        g.fillRoundedRectangle(r.reduced(1.0f), corner - 1.0f);
 
-        // Outer rim and recessed inner seam.
-        g.setColour(juce::Colour(105, 128, 151).withAlpha(0.72f));
-        g.drawRoundedRectangle(r.reduced(0.7f), 10.0f, 1.15f);
-        g.setColour(juce::Colour(3, 8, 14).withAlpha(0.95f));
-        g.drawRoundedRectangle(r.reduced(3.0f), 8.0f, 1.0f);
+        // Fine horizontal brushed-metal lines.
+        {
+            juce::Graphics::ScopedSaveState saved(g);
+            juce::Path clip;
+            clip.addRoundedRectangle(r.reduced(1.5f), corner - 1.5f);
+            g.reduceClipRegion(clip);
+            int lineIndex = 0;
+            for (float y = r.getY() + 4.0f; y < r.getBottom(); y += 3.0f, ++lineIndex)
+            {
+                g.setColour(juce::Colours::white.withAlpha((lineIndex % 3) == 0 ? 0.020f : 0.010f));
+                g.drawHorizontalLine((int)y, r.getX(), r.getRight());
+            }
+        }
 
-        // Header fascia, with a narrow accent rail instead of large neon blocks.
-        auto header = juce::Rectangle<float>(r.getX() + 2.0f, r.getY() + 2.0f,
-                                              r.getWidth() - 4.0f, 27.0f);
+        // Outer machined rim and deep inner seam.
         g.setGradientFill(juce::ColourGradient(
-            juce::Colour(30, 42, 57), header.getX(), header.getY(),
-            juce::Colour(17, 25, 36), header.getX(), header.getBottom(), false));
-        g.fillRoundedRectangle(header, 7.0f);
-        g.setColour(accent.withAlpha(0.9f));
-        g.fillRoundedRectangle(r.getX() + 9.0f, r.getY() + 7.0f, 3.0f, 14.0f, 1.4f);
+            juce::Colour(172, 194, 216).withAlpha(0.85f), r.getX(), r.getY(),
+            juce::Colour(60, 78, 98).withAlpha(0.62f), r.getX(), r.getBottom(), false));
+        g.drawRoundedRectangle(r.reduced(0.6f), corner, 1.3f);
+        g.setColour(juce::Colour(2, 5, 10).withAlpha(0.92f));
+        g.drawRoundedRectangle(r.reduced(2.6f), corner - 2.0f, 1.0f);
+        g.setColour(juce::Colours::white.withAlpha(0.10f));
+        g.drawHorizontalLine((int)r.getY() + 2, r.getX() + corner, r.getRight() - corner);
 
+        // Header fascia ribbon.
+        const float headerHeight = 28.0f;
+        auto header = juce::Rectangle<float>(r.getX() + 3.0f, r.getY() + 3.0f,
+                                              r.getWidth() - 6.0f, headerHeight);
+        g.setGradientFill(juce::ColourGradient(
+            accent.withAlpha(0.14f).overlaidWith(juce::Colour(40, 54, 72)),
+            header.getX(), header.getY(),
+            juce::Colour(13, 20, 30), header.getX(), header.getBottom(), false));
+        g.fillRoundedRectangle(header, corner - 4.0f);
+        g.setColour(juce::Colours::white.withAlpha(0.06f));
+        g.drawHorizontalLine((int)header.getY() + 1, header.getX() + 8.0f, header.getRight() - 8.0f);
+
+        // Glowing accent rail at the left of the header.
+        const juce::Rectangle<float> rail(r.getX() + 10.0f, r.getY() + 9.0f, 3.0f, 16.0f);
+        g.setColour(accent.withAlpha(0.22f));
+        g.fillRoundedRectangle(rail.expanded(3.0f, 2.0f), 4.0f);
+        g.setColour(accent);
+        g.fillRoundedRectangle(rail, 1.5f);
+
+        // Title.
         const float titleFont = r.getWidth() < 230.0f ? 10.5f : 12.0f;
-        g.setColour(juce::Colour(242, 247, 252));
+        g.setColour(juce::Colour(243, 248, 254));
         g.setFont(juce::FontOptions(titleFont, juce::Font::bold));
-        g.drawFittedText(title, area.getX() + 18, area.getY() + 3,
-                         juce::jmax(24, area.getWidth() - 60), 21,
+        g.drawFittedText(title, area.getX() + 20, area.getY() + 4,
+                         juce::jmax(24, area.getWidth() - 64), 22,
                          juce::Justification::centredLeft, 1, 0.72f);
 
-        // Compact status jewel and separator.
+        // Status jewel with soft halo.
         const float jewelX = r.getRight() - 20.0f;
-        const float jewelY = r.getY() + 15.5f;
-        g.setColour(accent.withAlpha(0.16f));
-        g.fillEllipse(jewelX - 5.5f, jewelY - 5.5f, 11.0f, 11.0f);
-        g.setColour(accent.withAlpha(0.95f));
-        g.fillEllipse(jewelX - 2.0f, jewelY - 2.0f, 4.0f, 4.0f);
+        const float jewelY = r.getY() + 16.5f;
+        g.setColour(accent.withAlpha(0.10f));
+        g.fillEllipse(jewelX - 8.0f, jewelY - 8.0f, 16.0f, 16.0f);
+        g.setColour(accent.withAlpha(0.24f));
+        g.fillEllipse(jewelX - 5.0f, jewelY - 5.0f, 10.0f, 10.0f);
+        g.setColour(accent);
+        g.fillEllipse(jewelX - 2.2f, jewelY - 2.2f, 4.4f, 4.4f);
+        g.setColour(juce::Colours::white.withAlpha(0.55f));
+        g.fillEllipse(jewelX - 1.2f, jewelY - 1.6f, 1.6f, 1.6f);
 
-        g.setColour(juce::Colour(100, 121, 143).withAlpha(0.42f));
-        g.drawHorizontalLine((int)(r.getY() + 30.0f), r.getX() + 10.0f, r.getRight() - 10.0f);
+        // Divider under header.
+        g.setColour(juce::Colour(104, 128, 152).withAlpha(0.38f));
+        g.drawHorizontalLine((int)(r.getY() + 31.0f), r.getX() + 10.0f, r.getRight() - 10.0f);
 
-        // Four subtle fasteners make the panel read as a physical studio unit.
-        const float screwInset = 7.0f;
+        // Small recessed corner fasteners.
+        const float screwInset = 7.5f;
         const juce::Point<float> screws[] {
             { r.getX() + screwInset, r.getY() + screwInset },
             { r.getRight() - screwInset, r.getY() + screwInset },
@@ -75,10 +121,12 @@ namespace
         };
         for (const auto& p : screws)
         {
-            g.setColour(juce::Colour(5, 10, 16).withAlpha(0.9f));
-            g.fillEllipse(p.x - 2.0f, p.y - 2.0f, 4.0f, 4.0f);
-            g.setColour(juce::Colour(119, 139, 158).withAlpha(0.72f));
-            g.drawLine(p.x - 1.0f, p.y, p.x + 1.0f, p.y, 0.7f);
+            g.setColour(juce::Colour(4, 8, 14).withAlpha(0.85f));
+            g.fillEllipse(p.x - 2.1f, p.y - 2.1f, 4.2f, 4.2f);
+            g.setColour(juce::Colour(140, 160, 180).withAlpha(0.55f));
+            g.drawEllipse(p.x - 2.1f, p.y - 2.1f, 4.2f, 4.2f, 0.6f);
+            g.setColour(juce::Colour(150, 170, 190).withAlpha(0.58f));
+            g.drawLine(p.x - 1.1f, p.y, p.x + 1.1f, p.y, 0.6f);
         }
     }
 

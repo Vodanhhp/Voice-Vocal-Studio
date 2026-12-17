@@ -36,6 +36,15 @@ public:
                         bool shouldDrawButtonAsDown) override;
 };
 
+class StudioComboBoxLookAndFeel : public juce::LookAndFeel_V4
+{
+public:
+    void drawComboBox(juce::Graphics& g, int width, int height, bool isButtonDown,
+                      int buttonX, int buttonY, int buttonW, int buttonH,
+                      juce::ComboBox& box) override;
+    juce::Font getComboBoxFont(juce::ComboBox&) override;
+};
+
 class MainComponent : public juce::AudioAppComponent, private juce::Timer
 {
 public:
@@ -495,6 +504,7 @@ private:
 
     StudioToggleLookAndFeel toggleLookAndFeel;
     StudioButtonLookAndFeel buttonLookAndFeel;
+    StudioComboBoxLookAndFeel comboLookAndFeel;
     std::array<std::vector<std::unique_ptr<ParameterControl>>, 8> groups;
     std::array<juce::ToggleButton, 8> groupToggles {
         juce::ToggleButton(juce::String::fromUTF8("BẬT")), juce::ToggleButton(juce::String::fromUTF8("BẬT")),
