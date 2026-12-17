@@ -708,4 +708,5 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - Thêm LookAndFeel riêng cho hộp chọn (ComboBox) với nền gradient tối, viền phát sáng khi có focus và mũi tên cyan.
 - Vẽ lại header (logo micro trong huy hiệu bo góc) và footer (docking bay tối với viền sáng).
 - Không thay đổi DSP, tham số, preset, audio callback, bố cục hay routing.
-- Kết quả build và việc kiểm tra hiển thị thực tế trên Windows được ghi nhận riêng bên dưới.
+- Kết quả build: `MSBuild` cấu hình Release x64 thành công ngày 17/12/2026, tạo `Builds/VisualStudio2026/x64/Release/App/VoiceVocalStudio.exe`.
+- Chưa chạy thử giao diện trên màn hình thực tế; cần người dùng mở ứng dụng và kiểm tra bố cục, màu sắc, độ vừa chữ tiếng Việt.
