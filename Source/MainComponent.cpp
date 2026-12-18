@@ -2147,9 +2147,9 @@ void StudioComboBoxLookAndFeel::drawComboBox(
     if (r.getWidth() < 6.0f || r.getHeight() < 6.0f)
         return;
 
-    const float corner = juce::jmin(12.0f, r.getHeight() * 0.5f);
-    g.setColour(juce::Colour(0, 0, 0).withAlpha(0.30f));
-    g.fillRoundedRectangle(r.translated(0.0f, 1.5f), corner);
+    const float corner = juce::jmin(8.0f, r.getHeight() * 0.5f);
+    g.setColour(juce::Colour(0, 0, 0).withAlpha(0.22f));
+    g.fillRoundedRectangle(r.translated(0.0f, 1.0f), corner);
 
     g.setGradientFill(juce::ColourGradient(
         isButtonDown ? juce::Colour(36, 32, 76) : juce::Colour(50, 45, 104),
@@ -3954,9 +3954,9 @@ void MainComponent::resized()
         const int selectorW = juce::jmin(150, a.getWidth() * 56 / 100);
         const int advancedW = 78;
         const int toolbarGap = 5;
-        reverbTypeSelector.setBounds(a.getX() + 2, toolbarY, selectorW, 19);
+        reverbTypeSelector.setBounds(a.getX() + 2, toolbarY, selectorW, 18);
         reverbAdvancedButton.setBounds(a.getX() + 2 + selectorW + toolbarGap,
-                                       toolbarY, advancedW, 19);
+                                       toolbarY, advancedW, 18);
 
         const int slotW = a.getWidth() / 3;
         const int labelY = a.getY() + 58;
@@ -4019,14 +4019,21 @@ void MainComponent::resized()
     statusLabel.setBounds(18, footerTop + 48, w - 36, 16);
 }
 
+void MainComponent::mouseDown(const juce::MouseEvent& e)
+{
+    if (auto* rw = dynamic_cast<juce::ResizableWindow*>(getTopLevelComponent()))
+    {
+        dragStartWindowPos = rw->getBounds().getTopLeft();
+        dragStartMousePos = e.getScreenPosition();
+    }
+}
+
 void MainComponent::mouseDrag(const juce::MouseEvent& e)
 {
     if (auto* rw = dynamic_cast<juce::ResizableWindow*>(getTopLevelComponent()))
     {
-        const auto screenPos = e.getScreenPosition();
-        const auto startScreenPos = e.getMouseDownScreenPosition();
-        rw->setTopLeftPosition(rw->getX() + (screenPos.x - startScreenPos.x),
-                               rw->getY() + (screenPos.y - startScreenPos.y));
+        const auto delta = e.getScreenPosition() - dragStartMousePos;
+        rw->setTopLeftPosition(dragStartWindowPos + delta);
     }
 }
 

@@ -746,6 +746,8 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - File chạy: Builds\VisualStudio2026\x64\Release\App\VoiceVocalStudio.exe
 
 ## 18/12/2026
+- Đóng gói installer: Installer/Output/VoiceVocalStudio_Setup.exe (Inno Setup 7).
+- Thêm kéo thả cửa sổ chính bằng chuột (mouseDrag di chuyển cửa sổ).
 - Bỏ thanh tiêu đề cửa sổ chính (title bar height 0), giữ nút cực tiểu và tắt X tùy chỉnh.
 - Các cửa sổ phụ (cài đặt, module) chỉ còn nút tắt X (useNativeTitleBar false).
 - Đổi kiểu vẽ: núm xoay vành xanh đầy đủ, LED sáng hơn, EQ dày hơn, panel/nút về tông xanh.

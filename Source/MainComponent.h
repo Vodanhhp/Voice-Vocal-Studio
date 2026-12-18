@@ -53,6 +53,7 @@ public:
 
     void paint(juce::Graphics&) override;
     void resized() override;
+    void mouseDown(const juce::MouseEvent& e) override;
     void mouseDrag(const juce::MouseEvent& e) override;
     void prepareToPlay(int samplesPerBlockExpected, double sampleRate) override;
     void getNextAudioBlock(const juce::AudioSourceChannelInfo& bufferToFill) override;
@@ -492,6 +493,8 @@ private:
     juce::Label deviceLabel;
     juce::TextButton windowMinButton { "_" };
     juce::TextButton windowCloseButton { "X" };
+    juce::Point<int> dragStartWindowPos;
+    juce::Point<int> dragStartMousePos;
     juce::ComboBox deviceSelector;
     juce::ComboBox reverbTypeSelector;
     juce::TextButton reverbAdvancedButton { juce::String::fromUTF8("NÂNG CAO") };
