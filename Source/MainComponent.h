@@ -53,6 +53,7 @@ public:
 
     void paint(juce::Graphics&) override;
     void resized() override;
+    void mouseDrag(const juce::MouseEvent& e) override;
     void prepareToPlay(int samplesPerBlockExpected, double sampleRate) override;
     void getNextAudioBlock(const juce::AudioSourceChannelInfo& bufferToFill) override;
     void releaseResources() override;
@@ -489,6 +490,8 @@ private:
     juce::Label titleLabel;
     juce::Label subtitleLabel;
     juce::Label deviceLabel;
+    juce::TextButton windowMinButton { "_" };
+    juce::TextButton windowCloseButton { "X" };
     juce::ComboBox deviceSelector;
     juce::ComboBox reverbTypeSelector;
     juce::TextButton reverbAdvancedButton { juce::String::fromUTF8("NÂNG CAO") };
@@ -515,10 +518,10 @@ private:
 
     juce::ToggleButton monitorToggle { juce::String::fromUTF8("THEO DÕI ÂM THANH: BẬT") };
     juce::TextButton processButton { juce::String::fromUTF8("BẬT XỬ LÝ") };
-    juce::TextButton bypassButton { juce::String::fromUTF8("BỎ QUA") };
-    juce::TextButton resetButton { juce::String::fromUTF8("ĐẶT LẠI") };
-    juce::TextButton settingsButton { juce::String::fromUTF8("CÀI ĐẶT") };
-    juce::TextButton aboutButton { juce::String::fromUTF8("GIỚI THIỆU") };
+    juce::TextButton bypassButton { juce::String::fromUTF8("Bypass") };
+    juce::TextButton resetButton { juce::String::fromUTF8("Reset") };
+    juce::TextButton settingsButton { juce::String::fromUTF8("Cài đặt") };
+    juce::TextButton aboutButton { juce::String::fromUTF8("Giới thiệu") };
     juce::TextButton pitchCorrectionButton { "AUTOTUNE" };
     juce::TextButton vocalLevelingButton { "VOCAL LEVELING" };
     juce::TextButton vocalLimiterButton { "VOCAL LIMITER" };
@@ -527,7 +530,7 @@ private:
     juce::TextButton vocalClarityButton { "VOCAL CLARITY" };
     juce::TextButton breathControlButton { "BREATH CONTROL" };
     juce::TextButton vocalExciterButton { "VOCAL EXCITER" };
-    juce::TextButton savePresetButton { juce::String::fromUTF8("LƯU CÀI ĐẶT") };
+    juce::TextButton savePresetButton { juce::String::fromUTF8("Lưu Preset") };
     juce::TextButton managePresetButton { juce::String::fromUTF8("QUẢN LÝ...") };
     juce::ComboBox presetSelector;
     std::unique_ptr<juce::FileChooser> presetFileChooser;

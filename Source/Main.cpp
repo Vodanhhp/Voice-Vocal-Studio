@@ -66,7 +66,7 @@ public:
         {
             // Use a compact JUCE title bar: no Windows frame and no maximise button.
             setUsingNativeTitleBar (false);
-            setTitleBarHeight (28);
+            setTitleBarHeight (0);
             // Khoa kich thuoc cua so chinh: khong cho keo gian giao dien.
             setResizable (false, false);
             setContentOwned (new MainComponent(), true);

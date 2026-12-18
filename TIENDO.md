@@ -710,3 +710,54 @@ Micro → Vang số (nếu có) → Mixer/Sound Card → Voice Vocal Studio → 
 - Không thay đổi DSP, tham số, preset, audio callback, bố cục hay routing.
 - Kết quả build: `MSBuild` cấu hình Release x64 thành công ngày 17/12/2026, tạo `Builds/VisualStudio2026/x64/Release/App/VoiceVocalStudio.exe`.
 - Chưa chạy thử giao diện trên màn hình thực tế; cần người dùng mở ứng dụng và kiểm tra bố cục, màu sắc, độ vừa chữ tiếng Việt.
+
+## 17/12/2026 – Thiết kế lại giao diện cửa sổ chính theo phong cách kính neon (Aurora Glass)
+- Sao lưu nguyên trạng `Source/MainComponent.cpp`, `Source/MainComponent.h` và `TIENDO.md` tại `Backups/AuroraGlass_20261217/`.
+- Đổi hẳn phong cách: nền tối tím-xanh với các mảng sáng aurora (tím, cyan, hồng) và vignette tối ở viền.
+- Panel chuyển sang dạng thẻ kính mờ bo tròn 18 px: viền sáng gradient, quầng màu theo từng panel, thanh nhấn màu ở đầu tiêu đề, đèn báo dạng quả cầu phát sáng; bỏ ốc vít và vân kim loại xước.
+- Mỗi panel có màu nhấn riêng: Input cyan, EQ tím, Compressor hồng, De-Esser cam, Voice Enhance xanh lá, Noise Gate xanh dương, Echo chàm, Reverb tím hồng.
+- Vẽ lại núm xoay: thân kính tối bóng, vòng cung giá trị gradient tím → cyan có quầng sáng, vạch chỉ trắng phát sáng ở đầu, tâm núm gradient.
+- Vẽ lại công tắc: dạng gạt phẳng, khi bật nền gradient tím → cyan, nút gạt trắng; khi tắt nền mờ viền nhạt.
+- Vẽ lại nút bấm: bo tròn dạng viên thuốc, gradient màu mới (tím, xanh, cam, ngọc), highlight kính ở nửa trên; hộp chọn dạng viên thuốc kính có viền cyan khi focus.
+- Vẽ lại header (huy hiệu gradient tím → cyan, logo micro trắng, sóng âm gradient) và footer (dock kính có đường viền trên gradient tím → cyan).
+- Đồ thị EQ, đồng hồ LED và thanh trượt Main Mix được đổi màu theo bảng màu mới.
+- Không thay đổi DSP, tham số, preset, audio callback, bố cục hay routing.
+- Kết quả build: `MSBuild` cấu hình Release x64 thành công ngày 17/12/2026, tạo `Builds/VisualStudio2026/x64/Release/App/VoiceVocalStudio.exe`.
+- Đã mở thử bản Release và chụp màn hình: giao diện mới hiển thị đúng, chữ tiếng Việt không bị cắt. Lưu ý: các bản exe cũ ở `Builds/VisualStudio2026/x64/Debug/App/` và `Installer/Payload/` vẫn là giao diện cũ.
+
+## 17/12/2026 – Đồng bộ giao diện Aurora Glass cho các cửa sổ con (AutoTune, Voice Leveling, Reverb nâng cao, Cài đặt âm thanh...)
+- Sao lưu nguyên trạng `Source/MainComponent.cpp`, `Source/MainComponent.h` và `TIENDO.md` tại `Backups/InnerWindowsGlass_20261217/`.
+- Thêm các hàm dùng chung trong `MainComponent.cpp`: `drawAuroraBackdrop` (nền tím-xanh có mảng sáng aurora và vignette), `drawGlassCard` (thẻ kính mờ có viền sáng, vạch nhấn màu, tiêu đề) và `drawModuleWindow` (nền + thẻ kính + dải tiêu đề cho cửa sổ mô-đun nhỏ).
+- Thêm `StudioDialogLookAndFeel` dùng chung cho các cửa sổ con: kế thừa kiểu núm xoay, nút bấm, hộp chọn của cửa sổ chính; vẽ mới công tắc dạng gạt (tím → cyan khi bật) và thanh trượt ngang (rãnh tối, phần đã chọn gradient tím → cyan, nút trượt trắng có quầng sáng); đặt màu nền cho popup menu, ô nhập liệu, thanh cuộn.
+- Gắn LookAndFeel mới cho toàn bộ cửa sổ con: Reverb nâng cao, AutoTune, Vocal Leveling, Vocal Limiter, Warmth & Body, Vocal Clarity, Breath Control, Vocal Exciter, Vocal Smooth, cửa sổ mô-đun chưa kết nối và Cài đặt thiết bị âm thanh.
+- Vẽ lại nền các cửa sổ con theo phong cách Aurora Glass; AutoTune dùng thêm hai thẻ kính cho khung Điều khiển và Phân tích cao độ, đổi màu đồ thị cao độ, bàn phím piano và thước cent theo bảng màu mới.
+- Đặt màu tối tím cho hộp thoại Giới thiệu, hộp thoại đổi tên cấu hình và menu popup của JUCE (qua LookAndFeel mặc định).
+- Không thay đổi DSP, tham số, preset, audio callback, bố cục hay routing.
+- Kết quả build: `MSBuild` cấu hình Release x64 thành công ngày 17/12/2026.
+- Đã mở thử và chụp màn hình các cửa sổ AutoTune, Vocal Leveling, Reverb nâng cao, Cài đặt thiết bị âm thanh và Giới thiệu: giao diện mới hiển thị đúng.
+- Ghi chú: cửa sổ AutoTune vốn đã thiếu một số nhãn và hai núm (Mức hiệu chỉnh, Tốc độ bắt nốt) từ trước vì các thành phần này chưa được thêm vào cửa sổ; không thuộc phạm vi thay đổi giao diện lần này.
+
+## 17/12/2026 – Restyle giao diện theo ảnh tham chiếu (tối xanh-đen, núm kim loại xanh)
+
+- Người dùng gửi ảnh giao diện mong muốn (Voice Vocal Studio tối xanh-đen, núm xoay kim loại xanh).
+- Đã đổi palette chính từ tím-xanh neon sang xanh-đen kim loại: bgTop/bgBottom, panelTop/panelBottom, edge, blue, cyan, violet, pink; cập nhật drawPanel, knob face, toggle, combo/popup, header paint.
+- Giữ nguyên bố cục, DSP, tham số, preset, audio callback, routing. Bố cục khác ảnh ở: EQ 7 dải (ảnh 5), bảng Echo (ảnh Tone Control), hàng nút module vẫn còn.
+- Build Release x64 thành công; đã mở bản mới và chụp màn hình xác nhận giao diện tối xanh-đen.
+- File chạy: Builds\VisualStudio2026\x64\Release\App\VoiceVocalStudio.exe
+
+## 18/12/2026
+- Bỏ thanh tiêu đề cửa sổ chính (title bar height 0), giữ nút cực tiểu và tắt X tùy chỉnh.
+- Các cửa sổ phụ (cài đặt, module) chỉ còn nút tắt X (useNativeTitleBar false).
+- Đổi kiểu vẽ: núm xoay vành xanh đầy đủ, LED sáng hơn, EQ dày hơn, panel/nút về tông xanh.
+- Đổi nhãn header/thanh công cụ gần ảnh: Thiết bị âm thanh, Đã kết nối 48 kHz - 24 bit, Master Volume, Lưu Preset, Bypass, Reset, Cài đặt.
+- Chép bản mới vào Debug/App và Installer/Payload.
+ – Tinh chỉnh kiểu dáng núm xoay, LED meter và EQ theo ảnh tham chiếu
+
+- Sao lưu trước sửa tại `Backups/StyleMatch_20261218/`.
+- Chỉ thay đổi kiểu vẽ, giữ nguyên bố cục, DSP, tham số, preset, audio callback, routing.
+- Núm xoay: mặt núm đổi sang kim loại xanh (gradient xanh sáng → xanh đậm, viền kim loại, tâm tối), giữ vòng cung và vạch chia.
+- Toggle: pill bật đổi gradient từ tím → cyan sang xanh → cyan.
+- EQ: các điểm nút trên đồ thị lớn hơn, màu theo dải (cam/vàng/xanh lá/xanh dương/hồng), viền đậm hơn.
+- LED meter giữ gradient xanh lá → vàng → đỏ; không đổi bố cục.
+- Build Release x64 thành công; đã mở và chụp màn hình bản mới.
+- File chạy: `Builds/VisualStudio2026/x64/Release/App/VoiceVocalStudio.exe`.
