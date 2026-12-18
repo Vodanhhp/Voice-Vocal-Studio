@@ -1,0 +1,27 @@
+At line:1 char:209
++ ... Windows%'" | ForEach-Object { /usr/bin/bash.Name; 'Status=' + /usr/bi ...
++                                                                  ~
+You must provide a value expression following the '+' operator.
+At line:1 char:211
++ ... ndows%'" | ForEach-Object { /usr/bin/bash.Name; 'Status=' + /usr/bin/ ...
++                                                                  ~
+You must provide a value expression following the '/' operator.
+At line:1 char:211
++ ... { /usr/bin/bash.Name; 'Status=' + /usr/bin/bash.LicenseStatus; 'Key=' ...
++                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~
+Unexpected token 'usr/bin/bash.LicenseStatus' in expression or statement.
+At line:1 char:247
++ ... /bash.Name; 'Status=' + /usr/bin/bash.LicenseStatus; 'Key=' + /usr/bi ...
++                                                                  ~
+You must provide a value expression following the '+' operator.
+At line:1 char:249
++ ... ash.Name; 'Status=' + /usr/bin/bash.LicenseStatus; 'Key=' + /usr/bin/ ...
++                                                                  ~
+You must provide a value expression following the '/' operator.
+At line:1 char:249
++ ... sr/bin/bash.LicenseStatus; 'Key=' + /usr/bin/bash.PartialProductKey }
++                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Unexpected token 'usr/bin/bash.PartialProductKey' in expression or statement.
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : ExpectedValueExpression
+ 
